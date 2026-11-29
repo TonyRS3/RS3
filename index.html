@@ -451,7 +451,47 @@ let _lastRaw="";let _lastDisplayedYear=null;let _lastValidTime=0;let _lastValidA
 let _rs3PendingTxt="";let _rs3PendingCount=0;
 function rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox){setTimeout(async()=>{try{if(myTxt!==_lastRaw)return;let cov=document.querySelector('.rs3-cover');if(!cov)return;let src=cov.src||"";let isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');if(!isLogo)return;if(cov.getAttribute('data-rs3hd'))return;if(cov.getAttribute('data-rs3foto'))return;let foto=await rs3CercaFotoArtista(myArtista,true);if(!foto||myTxt!==_lastRaw)return;let cov2=mioBox.querySelector('.rs3-cover');if(cov2){if(cov2.getAttribute('data-rs3hd'))return;cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;if(cov2.getAttribute('data-rs3hd'))return;cov2.src=foto;cov2.setAttribute('data-rs3foto',foto);},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}}catch(e){}},6000);}
 function creaMioBox(){const existing=document.getElementById('rs3-mio-box');if(existing){if(existing.innerHTML&&existing.innerHTML.trim().length>50)return existing;return existing;}const original=document.querySelector('.cc_recenttracks_list');if(!original)return null;original.style.display='none';const mio=document.createElement('div');mio.id='rs3-mio-box';mio.style.display='block';mio.style.minHeight='95px';mio.style.maxWidth='560px';mio.style.margin='2px auto 0 auto';mio.style.background='transparent';mio.style.borderRadius='0';mio.style.border='none';mio.style.boxShadow='none';mio.innerHTML='<div class="rs3-trackbox"><div class="rs3-cover-wrap"><img class="rs3-cover" src="'+getLogoAssoluto()+'"><button id="rs3BigPlay" type="button" aria-label="Play Pausa"><span id="rs3BigPlayIcon" class="rs3-play"></span></button><div class="rs3-vol-side"><div class="rs3-vol-float-panel" id="rs3VolFloatPanel"><span id="rs3VolFloatVal" style="font-size:.85rem;font-weight:900;color:#000;min-width:0">100%</span><input id="rs3VolFloatRange" type="range" min="0" max="100" value="100"></div><button class="rs3-vol-float" id="rs3VolFloat" type="button" aria-label="Volume">🔊</button></div></div><div class="rs3-info"><div style="font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)">Radio Sistema 3</div><div style="color:#ffd966">Live</div></div></div>';if(original.parentNode){original.parentNode.insertBefore(mio,original.nextSibling);}return mio;}
-function rebuildTrackBox(){const mioBox=creaMioBox();const hidden=document.querySelector('.cc_recenttracks_list');if(!mioBox)return;let rawImg=getLogoAssoluto();try{let sourceHTML=hidden?hidden.innerHTML:"";if(!sourceHTML||sourceHTML.length<15)return;let tempScan=document.createElement('div');tempScan.innerHTML=sourceHTML;let coverAutoDJ=null;try{let imgs=tempScan.querySelectorAll('img');for(let im of imgs){let s=im.getAttribute('src')||im.src||"";if(!s)continue;if(s.includes('RADIO SISTEMA 3')||s.includes('RS3_')||s.includes('logo')||s.includes('placeholder')||s.includes('default'))continue;coverAutoDJ=s;break;}}catch(e){}coverAutoDJ=null;let annoAlbum=null;try{let albumEl=tempScan.querySelector('[class*="album"], .cc_album, [class*="Album"]');if(albumEl){let at=(albumEl.innerText||"").trim();let mA=at.match(/\b(19[5-9]\d|20[0-2]\d)\b/);if(mA)annoAlbum=parseInt(mA[0]);}}catch(e){}let titleEl=tempScan.querySelector('[class*="title"], .cc_title, [class*="song"]');let artistEl=tempScan.querySelector('[class*="artist"], .cc_artist');let righe=[];if(titleEl&&artistEl){let art=artistEl.innerText.trim();let tit=titleEl.innerText.trim();righe=[art+" - "+tit];}else{tempScan.querySelectorAll('script,style').forEach(el=>el.remove());tempScan.querySelectorAll('div, span, p, b').forEach(d=>{let t=pulisciTitolo(d.innerText||"");if(t.length>2&&!t.toLowerCase().includes('radio sistema 3')&&t.toLowerCase()!=='live'&&t.length<300){if(t.toLowerCase().includes('buy this'))return;if(!righe.includes(t))righe.push(t);}});}if(!annoAlbum){for(let r of righe){let tr=r.trim();if(/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(tr)){annoAlbum=parseInt(tr);break;}}}righe=righe.filter(r=>!/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(r.trim()));try{rs3SincronizzaStoriaDaAutoDJ(righe);}catch(e){}if(righe.length>=1){
+// FIX 352 - LEGGE TUTTI E 5 DA AUTODJ, NON SOLO IL PRIMO
+function rs3EstraiRigheAutoDJ(tempScan){
+  var righe=[];
+  try{
+    // 1) Caso normale AutoDJ: ogni brano ha il suo contenitore con titolo + artista dentro
+    var containers=tempScan.querySelectorAll('[class*="recenttrack"], [class*="track-item"], [class*="track"]');
+    if(containers && containers.length>1){
+      for(var i=0;i<containers.length;i++){
+        var c=containers[i];
+        var tEl=c.querySelector('[class*="title"], .cc_title, [class*="song"]');
+        var aEl=c.querySelector('[class*="artist"], .cc_artist');
+        if(tEl && aEl){
+          var art=aEl.innerText.trim(); var tit=tEl.innerText.trim();
+          if(art && tit) righe.push(art+" - "+tit);
+        }
+      }
+      if(righe.length>1) return righe;
+      righe=[];
+    }
+    // 2) Caso lista semplice: tanti titoli e tanti artisti in ordine, accoppiati per posizione
+    var tuttiTitoli=tempScan.querySelectorAll('[class*="title"], .cc_title, [class*="song"]');
+    var tuttiArtisti=tempScan.querySelectorAll('[class*="artist"], .cc_artist');
+    if(tuttiTitoli.length>1 && tuttiTitoli.length===tuttiArtisti.length){
+      for(var k=0;k<tuttiTitoli.length;k++){
+        var art2=tuttiArtisti[k].innerText.trim(); var tit2=tuttiTitoli[k].innerText.trim();
+        if(art2 && tit2) righe.push(art2+" - "+tit2);
+      }
+      if(righe.length) return righe;
+    }
+    // 3) Fallback vecchio: 1 solo brano
+    var titleEl=tempScan.querySelector('[class*="title"], .cc_title, [class*="song"]');
+    var artistEl=tempScan.querySelector('[class*="artist"], .cc_artist');
+    if(titleEl && artistEl){
+      var art3=artistEl.innerText.trim(); var tit3=titleEl.innerText.trim();
+      if(art3 && tit3) righe.push(art3+" - "+tit3);
+    }
+    if(righe.length) return righe;
+  }catch(e){}
+  return righe;
+}
+function rebuildTrackBox(){const mioBox=creaMioBox();const hidden=document.querySelector('.cc_recenttracks_list');if(!mioBox)return;let rawImg=getLogoAssoluto();try{let sourceHTML=hidden?hidden.innerHTML:"";if(!sourceHTML||sourceHTML.length<15)return;let tempScan=document.createElement('div');tempScan.innerHTML=sourceHTML;let coverAutoDJ=null;try{let imgs=tempScan.querySelectorAll('img');for(let im of imgs){let s=im.getAttribute('src')||im.src||"";if(!s)continue;if(s.includes('RADIO SISTEMA 3')||s.includes('RS3_')||s.includes('logo')||s.includes('placeholder')||s.includes('default'))continue;coverAutoDJ=s;break;}}catch(e){}coverAutoDJ=null;let annoAlbum=null;try{let albumEl=tempScan.querySelector('[class*="album"], .cc_album, [class*="Album"]');if(albumEl){let at=(albumEl.innerText||"").trim();let mA=at.match(/\b(19[5-9]\d|20[0-2]\d)\b/);if(mA)annoAlbum=parseInt(mA[0]);}}catch(e){}let righe=rs3EstraiRigheAutoDJ(tempScan);if(!righe.length){tempScan.querySelectorAll('script,style').forEach(el=>el.remove());tempScan.querySelectorAll('div, span, p, b').forEach(d=>{let t=pulisciTitolo(d.innerText||"");if(t.length>2&&!t.toLowerCase().includes('radio sistema 3')&&t.toLowerCase()!=='live'&&t.length<300){if(t.toLowerCase().includes('buy this'))return;if(!righe.includes(t))righe.push(t);}});}if(!annoAlbum){for(let r of righe){let tr=r.trim();if(/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(tr)){annoAlbum=parseInt(tr);break;}}}righe=righe.filter(r=>!/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(r.trim()));try{rs3SincronizzaStoriaDaAutoDJ(righe);}catch(e){}if(righe.length>=1){
 var righeConTrattino=righe.filter(function(r){return r.indexOf(' - ')!==-1||r.indexOf(' – ')!==-1||r.indexOf(' — ')!==-1;});
 let rawCombined=(righeConTrattino[0]||righe[0]).trim();
 rawCombined=rimuoviTitoloDuplicato(rawCombined);rawCombined=rawCombined.replace(/\b(19[5-9]\d|20[0-2]\d)\b/,'').replace(/\s+-\s*$/,'').trim();let parsed=parseArtistTitleSmart(rawCombined);let titolo=parsed.titolo;let artista=parsed.artista;if(!titolo||titolo.length<2)return;if(typeof rs3IsBranoSbagliato==='function'&&rs3IsBranoSbagliato(titolo,artista))return;let lowArt=(artista||"").toLowerCase().trim();if(lowArt==="unknown"||lowArt.includes("unknown")||lowArt==="unknown artist"||lowArt===""){if(titolo.toLowerCase().includes("883")||rawCombined.toLowerCase().includes("883")){artista="883";}else{return;}}let txt=titolo+" - "+artista+" - "+(annoAlbum||"");if(txt===_lastRaw){_rs3PendingTxt="";_rs3PendingCount=0;return;}
@@ -601,7 +641,7 @@ function rs3AdminCopiaNpoint(){try{let np=document.getElementById('rs3AdminNpoin
 if(window.location.search.includes('admin=1')){document.addEventListener('DOMContentLoaded',()=>{let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';let m=document.getElementById('rs3AdminMode');if(m)m.value=lastGoodMode;rs3AdminRenderLista();});if(document.readyState!=='loading'){let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';rs3AdminRenderLista();}}
 </script>
 <script>
-// RS3 BRANI TRASMESSI v352 RICOMPILATA - REGOLA GENERALE: 5 DA AUTODJ, ALLA RIACCENSIONE FRESCHI, NON VECCHI DEL PC
+// RS3 BRANI TRASMESSI v352 - FIX LEGGE 5 DA AUTODJ
 let RS3_STORIA=[];
 let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;
 let RS3_RADIO_ERA_IN_PLAY=false;
@@ -609,7 +649,6 @@ let RS3_PREVIEW_SESSIONE_ATTIVA=false;
 let RS3_PREVIEW_CAMBIO=false;
 let _rs3StoriaUltimoHtml="";
 let _rs3StoriaUltimaChiave="";
-// REGOLA 2 - dedup semplice: stesso brano anche se scritto al contrario = 1 solo
 function rs3ChiaveDedup(titolo,artista){
   try{
     var s=String((titolo||"")+" "+(artista||"")).toLowerCase();
@@ -640,7 +679,6 @@ function rs3PulisciStoria(arr){
     var b=arr[i]; if(!b||!b.titolo||!b.artista) continue;
     if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(b.titolo,b.artista)) continue;
     if(/\d{4}$/.test(String(b.artista).trim())) continue;
-    // Jingle ignorati: senza trattino non arrivano qui, e se arriva senza artista/titolo veri lo scarto
     if(!b.titolo.trim()||!b.artista.trim()) continue;
     var chiave=rs3ChiaveDedup(b.titolo,b.artista);
     if(visti[chiave]) continue;
@@ -716,7 +754,6 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     var conTrattino=[];
     for(var i=0;i<righe.length;i++){
       var rr=(righe[i]||"").trim();
-      // Jingle ignorati: solo righe con Artista - Titolo, il jingle non ha trattino e non entra
       if(rr.indexOf(' - ')!==-1||rr.indexOf(' – ')!==-1||rr.indexOf(' — ')!==-1) conTrattino.push(rr);
     }
     if(!conTrattino.length) return;
@@ -784,20 +821,31 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     }
   }catch(e){}
 }
-// REGOLA 1 - ALLA RIACCENSIONE: dimentica i vecchi del PC, prendi i 5 freschi da AutoDJ
 function rs3CaricaBraniSalvati(){
   try{
     RS3_STORIA=[];
     _rs3StoriaUltimaChiave="";
     _rs3StoriaUltimoHtml="";
-    // Non leggo più localStorage qui: i vecchi di quando hai spento non devono più vedersi
     rs3DisegnaStoria();
-    // Chiedo subito ad AutoDJ i brani di adesso, che è andato avanti anche col PC spento
     try{ if(typeof rs3RicaricaRecentTracks==='function') rs3RicaricaRecentTracks(); }catch(e){}
     try{ if(typeof rebuildTrackBox==='function') rebuildTrackBox(); }catch(e){}
   }catch(e){}
 }
-setInterval(function(){try{var h=document.querySelector('.cc_recenttracks_list');if(h&&h.innerHTML&&h.innerHTML.length>15){var t=document.createElement('div');t.innerHTML=h.innerHTML;t.querySelectorAll('script,style').forEach(function(el){el.remove();});var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});if(rr.length) rs3SincronizzaStoriaDaAutoDJ(rr);}}catch(e){}},3000);
+setInterval(function(){
+  try{
+    var h=document.querySelector('.cc_recenttracks_list');
+    if(h&&h.innerHTML&&h.innerHTML.length>15){
+      var t=document.createElement('div');t.innerHTML=h.innerHTML;
+      // Usa la stessa lettura dei 5, non solo il testo spezzato
+      var rr2=[];
+      try{ rr2=rs3EstraiRigheAutoDJ(t); }catch(e){ rr2=[]; }
+      if(rr2 && rr2.length){ rs3SincronizzaStoriaDaAutoDJ(rr2); return; }
+      t.querySelectorAll('script,style').forEach(function(el){el.remove();});
+      var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});
+      if(rr.length) rs3SincronizzaStoriaDaAutoDJ(rr);
+    }
+  }catch(e){}
+},3000);
 document.addEventListener('DOMContentLoaded',function(){rs3CaricaBraniSalvati();rs3DisegnaStoria();});
 rs3CaricaBraniSalvati();
 </script>
