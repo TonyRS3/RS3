@@ -1,4 +1,4 @@
-<!-- v352 - FIX ANTEPRIME DI FILA: RADIO RIPARTE DOPO 2-3 BRANI - 30-11-2026 - PARTE 1/2 -->
+<!-- v352 - RICOMPILATA: ALLA RIACCENSIONE PRENDE I 5 FRESCHI DA AUTODJ, NON I VECCHI DEL PC - PARTE 1/2 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -332,7 +332,6 @@ html.is-popup #rs3BigPlayIcon.rs3-pause i{width:11px !important;height:38px !imp
 html.is-popup .rs3-info{flex:1 !important;min-width:0 !important;width:auto !important;align-items:flex-start !important;text-align:left !important}
 html.is-popup .rs3-info div:first-child{font-size:0.92rem !important;line-height:1.15 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important}
 html.is-popup .rs3-info div:nth-child(2){font-size:0.82rem !important}
-/* v352 - STESSO LAYOUT v351, SOLO FIX ANTEPRIME DI FILA */
 .meteo-side.right{position:sticky !important;top:6px !important;align-self:start !important;overflow:visible !important}
 #rs3StoriaWrap{width:100% !important;max-width:310px !important;margin:0 !important;text-align:center !important;flex:none !important}
 #rs3StoriaBtn{width:100% !important;background:#0a1931 !important;color:#ffd966 !important;border:1px solid #ffd966 !important;padding:8px 12px !important;border-radius:12px !important;font-weight:900 !important;font-size:.82rem !important;cursor:default !important}
@@ -602,14 +601,24 @@ function rs3AdminCopiaNpoint(){try{let np=document.getElementById('rs3AdminNpoin
 if(window.location.search.includes('admin=1')){document.addEventListener('DOMContentLoaded',()=>{let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';let m=document.getElementById('rs3AdminMode');if(m)m.value=lastGoodMode;rs3AdminRenderLista();});if(document.readyState!=='loading'){let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';rs3AdminRenderLista();}}
 </script>
 <script>
-// RS3 BRANI TRASMESSI v352 - FIX ANTEPRIME DI FILA: SEGNO APPUNTATO UNA VOLTA SOLA
+// RS3 BRANI TRASMESSI v352 RICOMPILATA - REGOLA GENERALE: 5 DA AUTODJ, ALLA RIACCENSIONE FRESCHI, NON VECCHI DEL PC
 let RS3_STORIA=[];
 let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;
 let RS3_RADIO_ERA_IN_PLAY=false;
-let RS3_PREVIEW_SESSIONE_ATTIVA=false; // true da 1ª anteprima fino a quando finisci davvero, anche se cambi 2-3 brani
-let RS3_PREVIEW_CAMBIO=false; // true quando sto passando da un'anteprima all'altra, per non far ripartire la radio a metà
+let RS3_PREVIEW_SESSIONE_ATTIVA=false;
+let RS3_PREVIEW_CAMBIO=false;
 let _rs3StoriaUltimoHtml="";
 let _rs3StoriaUltimaChiave="";
+// REGOLA 2 - dedup semplice: stesso brano anche se scritto al contrario = 1 solo
+function rs3ChiaveDedup(titolo,artista){
+  try{
+    var s=String((titolo||"")+" "+(artista||"")).toLowerCase();
+    s=s.replace(/\b(19[5-9]\d|20[0-2]\d)\b/g,' ').replace(/[^a-zàèéìòù0-9 ]/g,' ');
+    var parole=s.split(/\s+/).filter(function(x){return x.length>0;});
+    parole.sort();
+    return parole.join('|');
+  }catch(e){ return (titolo+"|"+artista).toLowerCase(); }
+}
 function rs3ToggleStoria(){return;}
 function rs3RiprendiRadioDopoAnteprima(){
   try{
@@ -631,7 +640,9 @@ function rs3PulisciStoria(arr){
     var b=arr[i]; if(!b||!b.titolo||!b.artista) continue;
     if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(b.titolo,b.artista)) continue;
     if(/\d{4}$/.test(String(b.artista).trim())) continue;
-    var chiave=typeof rs3ChiaveBranoPulita==='function' ? rs3ChiaveBranoPulita(b.titolo,b.artista) : (b.titolo+"|"+b.artista).toLowerCase();
+    // Jingle ignorati: senza trattino non arrivano qui, e se arriva senza artista/titolo veri lo scarto
+    if(!b.titolo.trim()||!b.artista.trim()) continue;
+    var chiave=rs3ChiaveDedup(b.titolo,b.artista);
     if(visti[chiave]) continue;
     visti[chiave]=1;
     out.push(b);
@@ -641,7 +652,7 @@ function rs3PulisciStoria(arr){
 function rs3DisegnaStoria(){
   var lista=document.getElementById('rs3StoriaLista');if(!lista)return;
   if(window.innerWidth<=768||window.matchMedia('(pointer:coarse)').matches){return;}
-  if(!RS3_STORIA.length){lista.innerHTML='<div style="text-align:center;color:#aaa;font-size:.8rem;padding:10px">Ancora nessun brano trasmesso salvato.<br>Lascia la pagina aperta, dopo 5 brani qui trovi tutti e 5.</div>';return;}
+  if(!RS3_STORIA.length){lista.innerHTML='<div style="text-align:center;color:#aaa;font-size:.8rem;padding:10px">Carico i 5 brani freschi da AutoDJ...<br>AutoDJ è andato avanti anche col PC spento.</div>';return;}
   var html=RS3_STORIA.map(function(b,i){
     var cover=b.cover||'./RADIO SISTEMA 3.jpeg';
     var badge=i===0?'<span style="flex:none;font-size:.62rem;font-weight:900;background:#ffd966;color:#000;padding:3px 6px;border-radius:8px">ORA</span>':'';
@@ -653,34 +664,28 @@ function rs3DisegnaStoria(){
   lista.querySelectorAll('.rs3-storia-play').forEach(function(btn){
     btn.onclick=async function(){
       var b=RS3_STORIA[parseInt(btn.dataset.i)];
-      // Premi di nuovo sullo stesso brano: ferma anteprima e fai ripartire la radio, chiudi sessione
       if(RS3_PREVIEW_AUDIO&&RS3_PREVIEW_BTN===btn){
         try{ RS3_PREVIEW_AUDIO.onended=null; RS3_PREVIEW_AUDIO.pause(); }catch(e){}
         RS3_PREVIEW_AUDIO=null; RS3_PREVIEW_BTN=null; btn.textContent='▶';
         rs3RiprendiRadioDopoAnteprima();
         return;
       }
-      // Passi a un altro brano: ferma la vecchia SENZA far ripartire la radio, tieni il segno originale
       if(RS3_PREVIEW_AUDIO){
         try{ RS3_PREVIEW_CAMBIO=true; RS3_PREVIEW_AUDIO.onended=null; RS3_PREVIEW_AUDIO.pause(); }catch(e){}
         if(RS3_PREVIEW_BTN) RS3_PREVIEW_BTN.textContent='▶';
         RS3_PREVIEW_AUDIO=null; RS3_PREVIEW_BTN=null;
-        // NON azzero RS3_RADIO_ERA_IN_PLAY e NON azzero RS3_PREVIEW_SESSIONE_ATTIVA qui
       }
       if(!b.preview){
         btn.textContent='...';
         try{var r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(b.artista+' '+b.titolo)+'&media=music&entity=song&limit=1');var j=await r.json();b.preview=j.results&&j.results[0]?j.results[0].previewUrl:'';}catch(e){b.preview='';}
       }
       if(!b.preview){btn.textContent='▶'; RS3_PREVIEW_CAMBIO=false; return;}
-      // v352 FIX: segno la radio SOLO se non c'è già una sessione di anteprime aperta
-      // Se è la 2ª o 3ª anteprima di fila, la radio è già in pausa, ma il segno della 1ª resta buono
       if(!RS3_PREVIEW_SESSIONE_ATTIVA){
         var radio=document.getElementById('radioAudio');
         RS3_RADIO_ERA_IN_PLAY=radio&&!radio.paused;
         RS3_PREVIEW_SESSIONE_ATTIVA=true;
         if(RS3_RADIO_ERA_IN_PLAY){try{radio.pause();}catch(e){} try{userPaused=true; wasPlayingBeforeHide=true;}catch(e){}}
       } else {
-        // Già in sessione: non toccare la radio, resta in pausa, non riscrivere il segno
         try{ var radio2=document.getElementById('radioAudio'); if(radio2&&!radio2.paused) radio2.pause(); }catch(e){}
       }
       RS3_PREVIEW_CAMBIO=false;
@@ -699,7 +704,7 @@ function rs3DisegnaStoria(){
 }
 function rs3TrovaVecchio(chiave){
   for(var i=0;i<RS3_STORIA.length;i++){
-    var ck=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(RS3_STORIA[i].titolo,RS3_STORIA[i].artista):"";
+    var ck=rs3ChiaveDedup(RS3_STORIA[i].titolo,RS3_STORIA[i].artista);
     if(ck===chiave) return RS3_STORIA[i];
   }
   return null;
@@ -711,6 +716,7 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     var conTrattino=[];
     for(var i=0;i<righe.length;i++){
       var rr=(righe[i]||"").trim();
+      // Jingle ignorati: solo righe con Artista - Titolo, il jingle non ha trattino e non entra
       if(rr.indexOf(' - ')!==-1||rr.indexOf(' – ')!==-1||rr.indexOf(' — ')!==-1) conTrattino.push(rr);
     }
     if(!conTrattino.length) return;
@@ -731,14 +737,14 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
           var pp=parseArtistTitleSmart(pulite[j]);
           if(!pp.titolo||!pp.artista) continue;
           if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(pp.titolo,pp.artista)) continue;
-          var ck=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(pp.titolo,pp.artista):"";
+          var ck=rs3ChiaveDedup(pp.titolo,pp.artista);
           var vecchio=rs3TrovaVecchio(ck);
           nuovaLista.push({titolo:pp.titolo,artista:pp.artista,ora:vecchio?vecchio.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchio?vecchio.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchio?vecchio.preview:''});
         }catch(e){}
       }
       nuovaLista=rs3PulisciStoria(nuovaLista);
       if(!nuovaLista.length) return;
-      var chiaveLista=nuovaLista.map(function(x){return typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(x.titolo,x.artista):x.titolo;}).join('|');
+      var chiaveLista=nuovaLista.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');
       if(chiaveLista===_rs3StoriaUltimaChiave) return;
       _rs3StoriaUltimaChiave=chiaveLista;
       RS3_STORIA=nuovaLista;
@@ -758,17 +764,17 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     if(!p||!p.titolo||!p.artista) return;
     if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(p.titolo,p.artista)) return;
     if(p.artista.toLowerCase().includes('unknown')) return;
-    var chiaveNuova=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(p.titolo,p.artista):(p.titolo+"|"+p.artista).toLowerCase();
+    var chiaveNuova=rs3ChiaveDedup(p.titolo,p.artista);
     if(RS3_STORIA.length){
-      var chiavePrimo=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(RS3_STORIA[0].titolo,RS3_STORIA[0].artista):"";
+      var chiavePrimo=rs3ChiaveDedup(RS3_STORIA[0].titolo,RS3_STORIA[0].artista);
       if(chiavePrimo===chiaveNuova) return;
     }
     var vecchia2=rs3TrovaVecchio(chiaveNuova);
-    var tenuti=RS3_STORIA.filter(function(x){ var ck=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(x.titolo,x.artista):""; return ck!==chiaveNuova; }).slice(0,4);
+    var tenuti=RS3_STORIA.filter(function(x){ var ck=rs3ChiaveDedup(x.titolo,x.artista); return ck!==chiaveNuova; }).slice(0,4);
     var nuovo={titolo:p.titolo,artista:p.artista,ora:vecchia2?vecchia2.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchia2?vecchia2.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchia2?vecchia2.preview:''};
     RS3_STORIA=[nuovo].concat(tenuti);
     RS3_STORIA=rs3PulisciStoria(RS3_STORIA);
-    _rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(x.titolo,x.artista):x.titolo;}).join('|');
+    _rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');
     try{ localStorage.setItem('rs3_brani_trasmessi_v352', JSON.stringify(RS3_STORIA)); }catch(e){}
     rs3DisegnaStoria();
     if(nuovo.cover==='./RADIO SISTEMA 3.jpeg'){
@@ -778,12 +784,17 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     }
   }catch(e){}
 }
+// REGOLA 1 - ALLA RIACCENSIONE: dimentica i vecchi del PC, prendi i 5 freschi da AutoDJ
 function rs3CaricaBraniSalvati(){
   try{
-    var raw=localStorage.getItem('rs3_brani_trasmessi_v352') || localStorage.getItem('rs3_brani_trasmessi_v351') || localStorage.getItem('rs3_brani_trasmessi_v350');
-    if(!raw) return;
-    var arr=JSON.parse(raw);
-    if(arr && arr.length){ RS3_STORIA=rs3PulisciStoria(arr); _rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(x.titolo,x.artista):x.titolo;}).join('|'); rs3DisegnaStoria(); }
+    RS3_STORIA=[];
+    _rs3StoriaUltimaChiave="";
+    _rs3StoriaUltimoHtml="";
+    // Non leggo più localStorage qui: i vecchi di quando hai spento non devono più vedersi
+    rs3DisegnaStoria();
+    // Chiedo subito ad AutoDJ i brani di adesso, che è andato avanti anche col PC spento
+    try{ if(typeof rs3RicaricaRecentTracks==='function') rs3RicaricaRecentTracks(); }catch(e){}
+    try{ if(typeof rebuildTrackBox==='function') rebuildTrackBox(); }catch(e){}
   }catch(e){}
 }
 setInterval(function(){try{var h=document.querySelector('.cc_recenttracks_list');if(h&&h.innerHTML&&h.innerHTML.length>15){var t=document.createElement('div');t.innerHTML=h.innerHTML;t.querySelectorAll('script,style').forEach(function(el){el.remove();});var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});if(rr.length) rs3SincronizzaStoriaDaAutoDJ(rr);}}catch(e){}},3000);
