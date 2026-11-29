@@ -219,6 +219,161 @@ let popupWin=null;
 function apriPopup(){if(window.innerWidth<=768)return;window._pausedForPopup=true;popupWin=window.open(window.location.pathname+'?popup=1&_t='+Date.now(),'RadioSistema3Popup','width=400,height=440,resizable=yes,scrollbars=yes');setTimeout(()=>{var aud=document.getElementById('radioAudio');if(aud){try{aud.pause();}catch(e){}}},350);let checkChiuso=setInterval(()=>{if(popupWin&&popupWin.closed){clearInterval(checkChiuso);popupWin=null;window._pausedForPopup=false;var a2=document.getElementById('radioAudio');if(a2){userPaused=false;wasPlayingBeforeHide=true;try{a2.pause();a2.src="https://listentomystream.com:8046/stream?_t="+Date.now();a2.load();}catch(e){}a2.play().then(()=>{setTimeout(()=>{try{rebuildTrackBox();}catch(e){}},800);}).catch(()=>{});}}},800);}
 if(window._isPopupPage||window.location.search.includes('popup=1')){document.documentElement.classList.add('is-popup');window._isPopupAuto=true;document.addEventListener('DOMContentLoaded',()=>{var a=document.getElementById('radioAudio');if(a){a.autoplay=true;a.muted=false;try{a.volume=(window.rs3Volume!=null?window.rs3Volume:1);}catch(e){}var _tenta=0;var _iv=setInterval(()=>{if(!a.paused){clearInterval(_iv);return;}try{a.play().catch(()=>{});}catch(e){} _tenta++;if(_tenta>40)clearInterval(_iv);},500);var _sblocca=()=>{try{a.play().catch(()=>{});}catch(e){}};document.addEventListener('pointerdown',_sblocca);document.addEventListener('keydown',_sblocca);document.addEventListener('touchstart',_sblocca,{passive:true});}function _adattaPopup(){try{var c=document.querySelector('.container');if(!c)return;var h=c.offsetHeight+95;if(h<430)h=430;if(h>500)h=500;window.resizeTo(400,Math.round(h));}catch(e){}}setTimeout(_adattaPopup,600);setTimeout(_adattaPopup,1500);setTimeout(_adattaPopup,3000);setTimeout(_adattaPopup,5000);});}
 </script>
+<style>
+html{background:#050a14 !important}
+#rs3BgBlurA{position:fixed !important;inset:-60px !important;width:calc(100% + 120px) !important;height:calc(100% + 120px) !important;background-size:cover !important;background-position:center 30% !important;background-repeat:no-repeat !important;filter:blur(70px) saturate(1.7) brightness(1.05) !important;-webkit-filter:blur(70px) saturate(1.7) brightness(1.05) !important;transform:scale(1.2) !important;opacity:0;transition:opacity 1.2s ease !important;pointer-events:none !important;z-index:0 !important}
+#rs3BgBlurB{position:fixed !important;inset:-60px !important;width:calc(100% + 120px) !important;height:calc(100% + 120px) !important;background-size:130% 130% !important;background-position:80% 70% !important;background-repeat:no-repeat !important;filter:blur(35px) saturate(1.9) brightness(1.15) !important;-webkit-filter:blur(35px) saturate(1.9) brightness(1.15) !important;transform:scale(1.1) rotate(2deg) !important;opacity:0;transition:opacity 1.2s ease !important;pointer-events:none !important;z-index:0 !important}
+#rs3BgVelo{position:fixed !important;inset:0 !important;background:radial-gradient(ellipse at 50% 35%, rgba(0,0,0,.08) 0%, rgba(5,10,20,.30) 55%, rgba(3,5,12,.55) 100%) !important;pointer-events:none !important;z-index:1 !important}
+html.is-popup #rs3BgBlurA,html.is-popup #rs3BgBlurB,html.is-popup #rs3BgVelo{display:none !important}
+.rs3-vol-wrap{display:none !important;height:0 !important;overflow:hidden !important}
+.rs3-cover-wrap{position:relative !important;width:420px !important;height:420px !important;margin:0 auto !important;overflow:visible !important}
+.rs3-cover-wrap .rs3-cover{width:100% !important;height:100% !important;min-width:0 !important}
+.rs3-vol-side{position:absolute !important;top:50% !important;right:-95px !important;transform:translateY(-50%) !important;width:84px !important;height:84px !important;z-index:20 !important;display:flex !important;align-items:center !important;justify-content:center !important;overflow:visible !important}
+.rs3-vol-float-panel{position:absolute !important;bottom:calc(100% + 1px) !important;top:auto !important;left:50% !important;transform:translateX(-50%) !important;background:transparent !important;border:none !important;outline:none !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important;display:none !important;flex-direction:column !important;align-items:center !important;gap:1px !important;z-index:30 !important;width:30px !important;height:auto !important}
+.rs3-vol-float-panel.rs3-open{display:flex !important}
+.rs3-vol-float{position:relative !important;width:84px !important;height:84px !important;background:transparent !important;border:none !important;outline:none !important;box-shadow:none !important;font-size:3.2rem !important;line-height:1 !important;cursor:pointer !important;z-index:2 !important;display:flex !important;align-items:center !important;justify-content:center !important;text-shadow:0 2px 6px rgba(0,0,0,.6) !important;padding:0 !important}
+.rs3-vol-float-panel input{writing-mode:vertical-lr !important;direction:rtl !important;appearance:none !important;-webkit-appearance:none !important;width:30px !important;height:130px !important;accent-color:#ffffff !important;background:transparent !important;cursor:pointer !important;border:none !important;outline:none !important;box-shadow:none !important;padding:0 !important;margin:0 !important}
+.rs3-vol-float-panel input::-webkit-slider-runnable-track{background:#ffffff !important;border:none !important;width:10px !important;margin:0 auto !important}
+.rs3-vol-float-panel input::-webkit-slider-thumb{-webkit-appearance:none !important;appearance:none !important;background:#000000 !important;border:none !important;box-shadow:none !important;width:18px !important;height:18px !important;border-radius:2px !important;cursor:pointer !important;margin:0 !important}
+.rs3-vol-float-panel input::-moz-range-track{background:#ffffff !important;border:none !important;width:10px !important}
+.rs3-vol-float-panel input::-moz-range-thumb{background:#000000 !important;border:none !important;border-radius:2px !important;width:18px !important;height:18px !important;cursor:pointer !important}
+#rs3VolFloatVal{font-size:.85rem !important;font-weight:900 !important;color:#000000 !important;text-shadow:0 1px 2px rgba(255,255,255,.9) !important;min-width:0 !important;order:-1 !important}
+@media (max-width:768px){ .rs3-cover-wrap{width:340px !important;height:340px !important} .rs3-vol-side,.rs3-vol-float,.rs3-vol-float-panel{display:none !important;width:0 !important;height:0 !important;overflow:hidden !important;pointer-events:none !important} }
+@media (pointer:coarse){ .rs3-vol-side,.rs3-vol-float,.rs3-vol-float-panel{display:none !important;width:0 !important;height:0 !important;overflow:hidden !important;pointer-events:none !important} }
+*{margin:0;padding:0;box-sizing:border-box;}body{font-family:Segoe UI,Arial,sans-serif;color:white;text-align:center;background:transparent;background-size:cover;background-position:center;background-attachment:fixed;overflow-x:hidden}
+.page-layout{display:grid;grid-template-columns:150px 150px minmax(0,900px) 310px;gap:8px;max-width:1520px;margin:0 auto;padding:0px;align-items:start;justify-content:center;position:relative !important;z-index:2 !important}
+.meteo-side{background:#0a1931;border:1px solid rgba(255,217,102,.6);border-radius:14px;padding:6px 5px;position:sticky;top:6px;z-index:3}
+.meteo-side.left{width:150px;grid-column:1;grid-row:1}.meteo-side.center-left{width:150px;grid-column:2;grid-row:1}
+.meteo-side.right{width:310px;background:transparent;border:none;box-shadow:none;padding:0;position:sticky;top:6px;display:flex;flex-direction:column;gap:12px;grid-column:4;grid-row:1 / span 3}
+.left-double-wide{grid-column:1 / span 2;grid-row:1;width:308px;display:flex;flex-direction:column;gap:8px;position:sticky;top:6px;z-index:2}
+.meteo-side-title{font-size:0.70rem;color:#ffd966;font-weight:900;margin-bottom:2px;text-align:center}
+.meteo-side-grid{display:flex;flex-direction:column;gap:4px}
+.meteo-mini{background:rgba(255,255,255,.10);border-radius:8px;padding:5px 7px;border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;min-height:28px}
+.meteo-mini b{font-size:0.70rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meteo-mini img{width:22px;height:22px;margin:0 4px;flex:0 0 22px}
+.meteo-mini .temp{font-size:0.85rem;font-weight:900;color:#ffd966;min-width:32px;text-align:right}
+.container{max-width:900px;margin:0 auto;padding:10px 28px 2px 28px;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;border:none !important;box-shadow:none !important;border-radius:0 !important;grid-column:3;grid-row:1 / span 3}
+.logo-wrap{display:inline-block;padding:2px;border-radius:14px;background:linear-gradient(135deg,#ff512f,#dd2476,#ffd966,#00d4ff,#ff512f);background-size:300% 300%;animation:gradientMove 4s ease infinite;flex:0 0 auto;margin:0 14px}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.logo{width:86px;height:86px;object-fit:cover;border-radius:10px;display:block;background:#fff}
+h1{margin-top:0px;font-size:2.1rem;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 20px rgba(0,0,0,.7)}
+.live{margin-top:8px;color:#ff4444;font-size:1.3rem;font-weight:bold;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+.player-box{margin-top:2px;margin-bottom:0 !important;background:transparent !important;padding:2px 12px 0 12px;border-radius:20px;width:400px;max-width:92%;margin-left:auto;margin-right:auto;overflow:hidden !important}
+.section-title{font-size:1.4rem;margin-bottom:8px;color:#ffd966;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+audio{width:100%;max-width:340px;height:36px}
+#radioAudio{display:none !important;width:0 !important;height:0 !important;opacity:0 !important;pointer-events:none !important}
+.rs3-bigplay-wrap,.rs3-bigplay-row,#rs3BigPlayLabel,#rs3Onde{display:none !important;height:0 !important;overflow:hidden !important}
+#rs3BigPlay{position:absolute !important;top:50% !important;left:50% !important;transform:translate(-50%,-50%) !important;width:96px !important;height:96px !important;min-width:96px !important;min-height:96px !important;border-radius:50% !important;border:3px solid rgba(255,255,255,.95) !important;background:rgba(10,25,49,.35) !important;color:#fff !important;cursor:pointer !important;display:flex !important;align-items:center !important;justify-content:center !important;z-index:25 !important;box-shadow:0 0 18px rgba(0,0,0,.45) !important;-webkit-tap-highlight-color:transparent !important;touch-action:manipulation !important;padding:0 !important}
+#rs3BigPlay:active{transform:translate(-50%,-50%) scale(.94) !important}
+#rs3BigPlayIcon{display:flex !important;align-items:center !important;justify-content:center !important}
+#rs3BigPlayIcon.rs3-play{width:0 !important;height:0 !important;border-top:20px solid transparent !important;border-bottom:20px solid transparent !important;border-left:34px solid rgba(255,255,255,.95) !important;margin-left:7px !important}
+#rs3BigPlayIcon.rs3-pause{width:34px !important;height:38px !important;display:flex !important;gap:10px !important}
+#rs3BigPlayIcon.rs3-pause i{display:block !important;width:11px !important;height:38px !important;background:rgba(255,255,255,.95) !important;border-radius:2px !important}
+.btn-popup{margin-top:2px;background:#0a1931;color:#ffd966;border:1px solid #ffd966;padding:6px 14px;border-radius:20px;font-weight:900;font-size:0.80rem;cursor:pointer}
+.cc_recenttracks_list{display:none !important;height:0 !important;min-height:0 !important;max-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;opacity:0 !important;pointer-events:none !important;border:none !important}
+#rs3-mio-box{margin-top:2px !important;margin-bottom:0 !important;top:0 !important;position:relative !important;transform:none !important;max-width:560px !important;margin-left:auto !important;margin-right:auto !important;background:transparent !important;padding:0 !important;border-radius:0 !important;border:none !important;box-shadow:none !important;min-height:95px !important;overflow:visible !important;display:block !important;opacity:1 !important}
+.rs3-trackbox{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:12px !important;padding:6px 6px 10px 6px !important;width:100% !important;min-height:95px !important;text-align:center !important;background:transparent !important}
+.rs3-cover{width:420px !important;height:420px !important;min-width:420px !important;object-fit:cover !important;border-radius:16px !important;background:#0a1931 !important;display:block !important;flex:none !important;box-shadow:0 0 35px rgba(255,217,102,.60),0 10px 30px rgba(0,0,0,.6) !important;image-rendering:auto !important}
+.rs3-cover.rs3-spin{animation:rs3Spin360 .7s ease-in-out !important}
+@keyframes rs3Spin360{0%{transform:rotateY(0deg) scale(1)}50%{transform:rotateY(180deg) scale(.92)}100%{transform:rotateY(360deg) scale(1)}}
+.rs3-info{flex:none !important;width:100% !important;display:flex !important;flex-direction:column !important;align-items:center !important;text-align:center !important;color:white !important;font-size:1.05rem !important;line-height:1.4 !important;gap:6px !important;overflow:hidden !important;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8) !important}
+.btn-novita{margin-top:8px !important;background:#ff0033 !important;color:#fff !important;font-weight:900 !important;padding:12px 26px !important;border:none !important;border-radius:50px !important;font-size:1.1rem !important;cursor:pointer !important;display:inline-block !important}
+#novitaSection{display:none !important;margin-top:0 !important;margin-bottom:0 !important;padding:0 !important;height:0 !important;overflow:hidden !important;background:transparent !important}
+#novitaPlayerMain{width:65%;max-width:340px;aspect-ratio:16/9;background:#0a1931;border-radius:12px;margin:0 auto 12px auto;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:2px dashed #555}
+#novitaPlayerMain iframe{width:100%;height:100%;border:0;position:absolute;top:0;left:0}
+#novitaList{max-height:350px;overflow-y:auto;text-align:left}
+.novita-row{display:flex;align-items:center;gap:10px;padding:7px 9px;background:#13294f;cursor:pointer;border-radius:8px;margin-bottom:5px}
+.news-box-side{background:#0a1931;border:1px solid #ff0033;border-radius:12px;padding:14px;text-align:left;width:100%}
+.news-box-side.right-box{min-height:auto;padding:10px 12px !important}
+.news-title{font-size:0.80rem;color:#ff4444;font-weight:900;margin-bottom:6px}
+.news-title.calcio{color:#00d4ff}.news-box-side.calcio{border-color:#00d4ff}
+.news-item, .news-item.calcio{font-size:0.90rem !important;line-height:1.35 !important;padding:8px 10px !important;margin-bottom:8px !important;background:rgba(255,255,255,.06) !important;border-radius:8px !important}
+.news-item a{color:#ffd966;text-decoration:none;display:block;font-weight:600;cursor:pointer}
+.news-item.calcio a{color:#aee8ff}
+.news-item a:hover{color:#fff !important;text-decoration:underline !important}
+#newsListCalcio{max-height:178px !important;overflow-y:auto !important;overflow-x:hidden !important;padding-right:4px !important;scrollbar-width:thin !important;scrollbar-color:#00d4ff #0a1931 !important}
+#newsListCalcio::-webkit-scrollbar{width:6px !important}
+#newsListCalcio::-webkit-scrollbar-track{background:#0a1931 !important;border-radius:6px !important}
+#newsListCalcio::-webkit-scrollbar-thumb{background:#00d4ff !important;border-radius:6px !important}
+.footer-copy{margin-top:20px;padding:16px 10px;text-align:center;font-size:0.85rem;color:#ddd;background:#0a1931;border-top:1px solid rgba(255,255,255,0.15);position:relative !important;z-index:2 !important}
+.rs3-qr-box{margin-top:10px;background:#0a1931;border:1px solid rgba(255,217,102,.7);border-radius:14px;padding:16px 18px;display:flex;gap:28px;align-items:center;justify-content:space-between;text-align:left;min-height:132px;box-sizing:border-box !important;overflow:hidden !important;max-width:100% !important}
+.rs3-qr-text{flex:1;min-width:0 !important;overflow-wrap:break-word !important}
+.rs3-qr-text b{color:#ffd966;font-size:.95rem;letter-spacing:1px}
+.rs3-qr-text p{font-size:.80rem;line-height:1.45;color:#eee;margin-top:5px}
+.rs3-qr-text small{font-size:.72rem;color:#aaa}
+#rs3QrImg{width:96px;height:96px;min-width:96px;background:#fff;padding:8px;border-radius:10px;display:block;margin-left:14px;box-sizing:border-box !important;flex-shrink:0 !important}
+.meteo-side.right .rs3-qr-box{margin-top:0 !important;width:100% !important;flex-direction:column !important;gap:10px !important;padding:14px 12px !important;text-align:center !important;align-items:center !important;justify-content:center !important}
+.meteo-side.right .rs3-qr-text{flex:none !important;width:100% !important;text-align:center !important}
+.meteo-side.right .rs3-qr-box .logo-wrap{display:none !important}
+.meteo-side.right #rs3QrImg{margin-left:0 !important;width:96px !important;height:96px !important;min-width:96px !important}
+.rs3-qr-box .logo-wrap{display:none !important}
+#infoBranoSottoMeteo{border-color:#ffd966 !important;background:#0a1931 !important;box-shadow:0 0 12px rgba(255,217,102,0.25) !important;min-height:0 !important;height:auto !important}
+#infoBranoContentLeft{font-size:.82rem;line-height:1.5;color:#eee;text-align:left;min-height:0 !important;height:auto !important}
+.info-riga-left{display:flex;gap:6px;margin-bottom:6px;background:rgba(255,255,255,.06);padding:6px 8px;border-radius:6px;font-size:.78rem}
+#rs3AdminPanel{display:none;background:#0a1931;border:2px solid #ffd966;border-radius:14px;padding:16px;margin:14px auto;max-width:560px;text-align:left}
+#rs3AdminPanel input,#rs3AdminPanel textarea,#rs3AdminPanel select{width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#fff;color:#000;font-size:1rem;margin:4px 0 10px 0;box-sizing:border-box}
+#rs3AdminPanel label{font-size:.85rem;color:#ffd966;font-weight:900}
+html.is-popup{height:auto !important}
+html.is-popup body{background:#0a1931 !important;min-height:0 !important;height:auto !important;overflow-y:hidden !important;overflow-x:hidden !important}
+html.is-popup .page-layout{display:block !important;min-height:0 !important;height:auto !important}
+html.is-popup .meteo-side, html.is-popup .news-box-side, html.is-popup .left-double-wide, html.is-popup .btn-novita, html.is-popup #novitaSection, html.is-popup .footer-copy, html.is-popup .btn-popup, html.is-popup .logo-wrap, html.is-popup .rs3-qr-box{display:none !important}
+html.is-popup .container{max-width:100% !important;width:100% !important;margin:0 !important;border-radius:0 !important;padding:12px 10px 2px 10px !important;background:rgba(10,25,49,0.98) !important;min-height:0 !important;height:auto !important;overflow:visible !important}
+html.is-popup #rs3-mio-box{overflow:visible !important;background:rgba(10,25,49,0.98) !important;padding-bottom:140px !important;margin-bottom:6px !important}
+html.is-popup .rs3-trackbox{flex-direction:row !important;padding:10px !important;align-items:center !important;overflow:visible !important;gap:10px !important;justify-content:flex-start !important}
+html.is-popup .rs3-cover-wrap{display:block !important;position:static !important;width:72px !important;height:72px !important;flex:0 0 72px !important;margin:0 !important;overflow:visible !important}
+html.is-popup .rs3-cover{width:72px !important;height:72px !important;min-width:72px !important;flex:0 0 72px !important;border-radius:8px !important}
+html.is-popup .rs3-vol-side{display:none !important}
+html.is-popup #rs3BigPlay{position:absolute !important;top:auto !important;bottom:20px !important;left:50% !important;transform:translateX(-50%) !important;width:90px !important;height:90px !important;min-width:90px !important;min-height:90px !important;border-width:3px !important;display:flex !important;z-index:30 !important}
+html.is-popup #rs3BigPlay:active{transform:translateX(-50%) scale(.94) !important}
+html.is-popup #rs3BigPlayIcon.rs3-play{border-top-width:20px !important;border-bottom-width:20px !important;border-left-width:34px !important;margin-left:7px !important}
+html.is-popup #rs3BigPlayIcon.rs3-pause{width:34px !important;height:38px !important;gap:10px !important}
+html.is-popup #rs3BigPlayIcon.rs3-pause i{width:11px !important;height:38px !important}
+html.is-popup .rs3-info{flex:1 !important;min-width:0 !important;width:auto !important;align-items:flex-start !important;text-align:left !important}
+html.is-popup .rs3-info div:first-child{font-size:0.92rem !important;line-height:1.15 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;max-width:100% !important}
+html.is-popup .rs3-info div:nth-child(2){font-size:0.82rem !important}
+/* v353 - STESSO LAYOUT v352, SOLO FIX STORIA VERA */
+.meteo-side.right{position:sticky !important;top:6px !important;align-self:start !important;overflow:visible !important}
+#rs3StoriaWrap{width:100% !important;max-width:310px !important;margin:0 !important;text-align:center !important;flex:none !important}
+#rs3StoriaBtn{width:100% !important;background:#0a1931 !important;color:#ffd966 !important;border:1px solid #ffd966 !important;padding:8px 12px !important;border-radius:12px !important;font-weight:900 !important;font-size:.82rem !important;cursor:default !important}
+#rs3StoriaMenu{display:block !important;background:#0a1931 !important;border:1px solid #ffd966 !important;border-radius:14px !important;padding:8px !important;margin-top:8px !important;text-align:left !important;max-height:340px !important;overflow-y:auto !important;overflow-x:hidden !important}
+#rs3StoriaMenu.rs3-open{display:block !important}
+#rs3StoriaLista{max-height:324px !important;overflow-y:auto !important}
+.rs3-storia-row{display:flex !important;align-items:center !important;gap:7px !important;padding:5px 5px !important;background:rgba(255,255,255,.06) !important;border-radius:8px !important;margin-bottom:5px !important;min-height:52px !important}
+.rs3-storia-row img{width:38px !important;height:38px !important;object-fit:cover !important;border-radius:6px !important;flex:none !important}
+.rs3-storia-testo{flex:1 !important;min-width:0 !important;display:flex !important;flex-direction:column !important;text-align:left !important}
+.rs3-storia-testo b{font-size:.78rem !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+.rs3-storia-testo span{font-size:.72rem !important;color:#ffd966 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+.rs3-storia-testo small{font-size:.62rem !important;color:#aaa !important}
+.rs3-storia-play{flex:none !important;width:30px !important;height:30px !important;border-radius:50% !important;border:1px solid #ffd966 !important;background:transparent !important;color:#ffd966 !important;cursor:pointer !important;font-size:.75rem !important}
+.meteo-side.right .rs3-qr-box{flex:none !important;position:relative !important;z-index:1 !important}
+@media (max-width:768px){
+.meteo-side,.news-box-side,.left-double-wide{display:none !important}
+.btn-novita,#novitaSection,.btn-popup{display:none !important}
+body{min-height:100dvh !important;display:flex !important;flex-direction:column !important}
+.page-layout{display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:center !important;flex:1 !important;width:100% !important;grid-template-columns:1fr !important}
+.container{max-width:96% !important;width:96% !important;margin:auto !important;border-radius:0 !important;padding:20px 14px 2px 14px !important;background:transparent !important;backdrop-filter:none !important;border:none !important;box-shadow:none !important}
+h1{font-size:2.2rem !important;margin-top:0px !important}
+.cc_recenttracks_list, #rs3-mio-box{max-width:96% !important;width:96% !important;margin:2px auto 0 auto !important}
+.rs3-trackbox{padding:8px 6px !important;gap:12px !important;min-height:85px !important}
+.rs3-cover{width:340px !important;height:340px !important;min-width:340px !important;flex:none !important}
+.footer-copy{margin-top:auto !important}
+#rs3BigPlay{width:84px !important;height:84px !important;min-width:84px !important;min-height:84px !important}
+#rs3BigPlayIcon.rs3-play{border-top-width:17px !important;border-bottom-width:17px !important;border-left-width:29px !important}
+#rs3BigPlayIcon.rs3-pause{width:29px !important;height:32px !important}
+#rs3BigPlayIcon.rs3-pause i{width:9px !important;height:32px !important}
+.rs3-qr-box{padding:14px 12px !important;gap:10px !important;min-height:118px !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;text-align:center !important;overflow:hidden !important;box-sizing:border-box !important}
+.rs3-qr-box .logo-wrap{display:none !important}
+.rs3-qr-box .logo{display:none !important}
+.rs3-qr-text{width:100% !important;text-align:center !important}
+#rs3QrImg{width:92px !important;height:92px !important;min-width:92px !important;margin-left:0 !important;padding:6px !important}
+.meteo-side.right{display:flex !important;position:static !important;width:96% !important;max-width:96% !important;margin:10px auto !important;padding:0 !important;background:transparent !important;border:none !important}
+.meteo-side.right .news-box-side{display:none !important}
+.meteo-side.right .rs3-qr-box{display:flex !important;flex-direction:column !important;text-align:center !important;align-items:center !important;justify-content:center !important}
+.meteo-side.right .rs3-qr-text{text-align:center !important;width:100% !important}
+.meteo-side.right #rs3QrImg{margin-left:0 !important;width:92px !important;height:92px !important;min-width:92px !important}
+#rs3StoriaWrap{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -455,7 +610,6 @@ let RS3_PREVIEW_SESSIONE_ATTIVA=false;
 let RS3_PREVIEW_CAMBIO=false;
 let _rs3StoriaUltimoHtml="";
 let _rs3StoriaUltimaChiave="";
-let RS3_STORIA_PRONTA_DAL_SERVER=false; // v353: diventa true solo quando AutoDJ manda la storia vera
 function rs3ToggleStoria(){return;}
 function rs3RiprendiRadioDopoAnteprima(){
   try{
@@ -565,8 +719,6 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
     }
     if(!pulite.length) return;
     if(pulite.length>1){
-      // v353: storia vera dal server - SOSTITUISCE tutto, non aggiunge ai vecchi
-      RS3_STORIA_PRONTA_DAL_SERVER=true;
       var nuovaLista=[];
       for(var j=0;j<Math.min(5,pulite.length);j++){
         try{
@@ -575,7 +727,6 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
           if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(pp.titolo,pp.artista)) continue;
           var ck=typeof rs3ChiaveBranoPulita==='function'?rs3ChiaveBranoPulita(pp.titolo,pp.artista):"";
           var vecchio=rs3TrovaVecchio(ck);
-          // v353: ora = ora di adesso SOLO per il brano in onda, per gli altri teniamo l'ora già vista in questa sessione, mai quella di prima dello spegnimento (perché la lista vecchia è stata azzerata)
           nuovaLista.push({titolo:pp.titolo,artista:pp.artista,ora:vecchio?vecchio.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchio?vecchio.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchio?vecchio.preview:''});
         }catch(e){}
       }
@@ -595,9 +746,6 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
       });
       return;
     }
-    // v353: AutoDJ manda solo 1 brano (quello in onda)
-    // Se la storia è vuota (appena acceso) -> metto SOLO lui, non ripescaggio i vecchi delle 11:36
-    // Se la storia c'è già -> lo metto in testa come prima
     var primo=pulite[0];
     var p=null;
     try{ p=parseArtistTitleSmart(primo); }catch(e){}
@@ -625,15 +773,13 @@ function rs3SincronizzaStoriaDaAutoDJ(righe){
   }catch(e){}
 }
 function rs3CaricaBraniSalvati(){
-  // v353 FIX: NON carico più i vecchi salvati all'avvio.
+  // v353 FIX: NON carico piu i vecchi salvati all'avvio.
   // Prima: riaccendevi e vedevi 11:36 + 14:44 mischiati.
   // Ora: storia vuota, aspetto i veri ultimi 5 dal server AutoDJ.
-  // I vecchi in localStorage li ignoro e li cancello per non farli tornare.
-  try{ localStorage.removeItem('rs3_brani_trasmessi_v352'); localStorage.removeItem('rs3_brani_trasmessi_v351'); localStorage.removeItem('rs3_brani_trasmessi_v350'); }catch(e){}
+  try{ localStorage.removeItem('rs3_brani_trasmessi_v353'); localStorage.removeItem('rs3_brani_trasmessi_v351'); localStorage.removeItem('rs3_brani_trasmessi_v350'); }catch(e){}
   RS3_STORIA=[];
   _rs3StoriaUltimaChiave="";
   _rs3StoriaUltimoHtml="";
-  RS3_STORIA_PRONTA_DAL_SERVER=false;
   return;
 }
 setInterval(function(){try{var h=document.querySelector('.cc_recenttracks_list');if(h&&h.innerHTML&&h.innerHTML.length>15){var t=document.createElement('div');t.innerHTML=h.innerHTML;t.querySelectorAll('script,style').forEach(function(el){el.remove();});var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});if(rr.length) rs3SincronizzaStoriaDaAutoDJ(rr);}}catch(e){}},3000);
