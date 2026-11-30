@@ -1,4 +1,4 @@
-<!-- v353 - REGOLA NUOVA: 1 UNKNOWN = JINGLE + XX RS3 GENERICO - PARTE 1/2 -->
+<!-- v353 + FIX VELOCE + FIX COPERTINA GRANDE = PICCOLINA - PARTE 1/2 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -83,7 +83,8 @@ function rs3PunteggioTitoloWiki(ptLow,titLow){if(!ptLow||!titLow)return 99;ptLow
 function rs3IsDisambiguazione(testo,titolo){if(!testo||!titolo)return false;let low=testo.toLowerCase();let tLow=titolo.toLowerCase().trim();if(low.includes("può riferirsi")||low.includes("puo riferirsi")||low.includes("disambiguation")||low.includes("disambigua"))return true;if(low.includes("può indicare")||low.includes("puo indicare"))return true;let count=(low.split(tLow+" - ").length-1);if(count>=2)return true;let count2=(low.split(tLow+" – ").length-1);if(count2>=2)return true;if(low.includes("film del")&&low.includes("album di")&&low.includes("singolo di"))return true;if(low.includes("film del")&&low.includes("album di")&&low.includes("singolo"))return true;return false;}
 function pulisciTitoloFinaleAntiRemaster(t){if(!t)return t;t=t.replace(/\s*[\(\[][^\)\]]*remaster[^\)\]]*[\)\]]/gi,'').trim();t=t.replace(/\s*-\s*\d{4}\s*-\s*remaster.*$/gi,'').trim();t=t.replace(/\s*-\s*.*remaster.*$/gi,'').trim();t=t.replace(/\s+\d{4}\s+Remaster(ed)?/gi,'').trim();t=t.replace(/\s+Remaster(ed)?(\s+\d{4})?/gi,'').trim();t=t.replace(/\s*\[ga R\]\s*/gi,'').trim();t=t.replace(/\s*\[.*?R\]\s*$/gi,'').trim();t=t.replace(/\s*\[.*?\]\s*$/,'').trim();return t;}
 async function fetchYearFromMusicBrainz(artista,titolo){try{if(!titolo)return null;let titoloLow=titolo.toLowerCase();let keyCheck=(titolo+"|"+artista).toLowerCase().trim();if(ANNI_REALI_OVERRIDE[keyCheck])return ANNI_REALI_OVERRIDE[keyCheck];if(titoloLow.includes("jesahel"))return 1972;let titoloPulito=pulisciTitoloFinaleAntiRemaster(titolo);let q=`recording:"${titoloPulito}"${artista?` AND artist:"${artista}"`:""}`;let anni=[];try{let url=`https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(q)}&fmt=json&limit=10`;let r=await fetch(url);let j=await r.json();if(j.recordings){for(let rec of j.recordings){if(rec['first-release-date']){let y=parseInt(rec['first-release-date'].substring(0,4));if(y>1950&&y<2027)anni.push(y);}if(rec.releases){for(let rel of rec.releases){if(rel["secondary-types"]&&rel["secondary-types"].includes("Compilation"))continue;if(rel.title&&rs3IsCompilationWord(rel.title))continue;if(rel.date){let y=parseInt(rel.date.substring(0,4));if(y>1950&&y<2027)anni.push(y);}}}}} }catch(e){}if(anni.length>0){anni.sort((a,b)=>a-b);return anni[0];}}catch(e){}return null;}
-async function fetchCopertinaBranoConAnno(artista,titolo,annoAlbum){if(!titolo&&!artista)return{url:null,year:null,album:null};const key=(artista+"|"+titolo).toLowerCase();let cached=coverCacheRS3[key];if(cached&&cached.year){return cached;}let k1=(titolo+"|"+artista).toLowerCase().trim();let k2=(artista+"|"+titolo).toLowerCase();let k3=titolo.toLowerCase().trim();let finalYear=ANNI_REALI_OVERRIDE[k1]||ANNI_REALI_OVERRIDE[k2]||ANNI_REALI_OVERRIDE[k3]||null;if(k3.includes("jesahel"))finalYear=1972;if(!finalYear&&annoAlbum&&annoAlbum>=1950&&annoAlbum<=2026)finalYear=annoAlbum;if(cached&&cached.year)finalYear=cached.year;try{if(!finalYear){let mbYear=await fetchYearFromMusicBrainz(artista,titolo);if(mbYear)finalYear=mbYear;}}catch(e){}let res={url:null,year:finalYear,album:null};if(finalYear){coverCacheRS3[key]=res;}return res;}
+// FIX VELOCE: anno NON blocca copertina - ritorna subito se gia noto, altrimenti MusicBrainz in background
+async function fetchCopertinaBranoConAnno(artista,titolo,annoAlbum){if(!titolo&&!artista)return{url:null,year:null,album:null};const key=(artista+"|"+titolo).toLowerCase();let cached=coverCacheRS3[key];if(cached&&cached.year){return cached;}let k1=(titolo+"|"+artista).toLowerCase().trim();let k2=(artista+"|"+titolo).toLowerCase();let k3=titolo.toLowerCase().trim();let finalYear=ANNI_REALI_OVERRIDE[k1]||ANNI_REALI_OVERRIDE[k2]||ANNI_REALI_OVERRIDE[k3]||null;if(k3.includes("jesahel"))finalYear=1972;if(!finalYear&&annoAlbum&&annoAlbum>=1950&&annoAlbum<=2026)finalYear=annoAlbum;if(cached&&cached.year)finalYear=cached.year;if(finalYear){let res={url:null,year:finalYear,album:null};coverCacheRS3[key]=res;return res;}let res={url:null,year:null,album:null};coverCacheRS3[key]=res;try{let mbYear=await fetchYearFromMusicBrainz(artista,titolo);if(mbYear){res.year=mbYear;coverCacheRS3[key]=res;}}catch(e){}return res;}
 const rs3CoverHDCache={};
 const rs3ArtistPhotoCache={};
 const RS3_ARTISTA_WIKI_OVERRIDE={"zucchero":"Zucchero (cantante)","mango":"Mango (cantante)","alice":"Alice (cantante)","raf":"Raf (cantante)","nada":"Nada (cantante)","mietta":"Mietta (cantante)","madonna":"Madonna (cantante)","prince":"Prince (musicista)","queen":"Queen (gruppo musicale)","boston":"Boston (gruppo musicale)","europe":"Europe (gruppo musicale)","journey":"Journey (gruppo musicale)"};
@@ -100,7 +101,7 @@ function rs3IsAlbumVero(collN){let c=(collN||"").toLowerCase().trim();if(rs3IsCo
 function rs3IsSingoloValido(collN,titLow){let c=(collN||"").toLowerCase().trim();let t=(titLow||"").toLowerCase().trim();if(!c||!t)return false;if(rs3IsCompilationTravestita(c))return false;if(rs3IsCopertinaVietata(c))return false;if(c===t)return true;if(c===t+" - single")return true;if(c.startsWith(t+" - single"))return true;if(c.startsWith(t+" ("))return true;if(c.startsWith(t+" -"))return true;if(rs3IsAlbumVero(c))return true;return false;}
 function rs3AnnoOk(releaseDate,anno,tol){if(!anno||!releaseDate)return true;let y=parseInt(String(releaseDate).substring(0,4));if(!y)return true;return Math.abs(y-anno)<=tol;}
 const RS3_ARTISTA_PRINCIPALE={"l'amore si odia":"noemi"};
-function rs3PreloadHD(url){return new Promise((resolve)=>{try{let im=new Image();let done=false;let to=setTimeout(()=>{if(!done){done=true;resolve(false);}},10000);im.onload=()=>{if(done)return;done=true;clearTimeout(to);resolve(!!(im.naturalWidth&&im.naturalWidth>=400));};im.onerror=()=>{if(done)return;done=true;clearTimeout(to);resolve(false);};im.src=url;}catch(e){resolve(false);}});}
+function rs3PreloadHD(url){return new Promise((resolve)=>{try{let im=new Image();let done=false;let to=setTimeout(()=>{if(!done){done=true;resolve(false);}},6000);im.onload=()=>{if(done)return;done=true;clearTimeout(to);resolve(!!(im.naturalWidth&&im.naturalWidth>=300));};im.onerror=()=>{if(done)return;done=true;clearTimeout(to);resolve(false);};im.src=url;}catch(e){resolve(false);}});}
 function rs3PreloadArtist(url){return new Promise((resolve)=>{try{let im=new Image();let done=false;let to=setTimeout(()=>{if(!done){done=true;resolve(false);}},8000);im.onload=()=>{if(done)return;done=true;clearTimeout(to);resolve(!!(im.naturalWidth&&im.naturalWidth>=150));};im.onerror=()=>{if(done)return;done=true;clearTimeout(to);resolve(false);};im.src=url;}catch(e){resolve(false);}});}
 function rs3ArtistaStretto(artistN,artista){if(!artistN||!artista)return false;let aN=artistN.toLowerCase().trim();let aL=artista.toLowerCase().trim();if(aN.includes("various"))return false;if(aN.includes("morricone")&&!aL.includes("morricone"))return false;if(aN.includes("sky box")||aN.includes("sky radio"))return false;if(aN===aL)return true;if(aN.includes(aL)||aL.includes(aN))return true;let toks=aL.split(/[\s&\/,]+/).filter(p=>p.length>2);if(toks.length===0)return false;let ok=0;for(let t of toks){if(aN.includes(t))ok++;}if(toks.length>=2&&ok>=2)return true;if(toks.length===1&&ok===1)return true;return false;}
 function rs3ArtistaOk(artistN,artista){let titCorrente="";try{titCorrente=(window._lastTitolo||"").toLowerCase().trim();}catch(e){}let principale=RS3_ARTISTA_PRINCIPALE[titCorrente];if(principale&&!String(artistN||"").toLowerCase().includes(principale))return false;return rs3ArtistaStretto(artistN,artista);}
@@ -108,6 +109,22 @@ function rs3GetCoverLS(key){try{let raw=localStorage.getItem('rs3_cover_cache_v3
 function rs3SetCoverLS(key,url){try{let o={};try{o=JSON.parse(localStorage.getItem('rs3_cover_cache_v353')||"{}");}catch(e){o={};}o[key]=url;let keys=Object.keys(o);if(keys.length>80){delete o[keys[0]];}localStorage.setItem('rs3_cover_cache_v353',JSON.stringify(o));}catch(e){}}
 function rs3GetArtistLS(key){try{let raw=localStorage.getItem('rs3_artist_cache_v353');if(!raw)return null;let o=JSON.parse(raw);return o[key]||null;}catch(e){return null;}}
 function rs3SetArtistLS(key,url){try{let o={};try{o=JSON.parse(localStorage.getItem('rs3_artist_cache_v353')||"{}");}catch(e){o={};}o[key]=url;let keys=Object.keys(o);if(keys.length>80){delete o[keys[0]];}localStorage.setItem('rs3_artist_cache_v353',JSON.stringify(o));}catch(e){}}
+// FIX COPERTINA: riusa copertina piccolina se gia trovata - mai logo!
+function rs3GetCoverDaStoria(artista,titolo){
+  try{
+    if(!window.RS3_STORIA) return null;
+    var a=(artista||"").toLowerCase().trim();
+    var t=(titolo||"").toLowerCase().trim();
+    for(var i=0;i<RS3_STORIA.length;i++){
+      var b=RS3_STORIA[i];
+      if(!b) continue;
+      if(String(b.artista||"").toLowerCase().trim()===a && String(b.titolo||"").toLowerCase().trim()===t){
+        if(b.cover && !b.cover.includes('RADIO SISTEMA 3')) return b.cover;
+      }
+    }
+  }catch(e){}
+  return null;
+}
 async function rs3CercaFotoArtista(artista,force){try{if(!artista)return null;let keyArt=artista.toLowerCase().trim();if(!force){if(rs3ArtistPhotoCache[keyArt])return rs3ArtistPhotoCache[keyArt];let lsA=rs3GetArtistLS(keyArt);if(lsA){rs3ArtistPhotoCache[keyArt]=lsA;return lsA;}}
 try{let r=await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(artista)}&limit=5`);let j=await r.json();if(j.data){for(let a of j.data){let n=(a.name||"").toLowerCase();if(!rs3ArtistaStretto(n,artista))continue;let pics=[a.picture_xl,a.picture_big,a.picture_medium,a.picture_small];for(let pic of pics){if(!pic)continue;let ok=await rs3PreloadArtist(pic);if(ok){rs3ArtistPhotoCache[keyArt]=pic;rs3SetArtistLS(keyArt,pic);return pic;}}}}}catch(e){}
 try{let r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artista)}&media=music&entity=musicArtist&limit=5`);let j=await r.json();if(j.results){for(let a of j.results){let n=(a.artistName||"").toLowerCase();if(!rs3ArtistaStretto(n,artista))continue;if(!a.artworkUrl100)continue;let pics=[a.artworkUrl100.replace('100x100bb.jpg','600x600bb.jpg'),a.artworkUrl100.replace('100x100bb.jpg','300x300bb.jpg'),a.artworkUrl100];for(let pic of pics){let ok=await rs3PreloadArtist(pic);if(ok){rs3ArtistPhotoCache[keyArt]=pic;rs3SetArtistLS(keyArt,pic);return pic;}}}}}catch(e){}
@@ -122,7 +139,13 @@ async function fetchCoverHD_RS3(artista,titolo,anno){
     if(rs3CoverHDCache[key]) return rs3CoverHDCache[key];
     let ls=rs3GetCoverLS(key);
     if(ls){ rs3CoverHDCache[key]=ls; return ls; }
-    await rs3TrovaAlbumVero(artista,titolo);
+    // FIX: se piccolina ce l'ha gia, usa quella subito
+    let daStoria=rs3GetCoverDaStoria(artista,titolo);
+    if(daStoria){ rs3CoverHDCache[key]=daStoria; rs3SetCoverLS(key,daStoria); return daStoria; }
+    // FIX VELOCE: non aspettare MusicBrainz per album vero se c'e override, altrimenti vai subito su iTunes canzone
+    var chiaveOverride2=(String(titolo||"").toLowerCase().trim()+"|"+String(artista||"").toLowerCase().trim());
+    if(RS3_ALBUM_VERO_OVERRIDE[chiaveOverride2]){ RS3_ALBUM_VERO=RS3_ALBUM_VERO_OVERRIDE[chiaveOverride2]; }
+    else { RS3_ALBUM_VERO=""; }
     let titLow=(titolo||"").toLowerCase().trim();
     let albumVero=(RS3_ALBUM_VERO||"").toLowerCase().trim();
     function isCoverBuona(trackN, collN, artistN){
@@ -137,23 +160,16 @@ async function fetchCoverHD_RS3(artista,titolo,anno){
       return true;
     }
     function salva(hd){ if(!hd) return null; rs3CoverHDCache[key]=hd; rs3SetCoverLS(key,hd); return hd; }
-    if(albumVero){
-      try{
-        let r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artista+" "+albumVero)}&media=music&entity=album&limit=15`);
-        let j=await r.json();
-        if(j.results){
-          for(let res of j.results){
-            let collN=(res.collectionName||"").toLowerCase();
-            let artistN=(res.artistName||"").toLowerCase();
-            if(collN!==albumVero && !collN.startsWith(albumVero+" ")) continue;
-            if(!isCoverBuona("", collN, artistN)) continue;
-            if(!res.artworkUrl100) continue;
-            let hd=res.artworkUrl100.replace('100x100bb.jpg','1200x1200bb.jpg');
-            if(await rs3PreloadHD(hd)) return salva(hd);
-          }
-        }
-      }catch(e){}
+    // FIX: prova 1200, se non va prova 600 - meglio 600 che logo
+    async function provaHd(base100){
+      if(!base100) return null;
+      let hd1200=base100.replace('100x100bb.jpg','1200x1200bb.jpg');
+      if(await rs3PreloadHD(hd1200)) return hd1200;
+      let hd600=base100.replace('100x100bb.jpg','600x600bb.jpg');
+      if(await rs3PreloadHD(hd600)) return hd600;
+      return null;
     }
+    // PRIMA canzone - piu veloce di album
     try{
       let r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artista+" "+titolo)}&media=music&entity=song&limit=20`);
       let j=await r.json();
@@ -166,11 +182,28 @@ async function fetchCoverHD_RS3(artista,titolo,anno){
           if(trackN!==titLow && !trackN.startsWith(titLow+" ")) continue;
           if(!isCoverBuona(trackN, collN, artistN)) continue;
           if(!res.artworkUrl100) continue;
-          let hd=res.artworkUrl100.replace('100x100bb.jpg','1200x1200bb.jpg');
-          if(await rs3PreloadHD(hd)) return salva(hd);
+          let hd=await provaHd(res.artworkUrl100);
+          if(hd) return salva(hd);
         }
       }
     }catch(e){}
+    if(albumVero){
+      try{
+        let r=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(artista+" "+albumVero)}&media=music&entity=album&limit=15`);
+        let j=await r.json();
+        if(j.results){
+          for(let res of j.results){
+            let collN=(res.collectionName||"").toLowerCase();
+            let artistN=(res.artistName||"").toLowerCase();
+            if(collN!==albumVero && !collN.startsWith(albumVero+" ")) continue;
+            if(!isCoverBuona("", collN, artistN)) continue;
+            if(!res.artworkUrl100) continue;
+            let hd=await provaHd(res.artworkUrl100);
+            if(hd) return salva(hd);
+          }
+        }
+      }catch(e){}
+    }
     try{
       let r=await fetch(`https://api.deezer.com/search?q=${encodeURIComponent(artista+" "+titolo)}&limit=15`);
       let j=await r.json();
@@ -205,6 +238,8 @@ async function fetchCoverHD_RS3(artista,titolo,anno){
             if(rel["secondary-types"]&&rel["secondary-types"].includes("Compilation")) continue;
             let hd=`https://coverartarchive.org/release/${rel.id}/front-1200`;
             if(await rs3PreloadHD(hd)) return salva(hd);
+            let hd500=`https://coverartarchive.org/release/${rel.id}/front-500`;
+            if(await rs3PreloadHD(hd500)) return salva(hd500);
           }
         }
       }
@@ -212,6 +247,7 @@ async function fetchCoverHD_RS3(artista,titolo,anno){
     return null;
   }catch(e){ return null; }
 }
+<!-- PARTE 2/2 - FIX VELOCE - incolla subito dopo PARTE 1/2 -->
 const BRANI_NOVITA=[{id:"ZPV7WNHJ0g8",artista:"Chloe Qisha",titolo:"Question Of The Day"},{id:"DPEodkHzH-s",artista:"Tate McRae",titolo:"Housewife"},{id:"FC1FW1vp8eY",artista:"Cioffi",titolo:"Superstar"},{id:"0xuFBG6o6EU",artista:"Gaia",titolo:"Senz'allegria"},{id:"ofywN3NgGqY",artista:"Sombr",titolo:"My body isn't ready"},{id:"PshqcQwshdU",artista:"Sfera Ebbasta",titolo:"Lontano"},{id:"2r1njyfmREA",artista:"SOFI TUKKER & OneRepublic",titolo:"TSUNAMI"},{id:"0xuFBG6o6EU",artista:"Gaia",titolo:"Senz'Allegria"},{id:"pzvhHsEqMzo",artista:"Marco Mengoni",titolo:"Giornate Perse"},{id:"fRIhCiUVaKs",artista:"Karol G",titolo:"Bby Wow"}];
 function normalizzaBrano(b){if(typeof b==='string')return{id:b,artista:'',titolo:b};return b;}
 const PLACEHOLDER_HTML=`<div style="text-align:center"><div style="color:#fff;font-weight:bold">Scegli un brano</div><div style="font-size:2rem">👇</div></div>`;
@@ -509,8 +545,17 @@ function rs3EstraiRigheAutoDJ(tempScan){
   }catch(e){}
   return righe;
 }
+// FIX VELOCE: copertina e anno in parallelo, copertina NON aspetta anno!
+function rs3MostraAnnoDopo(myTxt,myTitolo,myArtista,mioBox,data){
+  try{
+    if(myTxt!==_lastRaw) return;
+    let info2=mioBox.querySelector('.rs3-info');if(!info2) return;
+    let annoHtml=data&&data.year?`<div style="align-self:center;display:inline-flex;gap:5px;background:linear-gradient(135deg,#ffd966 0%,#ff9a00 100%);color:#000;font-weight:900;font-size:0.90rem;padding:4px 12px;border-radius:12px;margin-top:6px;">📅 ${data.year}</div>`:'<div style="font-size:0.70rem;color:#ddd;margin-top:6px">📅 cerco anno...</div>';
+    info2.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${myTitolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${myArtista}</div>${annoHtml}`;
+    if(data) { try{aggiornaInfoBranoSottoMeteo(myArtista,myTitolo,data);}catch(e){} }
+  }catch(e){}
+}
 function rebuildTrackBox(){const mioBox=creaMioBox();const hidden=document.querySelector('.cc_recenttracks_list');if(!mioBox)return;let rawImg=getLogoAssoluto();try{let sourceHTML=hidden?hidden.innerHTML:"";if(!sourceHTML||sourceHTML.length<15)return;let tempScan=document.createElement('div');tempScan.innerHTML=sourceHTML;let coverAutoDJ=null;try{let imgs=tempScan.querySelectorAll('img');for(let im of imgs){let s=im.getAttribute('src')||im.src||"";if(!s)continue;if(s.includes('RADIO SISTEMA 3')||s.includes('RS3_')||s.includes('logo')||s.includes('placeholder')||s.includes('default'))continue;coverAutoDJ=s;break;}}catch(e){}coverAutoDJ=null;let annoAlbum=null;try{let albumEl=tempScan.querySelector('[class*="album"], .cc_album, [class*="Album"]');if(albumEl){let at=(albumEl.innerText||"").trim();let mA=at.match(/\b(19[5-9]\d|20[0-2]\d)\b/);if(mA)annoAlbum=parseInt(mA[0]);}}catch(e){}let righe=rs3EstraiRigheAutoDJ(tempScan);if(!righe.length){tempScan.querySelectorAll('script,style').forEach(el=>el.remove());tempScan.querySelectorAll('div, span, p, b').forEach(d=>{let t=pulisciTitolo(d.innerText||"");if(t.length>2&&!t.toLowerCase().includes('radio sistema 3')&&t.toLowerCase()!=='live'&&t.length<300){if(t.toLowerCase().includes('buy this'))return;if(!righe.includes(t))righe.push(t);}});}if(!annoAlbum){for(let r of righe){let tr=r.trim();if(/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(tr)){annoAlbum=parseInt(tr);break;}}}righe=righe.filter(r=>!/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(r.trim()));
-// FILTRO JINGLE v353: 1 Unknown oppure XX Rs3 generico
 let righePulite=rige=>rige;try{righe=righe.filter(function(r){return !rs3EUnJingle(r);});}catch(e){}
 try{rs3SincronizzaStoriaDaAutoDJ(righe);}catch(e){}if(righe.length>=1){
 var righeConTrattino=righe.filter(function(r){return r.indexOf(' - ')!==-1||r.indexOf(' – ')!==-1||r.indexOf(' — ')!==-1;});
@@ -522,13 +567,29 @@ if(_lastRaw && (Date.now()-_lastRawTime)<25000){
   if(_rs3PendingCount<3) return;
 }
 _rs3PendingTxt="";_rs3PendingCount=0;
-_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div><div style="font-size:0.70rem;color:#ddd;margin-top:6px;text-align:center">📅 cerco anno...</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{let data=await fetchCopertinaBranoConAnno(myArtista,myTitolo,myAnnoAlbum);if(myTxt!==_lastRaw)return;
-let hd=null;
-try{ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }catch(e){}
-if(!hd){try{await new Promise(r=>setTimeout(r,2000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
-if(!hd){try{await new Promise(r=>setTimeout(r,4000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
-if(!hd){try{await new Promise(r=>setTimeout(r,6000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
-if(hd&&myTxt===_lastRaw){let cov2=mioBox.querySelector('.rs3-cover');if(cov2){cov2.removeAttribute('data-rs3foto');cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;cov2.src=hd;cov2.setAttribute('data-rs3hd',hd);try{if(typeof rs3SetSfondoCopertina==='function')rs3SetSfondoCopertina(hd);}catch(e){}},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}try{if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:hd,sizes:'512x512',type:'image/jpeg'}];}rs3UpdateCarCover(hd,myTitolo,myArtista);}catch(e){}}let info2=mioBox.querySelector('.rs3-info');if(info2){let annoHtml=data.year?`<div style="align-self:center;display:inline-flex;gap:5px;background:linear-gradient(135deg,#ffd966 0%,#ff9a00 100%);color:#000;font-weight:900;font-size:0.90rem;padding:4px 12px;border-radius:12px;margin-top:6px;">📅 ${data.year}</div>`:'<div style="font-size:0.70rem;color:#ddd;margin-top:6px">📅 cerco anno...</div>';info2.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${myTitolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${myArtista}</div>${annoHtml}`;}try{await aggiornaInfoBranoSottoMeteo(myArtista,myTitolo,data);}catch(e){}}catch(e){}})();}}catch(e){}}
+_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div><div style="font-size:0.70rem;color:#ddd;margin-top:6px;text-align:center">📅 cerco anno...</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}
+// PARALLELO: copertina subito + anno dopo
+(async()=>{
+  try{
+    // 1) COPERTINA SUBITO - non aspetta anno!
+    let hdPromise=fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum);
+    // 2) ANNO IN PARALLELO - arriva dopo
+    let annoPromise=fetchCopertinaBranoConAnno(myArtista,myTitolo,myAnnoAlbum);
+    annoPromise.then(data=>{ if(myTxt===_lastRaw) rs3MostraAnnoDopo(myTxt,myTitolo,myArtista,mioBox,data); }).catch(()=>{});
+    let hd=null;
+    try{ hd=await hdPromise; }catch(e){}
+    if(!hd && myTxt===_lastRaw){ try{await new Promise(r=>setTimeout(r,2000)); if(myTxt===_lastRaw) hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum);}catch(e){} }
+    if(!hd && myTxt===_lastRaw){ try{await new Promise(r=>setTimeout(r,3000)); if(myTxt===_lastRaw) hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum);}catch(e){} }
+    if(hd&&myTxt===_lastRaw){
+      let cov2=mioBox.querySelector('.rs3-cover');
+      if(cov2){cov2.removeAttribute('data-rs3foto');cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;cov2.src=hd;cov2.setAttribute('data-rs3hd',hd);try{if(typeof rs3SetSfondoCopertina==='function')rs3SetSfondoCopertina(hd);}catch(e){}},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}
+      try{if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:hd,sizes:'512x512',type:'image/jpeg'}];}rs3UpdateCarCover(hd,myTitolo,myArtista);}catch(e){}
+    }
+    // Se anno non ancora arrivato, aspetta e poi mostra
+    try{ let data2=await annoPromise; if(myTxt===_lastRaw) rs3MostraAnnoDopo(myTxt,myTitolo,myArtista,mioBox,data2); }catch(e){}
+  }catch(e){}
+})();
+}}catch(e){}}
 const list=document.querySelector('.cc_recenttracks_list');if(list){const obs=new MutationObserver(()=>{rebuildTrackBox();});obs.observe(list,{childList:true,subtree:true,characterData:true});}
 let _fastInterval=setInterval(()=>{rebuildTrackBox();},3000);
 </script>
@@ -609,9 +670,6 @@ function rs3EdgeWatchdog(){
 setInterval(rs3EdgeWatchdog,2000);
 setInterval(()=>{try{if(!document.hidden) rs3EdgeWatchdog();}catch(e){}},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);}});
-window.addEventListener('pages**CONTINUA PARTE 2/2 - da dove si era interrotta, incolla subito dopo:**
-
-```html
 window.addEventListener('pageshow',(e)=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focus',()=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focusin',()=>{rs3SvegliaTelefonino();});
