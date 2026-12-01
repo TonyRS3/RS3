@@ -1,4 +1,4 @@
-<!-- v353 - REGOLA NUOVA: 1 UNKNOWN = JINGLE + XX RS3 GENERICO - PARTE 1/2 -->
+<!-- v353 - GENERALE - FIX: SFONDO LOGO MAI NERO + COPERTINA PRIMA RADIOBOSS POI ITUNES MAI CENTOVA + ANNO DOPO + JINGLE XX RS3 - PARTE 1/2 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -22,7 +22,11 @@ function aggiornaTitoloSchedaRS3(titolo){try{if(!titolo||!titolo.trim()){documen
 </script>
 <script>
 var _rs3BgUltimo='';
-function rs3SetSfondoCopertina(url){try{if(document.documentElement.classList.contains('is-popup'))return;if(!url||url.includes('RADIO SISTEMA 3')||url.includes('RS3_')||url.includes('logo'))return;if(url===_rs3BgUltimo)return;_rs3BgUltimo=url;var a=document.getElementById('rs3BgBlurA');var b=document.getElementById('rs3BgBlurB');if(!a||!b)return;var mostra=(a.style.opacity==='1')?b:a;var nascondi=(mostra===a)?b:a;mostra.style.backgroundImage='url("'+url+'")';mostra.style.setProperty('opacity','1','important');nascondi.style.setProperty('opacity','0','important');}catch(e){}}
+try{_rs3BgUltimo=localStorage.getItem('rs3_bg_ultimo')||'';}catch(e){}
+function rs3SetSfondoCopertina(url){try{if(document.documentElement.classList.contains('is-popup'))return;if(!url||url.includes('RADIO SISTEMA 3')||url.includes('RS3_')||url.includes('logo'))return;if(url===_rs3BgUltimo){var _a=document.getElementById('rs3BgBlurA');if(_a&&_a.style.opacity!=='1'){_a.style.backgroundImage='url("'+url+'")';_a.style.setProperty('opacity','1','important');}return;} _rs3BgUltimo=url; try{localStorage.setItem('rs3_bg_ultimo',url);}catch(e){} var a=document.getElementById('rs3BgBlurA');var b=document.getElementById('rs3BgBlurB');if(!a||!b)return;var mostra=(a.style.opacity==='1')?b:a;var nascondi=(mostra===a)?b:a;mostra.style.backgroundImage='url("'+url+'")';mostra.style.setProperty('opacity','1','important');nascondi.style.setProperty('opacity','0','important');}catch(e){}}
+function rs3RipristinaSfondoUltimo(){try{if(document.documentElement.classList.contains('is-popup'))return;var u='';try{u=localStorage.getItem('rs3_bg_ultimo')||'';}catch(e){} if(!u)return;_rs3BgUltimo=u;var a=document.getElementById('rs3BgBlurA');if(!a)return;a.style.backgroundImage='url("'+u+'")';a.style.setProperty('opacity','1','important');}catch(e){}}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(rs3RipristinaSfondoUltimo,50);setTimeout(rs3RipristinaSfondoUltimo,800);});
+if(document.readyState!=='loading'){setTimeout(rs3RipristinaSfondoUltimo,200);}
 </script>
 <script>
 var RS3_IS_MOBILE_SYNC = false;
@@ -373,8 +377,6 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 .meteo-side.right #rs3QrImg{margin-left:0 !important;width:92px !important;height:92px !important;min-width:92px !important}
 #rs3StoriaWrap{display:none !important}
 }
-
-
 </style>
 </head>
 <body>
@@ -453,9 +455,6 @@ let _lastRaw="";let _lastDisplayedYear=null;let _lastValidTime=0;let _lastValidA
 let _rs3PendingTxt="";let _rs3PendingCount=0;
 function rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox){setTimeout(async()=>{try{if(myTxt!==_lastRaw)return;let cov=document.querySelector('.rs3-cover');if(!cov)return;let src=cov.src||"";let isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');if(!isLogo)return;if(cov.getAttribute('data-rs3hd'))return;if(cov.getAttribute('data-rs3foto'))return;let foto=await rs3CercaFotoArtista(myArtista,true);if(!foto||myTxt!==_lastRaw)return;let cov2=mioBox.querySelector('.rs3-cover');if(cov2){if(cov2.getAttribute('data-rs3hd'))return;cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;if(cov2.getAttribute('data-rs3hd'))return;cov2.src=foto;cov2.setAttribute('data-rs3foto',foto);},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}}catch(e){}},6000);}
 function creaMioBox(){const existing=document.getElementById('rs3-mio-box');if(existing){if(existing.innerHTML&&existing.innerHTML.trim().length>50)return existing;return existing;}const original=document.querySelector('.cc_recenttracks_list');if(!original)return null;original.style.display='none';const mio=document.createElement('div');mio.id='rs3-mio-box';mio.style.display='block';mio.style.minHeight='95px';mio.style.maxWidth='560px';mio.style.margin='2px auto 0 auto';mio.style.background='transparent';mio.style.borderRadius='0';mio.style.border='none';mio.style.boxShadow='none';mio.innerHTML='<div class="rs3-trackbox"><div class="rs3-cover-wrap"><img class="rs3-cover" src="'+getLogoAssoluto()+'"><button id="rs3BigPlay" type="button" aria-label="Play Pausa"><span id="rs3BigPlayIcon" class="rs3-play"></span></button><div class="rs3-vol-side"><div class="rs3-vol-float-panel" id="rs3VolFloatPanel"><span id="rs3VolFloatVal" style="font-size:.85rem;font-weight:900;color:#000;min-width:0">100%</span><input id="rs3VolFloatRange" type="range" min="0" max="100" value="100"></div><button class="rs3-vol-float" id="rs3VolFloat" type="button" aria-label="Volume">🔊</button></div></div><div class="rs3-info"><div style="font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)">Radio Sistema 3</div><div style="color:#ffd966">Live</div></div></div>';if(original.parentNode){original.parentNode.insertBefore(mio,original.nextSibling);}return mio;}
-// FIX 353 - REGOLA NUOVA DEL GENERALE
-// PRINCIPALE: 1 Unknown = jingle (esce da solo, non dipende dal nome file)
-// SICUREZZA: XX Rs3 generico = qualsiasi numero + Rs3 = jingle
 function rs3EUnJingle(riga){
   try{
     var low=String(riga||"").toLowerCase().trim();
@@ -511,8 +510,7 @@ function rs3EstraiRigheAutoDJ(tempScan){
   }catch(e){}
   return righe;
 }
-function rebuildTrackBox(){const mioBox=creaMioBox();const hidden=document.querySelector('.cc_recenttracks_list');if(!mioBox)return;let rawImg=getLogoAssoluto();try{let sourceHTML=hidden?hidden.innerHTML:"";if(!sourceHTML||sourceHTML.length<15)return;let tempScan=document.createElement('div');tempScan.innerHTML=sourceHTML;let coverAutoDJ=null;try{let imgs=tempScan.querySelectorAll('img');for(let im of imgs){let s=im.getAttribute('src')||im.src||"";if(!s)continue;if(s.includes('RADIO SISTEMA 3')||s.includes('RS3_')||s.includes('logo')||s.includes('placeholder')||s.includes('default'))continue;coverAutoDJ=s;break;}}catch(e){}coverAutoDJ=null;let annoAlbum=null;try{let albumEl=tempScan.querySelector('[class*="album"], .cc_album, [class*="Album"]');if(albumEl){let at=(albumEl.innerText||"").trim();let mA=at.match(/\b(19[5-9]\d|20[0-2]\d)\b/);if(mA)annoAlbum=parseInt(mA[0]);}}catch(e){}let righe=rs3EstraiRigheAutoDJ(tempScan);if(!righe.length){tempScan.querySelectorAll('script,style').forEach(el=>el.remove());tempScan.querySelectorAll('div, span, p, b').forEach(d=>{let t=pulisciTitolo(d.innerText||"");if(t.length>2&&!t.toLowerCase().includes('radio sistema 3')&&t.toLowerCase()!=='live'&&t.length<300){if(t.toLowerCase().includes('buy this'))return;if(!righe.includes(t))righe.push(t);}});}if(!annoAlbum){for(let r of righe){let tr=r.trim();if(/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(tr)){annoAlbum=parseInt(tr);break;}}}righe=righe.filter(r=>!/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(r.trim()));
-// FILTRO JINGLE v353: 1 Unknown oppure XX Rs3 generico
+function rebuildTrackBox(){const mioBox=creaMioBox();const hidden=document.querySelector('.cc_recenttracks_list');if(!mioBox)return;let rawImg=getLogoAssoluto();try{let sourceHTML=hidden?hidden.innerHTML:"";if(!sourceHTML||sourceHTML.length<15){try{rs3RipristinaSfondoUltimo();}catch(e){} return;}let tempScan=document.createElement('div');tempScan.innerHTML=sourceHTML;let coverAutoDJ=null;try{let imgs=tempScan.querySelectorAll('img');for(let im of imgs){let s=im.getAttribute('src')||im.src||"";if(!s)continue;if(s.includes('RADIO SISTEMA 3')||s.includes('RS3_')||s.includes('logo')||s.includes('placeholder')||s.includes('default'))continue;if(s.includes('myshoutca')||s.includes('centova')||s.includes('shoutcast'))continue;coverAutoDJ=s;break;}}catch(e){}let annoAlbum=null;try{let albumEl=tempScan.querySelector('[class*="album"], .cc_album, [class*="Album"]');if(albumEl){let at=(albumEl.innerText||"").trim();let mA=at.match(/\b(19[5-9]\d|20[0-2]\d)\b/);if(mA)annoAlbum=parseInt(mA[0]);}}catch(e){}let righe=rs3EstraiRigheAutoDJ(tempScan);if(!righe.length){tempScan.querySelectorAll('script,style').forEach(el=>el.remove());tempScan.querySelectorAll('div, span, p, b').forEach(d=>{let t=pulisciTitolo(d.innerText||"");if(t.length>2&&!t.toLowerCase().includes('radio sistema 3')&&t.toLowerCase()!=='live'&&t.length<300){if(t.toLowerCase().includes('buy this'))return;if(!righe.includes(t))righe.push(t);}});}if(!annoAlbum){for(let r of righe){let tr=r.trim();if(/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(tr)){annoAlbum=parseInt(tr);break;}}}righe=righe.filter(r=>!/^\s*(19[5-9]\d|20[0-2]\d)\s*$/.test(r.trim()));
 let righePulite=rige=>rige;try{righe=righe.filter(function(r){return !rs3EUnJingle(r);});}catch(e){}
 try{rs3SincronizzaStoriaDaAutoDJ(righe);}catch(e){}if(righe.length>=1){
 var righeConTrattino=righe.filter(function(r){return r.indexOf(' - ')!==-1||r.indexOf(' – ')!==-1||r.indexOf(' — ')!==-1;});
@@ -524,12 +522,15 @@ if(_lastRaw && (Date.now()-_lastRawTime)<25000){
   if(_rs3PendingCount<3) return;
 }
 _rs3PendingTxt="";_rs3PendingCount=0;
-_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div><div style="font-size:0.70rem;color:#ddd;margin-top:6px;text-align:center">📅 cerco anno...</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{let data=await fetchCopertinaBranoConAnno(myArtista,myTitolo,myAnnoAlbum);if(myTxt!==_lastRaw)return;
+_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=coverAutoDJ||rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;if(coverAutoDJ){cov.setAttribute('data-rs3hd',coverAutoDJ);try{rs3SetSfondoCopertina(coverAutoDJ);}catch(e){}}else{try{rs3RipristinaSfondoUltimo();}catch(e){}}}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div><div style="font-size:0.70rem;color:#ddd;margin-top:6px;text-align:center">📅 cerco anno...</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;let myCoverRadioBoss=coverAutoDJ;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{
 let hd=null;
-try{ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }catch(e){}
-if(!hd){try{await new Promise(r=>setTimeout(r,2000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
-if(!hd){try{await new Promise(r=>setTimeout(r,4000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
-if(!hd){try{await new Promise(r=>setTimeout(r,6000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,data.year); }}catch(e){}}
+if(myCoverRadioBoss){hd=myCoverRadioBoss;}
+if(!hd){try{ hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum); }catch(e){}}
+if(!hd){try{await new Promise(r=>setTimeout(r,2000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum); }}catch(e){}}
+if(!hd){try{await new Promise(r=>setTimeout(r,4000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum); }}catch(e){}}
+if(!hd){try{await new Promise(r=>setTimeout(r,6000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,myAnnoAlbum); }}catch(e){}}
+let data={url:hd,year:myAnnoAlbum,album:null};
+try{if(myTxt===_lastRaw){let d2=await fetchCopertinaBranoConAnno(myArtista,myTitolo,myAnnoAlbum);if(d2&&d2.year)data.year=d2.year;}}catch(e){}
 if(hd&&myTxt===_lastRaw){let cov2=mioBox.querySelector('.rs3-cover');if(cov2){cov2.removeAttribute('data-rs3foto');cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;cov2.src=hd;cov2.setAttribute('data-rs3hd',hd);try{if(typeof rs3SetSfondoCopertina==='function')rs3SetSfondoCopertina(hd);}catch(e){}},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}try{if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:hd,sizes:'512x512',type:'image/jpeg'}];}rs3UpdateCarCover(hd,myTitolo,myArtista);}catch(e){}}let info2=mioBox.querySelector('.rs3-info');if(info2){let annoHtml=data.year?`<div style="align-self:center;display:inline-flex;gap:5px;background:linear-gradient(135deg,#ffd966 0%,#ff9a00 100%);color:#000;font-weight:900;font-size:0.90rem;padding:4px 12px;border-radius:12px;margin-top:6px;">📅 ${data.year}</div>`:'<div style="font-size:0.70rem;color:#ddd;margin-top:6px">📅 cerco anno...</div>';info2.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${myTitolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${myArtista}</div>${annoHtml}`;}try{await aggiornaInfoBranoSottoMeteo(myArtista,myTitolo,data);}catch(e){}}catch(e){}})();}}catch(e){}}
 const list=document.querySelector('.cc_recenttracks_list');if(list){const obs=new MutationObserver(()=>{rebuildTrackBox();});obs.observe(list,{childList:true,subtree:true,characterData:true});}
 let _fastInterval=setInterval(()=>{rebuildTrackBox();},3000);
@@ -611,9 +612,6 @@ function rs3EdgeWatchdog(){
 setInterval(rs3EdgeWatchdog,2000);
 setInterval(()=>{try{if(!document.hidden) rs3EdgeWatchdog();}catch(e){}},2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);}});
-window.addEventListener('pages**CONTINUA PARTE 2/2 - da dove si era interrotta, incolla subito dopo:**
-
-```html
 window.addEventListener('pageshow',(e)=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focus',()=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focusin',()=>{rs3SvegliaTelefonino();});
@@ -667,7 +665,6 @@ function rs3AdminCopiaNpoint(){try{let np=document.getElementById('rs3AdminNpoin
 if(window.location.search.includes('admin=1')){document.addEventListener('DOMContentLoaded',()=>{let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';let m=document.getElementById('rs3AdminMode');if(m)m.value=lastGoodMode;rs3AdminRenderLista();});if(document.readyState!=='loading'){let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';rs3AdminRenderLista();}}
 </script>
 <script>
-// RS3 BRANI TRASMESSI v353 - FILTRO NUOVO DEL GENERALE: 1 UNKNOWN + XX RS3 GENERICO
 let RS3_STORIA=[];
 let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;
 let RS3_RADIO_ERA_IN_PLAY=false;
