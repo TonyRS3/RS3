@@ -1,6 +1,7 @@
-// RS3 EQ ENGINE v358 - CORRETTO - legge formato diretto + formato eq
+// RS3 EQ ENGINE v359 - legge npoint PRINCIPALE 536... che usi sempre
 (function(){
-  var NPOINT_EQ = "https://api.npoint.io/91901ede87030225db50";
+  var NPOINT_EQ = "https://api.npoint.io/536f993562c864a893e3";
+  var NPOINT_EQ2 = "https://api.npoint.io/91901ede87030225db50";
   var ctx=null, src=null, filters=[], gainNode=null, lastAudio=null, lastEQ="";
   function creaFiltri(){
     if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)();
@@ -35,31 +36,30 @@
   }
   function applicaEQ(e){
     if(!filters.length) return;
-    // Supporta: bassi/bass, medi/medio/mid, alti/treble + medio-bassi / medio-alti
     var bassi = prendiValore(e, ["bassi","bass","low","basso"], 0);
     var medi = prendiValore(e, ["medi","medio","mid","med"], 0);
     var alti = prendiValore(e, ["alti","treble","high","alto"], 0);
     var medioBassi = prendiValore(e, ["medio-bassi","medio_bassi","lowmid","low-mid"], bassi);
     var medioAlti = prendiValore(e, ["medio-alti","medio_alti","highmid","high-mid"], alti);
-
-    // Mappa 3 bande tue -> 5 filtri: 60=bassi, 230=medio-bassi, 910=medi, 3600=medio-alti, 14000=alti
     var vals=[bassi, medioBassi, medi, medioAlti, alti];
     for(var i=0;i<5;i++){ filters[i].gain.setTargetAtTime(vals[i], ctx.currentTime, 0.1); }
-
-    // Volume: supporta volume_normale 0-100, volume 0-100, volume 0-1
-    var vol = prendiValore(e, ["volume_normale","volume","vol","volume_aumentare"], 100);
-    // Se hai volume_normale=100 e volume_aumentare=3, NON sommarli, usa volume_normale
+    var vol = 100;
     if(e.volume_normale!=null) vol = Number(e.volume_normale);
+    else if(e.volume!=null) vol = Number(e.volume);
     if(vol>1) vol = vol/100;
     vol = Math.max(0, Math.min(1.5, vol));
     if(gainNode) gainNode.gain.setTargetAtTime(vol, ctx.currentTime, 0.1);
   }
   async function leggiEQ(){
     try{
-      var r=await fetch(NPOINT_EQ+"?t="+Date.now(),{cache:'no-store'});
-      var d=await r.json();
-      // CORREZIONE CHIAVE: se c'e' eq/equalizzatore usalo, altrimenti usa d diretto
-      var eq = d.eq || d.equalizzatore || d.equalizer || d;
+      var d1=null, d2=null;
+      try{ var r1=await fetch(NPOINT_EQ+"?t="+Date.now(),{cache:'no-store'}); d1=await r1.json(); }catch(e){}
+      try{ var r2=await fetch(NPOINT_EQ2+"?t="+Date.now(),{cache:'no-store'}); d2=await r2.json(); }catch(e){}
+      // Unisce tutto: prima npoint 919, poi npoint 536 sopra, cosi vince quello che usi tu
+      var unito = Object.assign({}, d2||{}, d1||{});
+      var eq = unito.eq || unito.equalizzatore || unito.equalizer || unito;
+      // Se eq e' ancora con mode/brani, ma bassi/alti sono nel livello sopra, usa unito
+      if(eq.bassi==null && eq.alti==null && unito.bassi!=null) eq = unito;
       if(!eq) return;
       var key=JSON.stringify(eq);
       if(key!==lastEQ){ lastEQ=key; applicaEQ(eq); }
