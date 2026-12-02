@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROVA EQ IN DIRETTA</title>
+<style>
+  body { font-family: sans-serif; background: #111; color: white; padding: 20px; text-align: center; }
+  h1 { font-size: 20px; color: #ffcc00; }
+  .box { background: #222; border-radius: 12px; padding: 20px; margin: 15px 0; }
+  label { display: block; margin: 18px 0 5px; font-weight: bold; }
+  input[type=range] { width: 90%; }
+  .val { color: #ffcc00; font-size: 20px; }
+  #json { background: #000; color: #00ff88; padding: 15px; border-radius: 8px; text-align: left; font-family: monospace; white-space: pre-wrap; word-break: break-all; }
+  button { background: #ffcc00; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; margin-top: 10px; }
+  audio { width: 100%; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>PROVA - EQ IN DIRETTA</h1>
+<p>Questa è solo la prova. Muovi e senti subito.</p>
+
+<div class="box">
+  <audio id="player" controls crossorigin="anonymous">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+  <p>Premi PLAY e poi muovi i cursori</p>
+</div>
+
+<div class="box">
+  <label>BASSI: <span class="val" id="vBassi">0</span></label>
+  <input type="range" id="bassi" min="-12" max="12" value="0" step="1">
+
+  <label>MEDI: <span class="val" id="vMedi">0</span></label>
+  <input type="range" id="medi" min="-12" max="12" value="0" step="1">
+
+  <label>ALTI: <span class="val" id="vAlti">0</span></label>
+  <input type="range" id="alti" min="-12" max="12" value="0" step="1">
+</div>
+
+<div class="box">
+  <h3>Linguaggio da copiare su npoint:</h3>
+  <div id="json"></div>
+  <button onclick="copia()">COPIA LINGUAGGIO</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+let audio = document.getElementById('player');
+let ctx, bassFilter, midFilter, trebleFilter, sourceCreata = false;
+
+function avviaAudio() {
+  if (sourceCreata) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  sourceCreata = true;
+  let source = ctx.createMediaElementSource(audio);
+  bassFilter = ctx.createBiquadFilter();
+  bassFilter.type = 'lowshelf'; bassFilter.frequency.value = 250;
+  midFilter = ctx.createBiquadFilter();
+  midFilter.type = 'peaking'; midFilter.frequency.value = 1000; midFilter.Q.value = 1;
+  trebleFilter = ctx.createBiquadFilter();
+  trebleFilter.type = 'highshelf'; trebleFilter.frequency.value = 4000;
+  source.connect(bassFilter);
+  bassFilter.connect(midFilter);
+  midFilter.connect(trebleFilter);
+  trebleFilter.connect(ctx.destination);
+}
+audio.addEventListener('play', () => { avviaAudio(); ctx.resume(); });
+
+function aggiorna() {
+  let b = document.getElementById('bassi').value;
+  let m = document.getElementById('medi').value;
+  let a = document.getElementById('alti').value;
+  document.getElementById('vBassi').textContent = b;
+  document.getElementById('vMedi').textContent = m;
+  document.getElementById('vAlti').textContent = a;
+  if (sourceCreata) {
+    bassFilter.gain.value = b;
+    midFilter.gain.value = m;
+    trebleFilter.gain.value = a;
+  }
+  let testo = '{\n  "bassi": ' + b + ',\n  "medi": ' + m + ',\n  "alti": ' + a + '\n}';
+  document.getElementById('json').textContent = testo;
+}
+document.getElementById('bassi').addEventListener('input', aggiorna);
+document.getElementById('medi').addEventListener('input', aggiorna);
+document.getElementById('alti').addEventListener('input', aggiorna);
+aggiorna();
+
+function copia() {
+  let t = document.getElementById('json').textContent;
+  navigator.clipboard.writeText(t);
+  document.getElementById('msg').textContent = 'Copiato! Ora incollalo su npoint e fai Save.';
+}
+</script>
+</body>
+</html>
