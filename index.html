@@ -1,4 +1,4 @@
-<!-- v354 - GENERALE - COPERTINA PRIMA, ELIMINATO ANNO C'E' SOLO IN INFO BRANO - PARTE 1/2 -->
+<!-- v355 - GENERALE - SFONDO = LOGO QUANDO C'E' IL LOGO - SOLO LOGO RS3 - PARTE 1/2 -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -11,18 +11,19 @@
 <link id="rs3Favicon" rel="icon" type="image/jpeg" href="RADIO SISTEMA 3.jpeg">
 <link rel="shortcut icon" type="image/jpeg" href="RADIO SISTEMA 3.jpeg">
 <script>
-var RS3_VERSION=354;
-(function(){try{if(window.location.search.includes('popup=1'))return;var gia=sessionStorage.getItem('rs3_autoupd');if(gia==='354')return;fetch('rs3-version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var v=parseInt(String(t).trim(),10);if(v&&v>RS3_VERSION){sessionStorage.setItem('rs3_autoupd',String(v));var u=window.location.pathname+'?v='+v+'&_t='+Date.now();window.location.replace(u);}}).catch(function(){});}catch(e){}})();
+var RS3_VERSION=355;
+(function(){try{if(window.location.search.includes('popup=1'))return;var gia=sessionStorage.getItem('rs3_autoupd');if(gia==='355')return;fetch('rs3-version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var v=parseInt(String(t).trim(),10);if(v&&v>RS3_VERSION){sessionStorage.setItem('rs3_autoupd',String(v));var u=window.location.pathname+'?v='+v+'&_t='+Date.now();window.location.replace(u);}}).catch(function(){});}catch(e){}})();
 </script>
 <script>
 function aggiornaTitoloSchedaRS3(titolo){try{if(!titolo||!titolo.trim()){document.title="Radio Sistema 3";return;}var t=titolo.trim();if(t.length>45)t=t.substring(0,42).trim();document.title=t+" - RS3";}catch(e){}}
 </script>
 <script>
-(function(){window._isPopupPage=window.location.search.includes('popup=1');window._isSyncMasterWin=false;window._isGenerale=false;try{localStorage.setItem('rs3_version','354');}catch(e){}})();
+(function(){window._isPopupPage=window.location.search.includes('popup=1');window._isSyncMasterWin=false;window._isGenerale=false;try{localStorage.setItem('rs3_version','355');}catch(e){}})();
 </script>
 <script>
+// 🟢 MODIFICATO - PRIMA BLOCCAVA IL LOGO, ORA LO ACCETTA COME SFONDO
 var _rs3BgUltimo='';
-function rs3SetSfondoCopertina(url){try{if(document.documentElement.classList.contains('is-popup'))return;if(!url||url.includes('RADIO SISTEMA 3')||url.includes('RS3_')||url.includes('logo'))return;if(url===_rs3BgUltimo)return;_rs3BgUltimo=url;var a=document.getElementById('rs3BgBlurA');var b=document.getElementById('rs3BgBlurB');if(!a||!b)return;var mostra=(a.style.opacity==='1')?b:a;var nascondi=(mostra===a)?b:a;mostra.style.backgroundImage='url("'+url+'")';mostra.style.setProperty('opacity','1','important');nascondi.style.setProperty('opacity','0','important');}catch(e){}}
+function rs3SetSfondoCopertina(url){try{if(document.documentElement.classList.contains('is-popup'))return;if(!url)return;if(url===_rs3BgUltimo)return;_rs3BgUltimo=url;var a=document.getElementById('rs3BgBlurA');var b=document.getElementById('rs3BgBlurB');if(!a||!b)return;var mostra=(a.style.opacity==='1')?b:a;var nascondi=(mostra===a)?b:a;mostra.style.backgroundImage='url("'+url+'")';mostra.style.setProperty('opacity','1','important');nascondi.style.setProperty('opacity','0','important');}catch(e){}}
 </script>
 <script>
 var RS3_IS_MOBILE_SYNC = false;
@@ -65,8 +66,9 @@ function rs3IsBranoSbagliato(titolo,artista){
 </script>
 <script src="https://manage.myshoutca.st/system/recenttracks.js"></script>
 <script>
-const RADIO_LOGO_FISSO_NOME="RADIO SISTEMA 3.jpeg";const RS3_SOUL_LOGO_NOME="RS3_SOUL_viola_scuro.jpg";const RS3_NIGHT_LOGO_NOME="RS3_DI_NOTTE.jpg";
-function getLogoAssoluto(){try{const isSoul=(typeof soulActive!=='undefined'&&soulActive)||(document.body&&document.body.classList.contains('soul-mode'));const isNight=(typeof nightActive!=='undefined'&&nightActive)||(document.body&&document.body.classList.contains('night-mode'));let nome=RADIO_LOGO_FISSO_NOME;if(isSoul)nome=RS3_SOUL_LOGO_NOME;if(isNight)nome=RS3_NIGHT_LOGO_NOME;const base=window.location.href.substring(0,window.location.href.lastIndexOf('/')+1);return base+encodeURI(nome);}catch(e){if(typeof nightActive!=='undefined'&&nightActive)return RS3_NIGHT_LOGO_NOME;return (typeof soulActive!=='undefined'&&soulActive)?RS3_SOUL_LOGO_NOME:RADIO_LOGO_FISSO_NOME;}}
+const RADIO_LOGO_FISSO_NOME="RADIO SISTEMA 3.jpeg";
+// 🟢 MODIFICATO - SOLO 1 LOGO RS3, SOUL / NOTTE NON SI USANO PIU'
+function getLogoAssoluto(){try{const base=window.location.href.substring(0,window.location.href.lastIndexOf('/')+1);return base+encodeURI(RADIO_LOGO_FISSO_NOME);}catch(e){return RADIO_LOGO_FISSO_NOME;}}
 const coverCacheRS3={};
 const ANNI_REALI_OVERRIDE={"cuore matto|little tony":1967,"deborah|fausto leali":1968,"debora|fausto leali":1968,"a chi|fausto leali":1967,"24 mila baci|adriano celentano":1961,"il tuo bacio e come un rock|adriano celentano":1959,"volare|domenico modugno":1958,"nel blu dipinto di blu|domenico modugno":1958,"roma nun fa la stupida stasera|nino manfredi":1958,"stessa spiaggia stesso mare|piero foccaccia":1963,"uno tranquillo|riccardo cocciante":1991,"black is black|los bravos":1966,"the best|tina turner":1989,"the best|tina":1989,"manic monday|the bangles":1986,"manic monday|bangles":1986,"jesahel|delirium":1972,"jesahel|delirum":1972,"delirium|jesahel":1972,"jesahel":1972,"ricominciassimo|gianna nannini":1998,"ricominciassimo":1998,"lentiggini|settembre":2025,"lentiggini":2025,"promettimi|elisa":2018,"promettimi":2018};
 const RS3_COPERTINE_VIETATE=["pump it","baby boomer classics","grovigli","viva la mamma","because you loved me - foto personale","disco explosion","dj selection","anos 80","italianissima","20 originals","potpourri","reservisten","musikzug","blasmusik","a decada de ouro","various artists","various","rds 100 successi per ogni occasione","band in italy - intorno all'amore","disco super stars","pure... 80s soul grooves","baby boomer classics - easy seventies","una canzone per te 2","kuschelrock","hit connection","hit connection - original hits","200 хитов","200 хитов!!! mp3 128 kbps","n°1 italie","40 anni di successi","musica per sempre - corriere della sera","звезды 80х","rita pavone - le lentiggini","rita pavone","7 past seven","past seven","70s soul","70s","70's soul"];
@@ -219,6 +221,7 @@ let popupWin=null;
 function apriPopup(){if(window.innerWidth<=768)return;window._pausedForPopup=true;popupWin=window.open(window.location.pathname+'?popup=1&_t='+Date.now(),'RadioSistema3Popup','width=400,height=440,resizable=yes,scrollbars=yes');setTimeout(()=>{var aud=document.getElementById('radioAudio');if(aud){try{aud.pause();}catch(e){}}},350);let checkChiuso=setInterval(()=>{if(popupWin&&popupWin.closed){clearInterval(checkChiuso);popupWin=null;window._pausedForPopup=false;var a2=document.getElementById('radioAudio');if(a2){userPaused=false;wasPlayingBeforeHide=true;try{a2.pause();a2.src="https://listentomystream.com:8046/stream?_t="+Date.now();a2.load();}catch(e){}a2.play().then(()=>{setTimeout(()=>{try{rebuildTrackBox();}catch(e){}},800);}).catch(()=>{});}}},800);}
 if(window._isPopupPage||window.location.search.includes('popup=1')){document.documentElement.classList.add('is-popup');window._isPopupAuto=true;document.addEventListener('DOMContentLoaded',()=>{var a=document.getElementById('radioAudio');if(a){a.autoplay=true;a.muted=false;try{a.volume=(window.rs3Volume!=null?window.rs3Volume:1);}catch(e){}var _tenta=0;var _iv=setInterval(()=>{if(!a.paused){clearInterval(_iv);return;}try{a.play().catch(()=>{});}catch(e){} _tenta++;if(_tenta>40)clearInterval(_iv);},500);var _sblocca=()=>{try{a.play().catch(()=>{});}catch(e){}};document.addEventListener('pointerdown',_sblocca);document.addEventListener('keydown',_sblocca);document.addEventListener('touchstart',_sblocca,{passive:true});}function _adattaPopup(){try{var c=document.querySelector('.container');if(!c)return;var h=c.offsetHeight+95;if(h<430)h=430;if(h>500)h=500;window.resizeTo(400,Math.round(h));}catch(e){}}setTimeout(_adattaPopup,600);setTimeout(_adattaPopup,1500);setTimeout(_adattaPopup,3000);setTimeout(_adattaPopup,5000);});}
 </script>
+<!-- PARTE 2/2 - v355 -->
 <style>
 html{background:#050a14 !important}
 #rs3BgBlurA{position:fixed !important;inset:-60px !important;width:calc(100% + 120px) !important;height:calc(100% + 120px) !important;background-size:cover !important;background-position:center 30% !important;background-repeat:no-repeat !important;filter:blur(70px) saturate(1.7) brightness(1.05) !important;-webkit-filter:blur(70px) saturate(1.7) brightness(1.05) !important;transform:scale(1.2) !important;opacity:0;transition:opacity 1.2s ease !important;pointer-events:none !important;z-index:0 !important}
@@ -518,8 +521,10 @@ if(_lastRaw && (Date.now()-_lastRawTime)<25000){
   if(_rs3PendingCount<3) return;
 }
 _rs3PendingTxt="";_rs3PendingCount=0;
-_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{
-// MODIFICA: COPERTINA PRIMA, ANNO SOLO IN INFO BRANO
+_lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;
+// 🟢 MODIFICATO - QUANDO C'E' IL LOGO, ANCHE LO SFONDO DIVENTA IL LOGO RS3
+try{if(typeof rs3SetSfondoCopertina==='function')rs3SetSfondoCopertina(coverDaUsare);}catch(e){}
+}if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{
 let hd=null;
 try{ hd=await fetchCoverHD_RS3(myArtista,myTitolo,null); }catch(e){}
 if(!hd){try{await new Promise(r=>setTimeout(r,2000));if(myTxt===_lastRaw){ hd=await fetchCoverHD_RS3(myArtista,myTitolo,null); }}catch(e){}}
@@ -664,7 +669,7 @@ function rs3AdminCopiaNpoint(){try{let np=document.getElementById('rs3AdminNpoin
 if(window.location.search.includes('admin=1')){document.addEventListener('DOMContentLoaded',()=>{let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';let m=document.getElementById('rs3AdminMode');if(m)m.value=lastGoodMode;rs3AdminRenderLista();});if(document.readyState!=='loading'){let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';rs3AdminRenderLista();}}
 </script>
 <script>
-// RS3 BRANI TRASMESSI v354 - STORIA PERSISTENTE: JINGLE NON FA PIU' CADERE UN BRANO
+// RS3 BRANI TRASMESSI v355 - STORIA PERSISTENTE: JINGLE NON FA PIU' CADERE UN BRANO
 let RS3_STORIA=[];
 let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;
 let RS3_RADIO_ERA_IN_PLAY=false;
