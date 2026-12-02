@@ -552,8 +552,27 @@ document.addEventListener('DOMContentLoaded',aggiornaQR_RS3);if(document.readySt
 const NPOINT_URL="https://api.npoint.io/536f993562c864a893e3";;const SOUL_COVER_FILE="./RS3_SOUL_viola_scuro.jpg";const MAIN_COVER_FILE="./RADIO SISTEMA 3.jpeg";const NIGHT_COVER_FILE="./RS3_DI_NOTTE.jpg";
 let soulActive=false;let goldActive=false;let nightActive=false;let lastGoodMode=localStorage.getItem('rs3_last_mode')||'classic';
 function applyMode(mode,save=true){const logoImg=document.getElementById('mainLogo');const liveText=document.getElementById('liveText');const mainTitle=document.getElementById('mainTitle');soulActive=false;goldActive=false;nightActive=false;document.body.classList.remove('soul-mode','retro-mode','classic-mode','night-mode');if(mode==='soul'){soulActive=true;document.body.classList.add('soul-mode');if(logoImg)logoImg.src=SOUL_COVER_FILE;if(liveText)liveText.innerHTML="💜 SOUL FUNK ON AIR";if(mainTitle)mainTitle.textContent="SOUL FUNK";}else if(mode==='gold'){goldActive=true;document.body.classList.add('retro-mode');if(logoImg)logoImg.src=MAIN_COVER_FILE;if(liveText)liveText.innerHTML="ON AIR 24/7";if(mainTitle)mainTitle.textContent="RADIO SISTEMA 3";}if(save){lastGoodMode=mode;try{localStorage.setItem('rs3_last_mode',mode);}catch(e){}}try{rebuildTrackBox();}catch(e){}}
-function normalizeMode(m){if(!m)return null;m=String(m).toLowerCase();if(m.includes('soul'))return 'soul';if(m.includes('gold')||m.includes('retro'))return 'gold';if(m.includes('night')||m.includes('notte'))return 'night';if(m.includes('classic'))return 'classic';return null;}
-async function checkSoulMode(){try{let r=await fetch(NPOINT_URL+"?t="+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;let data=await r.json();if(data.brani&&typeof data.brani==='object'){for(let k in data.brani){window.RS3_MANUALI[k]=data.brani[k];}try{localStorage.setItem('rs3_manuali_v340',JSON.stringify(window.RS3_MANUALI));}catch(e){}}let mode=normalizeMode(data.mode||(data.soul===true?'soul':(data.gold===true?'gold':(data.night===true?'night':'classic'))));if(!mode)throw 0;RS3_LAST_SYNC_MODE=mode;applyMode(mode,true);}catch(e){applyMode(lastGoodMode,false);}}
+function normalizeMode(m){if(!m)return null;m=String(m).toLowerCase();if(m.includes('soul'))return 'soul';if(m.includes('gold')||m.includes('retro'))return 'gold';if(m.includes('night')||m.includes('notte'))return 'night';if(m.includes('classic'))return 'classic';return null;} async function checkSoulMode(){
+  try{
+    let r=await fetch(NPOINT_URL+"?t="+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw 0;
+    let data=await r.json();
+
+    // --- BOOST VOLUME: passa tutto il npoint al motore ---
+    if(window.rsAggiornaVolume){
+      window.rsAggiornaVolume(data);
+    }
+
+    if(data.brani&&typeof data.brani==='object'){
+      for(let k in data.brani){window.RS3_MANUALI[k]=data.brani[k];}
+      try{localStorage.setItem('rs3_manuali_v340',JSON.stringify(window.RS3_MANUALI));}catch(e){}
+    }
+    let mode=normalizeMode(data.mode||(data.soul===true?'soul':(data.gold===true?'gold':(data.night===true?'night':'classic'))));
+    if(!mode) throw 0;
+    RS3_LAST_SYNC_MODE=mode;
+    applyMode(mode,true);
+  }catch(e){applyMode(lastGoodMode,false);}
+}
 applyMode(lastGoodMode,false);setInterval(checkSoulMode,3000);checkSoulMode();
 function rs3AdminRenderLista(){try{let el=document.getElementById('rs3AdminLista');if(!el)return;let keys=Object.keys(window.RS3_MANUALI||{});if(!keys.length){el.innerHTML='<i>Nessun brano salvato ancora. Baila morena è già dentro la radio.</i>';}else{el.innerHTML=keys.map(k=>{let parts=k.split("|");return `<div style="padding:6px;background:rgba(255,255,255,.07);border-radius:6px;margin-bottom:5px">🎵 <b>${parts[0]}</b> - ${parts[1]} <button onclick="rs3AdminCancella('${k}')" style="float:right;background:#ff4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;cursor:pointer">X</button><div style="font-size:.8rem;color:#ccc;margin-top:3px">${String(window.RS3_MANUALI[k]).substring(0,120)}...</div></div>`;}).join('');}let np=document.getElementById('rs3AdminNpoint');if(np){let modeEl=document.getElementById('rs3AdminMode');np.value=JSON.stringify({mode:modeEl?modeEl.value:lastGoodMode,brani:window.RS3_MANUALI},null,2);}}catch(e){}}
 function rs3AdminSalva(){try{let t=document.getElementById('rs3AdminTitolo').value.trim();let a=document.getElementById('rs3AdminArtista').value.trim();let txt=document.getElementById('rs3AdminTesto').value.trim();if(!t||!a||!txt){document.getElementById('rs3AdminMsg').textContent='⚠️ Compila tutti e 3 i campi';return;}let k=rs3ChiaveManuale(t,a);window.RS3_MANUALI[k]=txt;localStorage.setItem('rs3_manuali_v340',JSON.stringify(window.RS3_MANUALI));document.getElementById('rs3AdminMsg').textContent='✅ Salvato! Resta in memoria. La prossima volta che passa '+t+' esce la tua notizia.';document.getElementById('rs3AdminTitolo').value='';document.getElementById('rs3AdminArtista').value='';document.getElementById('rs3AdminTesto').value='';rs3AdminRenderLista();}catch(e){}}
