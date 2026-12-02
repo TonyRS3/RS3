@@ -1,4 +1,4 @@
-// RS3 EQ ENGINE v357 - legge equalizzatore italiano + eq inglese
+// RS3 EQ ENGINE v358 - CORRETTO - legge formato diretto + formato eq
 (function(){
   var NPOINT_EQ = "https://api.npoint.io/91901ede87030225db50";
   var ctx=null, src=null, filters=[], gainNode=null, lastAudio=null, lastEQ="";
@@ -27,17 +27,39 @@
       lastAudio=a;
     }catch(e){}
   }
+  function prendiValore(o, nomi, def){
+    for(var i=0;i<nomi.length;i++){
+      if(o && o[nomi[i]]!=null && o[nomi[i]]!=="") return Number(o[nomi[i]]);
+    }
+    return def;
+  }
   function applicaEQ(e){
     if(!filters.length) return;
-    var vals=[e.bassi!=null?e.bassi:e.bass||0, e["medio-bassi"]!=null?e["medio-bassi"]:e.lowmid||0, e.medio!=null?e.medio:e.mid||0, e["medio-alti"]!=null?e["medio-alti"]:e.highmid||0, e.alti!=null?e.alti:e.treble||0];
+    // Supporta: bassi/bass, medi/medio/mid, alti/treble + medio-bassi / medio-alti
+    var bassi = prendiValore(e, ["bassi","bass","low","basso"], 0);
+    var medi = prendiValore(e, ["medi","medio","mid","med"], 0);
+    var alti = prendiValore(e, ["alti","treble","high","alto"], 0);
+    var medioBassi = prendiValore(e, ["medio-bassi","medio_bassi","lowmid","low-mid"], bassi);
+    var medioAlti = prendiValore(e, ["medio-alti","medio_alti","highmid","high-mid"], alti);
+
+    // Mappa 3 bande tue -> 5 filtri: 60=bassi, 230=medio-bassi, 910=medi, 3600=medio-alti, 14000=alti
+    var vals=[bassi, medioBassi, medi, medioAlti, alti];
     for(var i=0;i<5;i++){ filters[i].gain.setTargetAtTime(vals[i], ctx.currentTime, 0.1); }
-    if(gainNode) gainNode.gain.setTargetAtTime(e.volume!=null?e.volume:1, ctx.currentTime, 0.1);
+
+    // Volume: supporta volume_normale 0-100, volume 0-100, volume 0-1
+    var vol = prendiValore(e, ["volume_normale","volume","vol","volume_aumentare"], 100);
+    // Se hai volume_normale=100 e volume_aumentare=3, NON sommarli, usa volume_normale
+    if(e.volume_normale!=null) vol = Number(e.volume_normale);
+    if(vol>1) vol = vol/100;
+    vol = Math.max(0, Math.min(1.5, vol));
+    if(gainNode) gainNode.gain.setTargetAtTime(vol, ctx.currentTime, 0.1);
   }
   async function leggiEQ(){
     try{
       var r=await fetch(NPOINT_EQ+"?t="+Date.now(),{cache:'no-store'});
       var d=await r.json();
-      var eq=d.eq||d.equalizzatore||d.equalizer||null;
+      // CORREZIONE CHIAVE: se c'e' eq/equalizzatore usalo, altrimenti usa d diretto
+      var eq = d.eq || d.equalizzatore || d.equalizer || d;
       if(!eq) return;
       var key=JSON.stringify(eq);
       if(key!==lastEQ){ lastEQ=key; applicaEQ(eq); }
@@ -45,7 +67,7 @@
   }
   document.addEventListener('click', collegaAudio);
   document.addEventListener('pointerdown', collegaAudio);
-  setInterval(function(){ collegaAudio(); leggiEQ(); }, 3000);
+  setInterval(function(){ collegaAudio(); leggiEQ(); }, 2000);
   setInterval(collegaAudio, 1000);
   leggiEQ();
 })();
