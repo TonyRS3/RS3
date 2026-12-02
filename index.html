@@ -557,7 +557,7 @@ function normalizeMode(m){if(!m)return null;m=String(m).toLowerCase();if(m.inclu
     let r=await fetch(NPOINT_URL+"?t="+Date.now(),{cache:'no-store'});
     if(!r.ok) throw 0;
     let data=await r.json();
-
+    alert("NPOINT LETTO: volume=" + data.volume + " aumentare=" + data.volume_aumentare);
     // --- BOOST VOLUME: passa tutto il npoint al motore ---
     if(window.rsAggiornaVolume){
       window.rsAggiornaVolume(data);
