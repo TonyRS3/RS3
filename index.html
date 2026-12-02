@@ -1,6 +1,6 @@
-<!-- v356 - GENERALE - SFONDO = LOGO QUANDO C'E' IL LOGO - SOLO LOGO RS3 - ed equalizzatorePARTE 1/2 -->
+<!-- v357 - GENERALE - COMPLETA - PARTE 1/2 -->
 <!DOCTYPE html>
-<html lang="it"> 
+<html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -11,68 +11,35 @@
 <link id="rs3Favicon" rel="icon" type="image/jpeg" href="RADIO SISTEMA 3.jpeg">
 <link rel="shortcut icon" type="image/jpeg" href="RADIO SISTEMA 3.jpeg">
 <script>
-var RS3_VERSION=356;
-(function(){try{if(window.location.search.includes('popup=1'))return;var gia=sessionStorage.getItem('rs3_autoupd');if(gia==='355')return;fetch('rs3-version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var v=parseInt(String(t).trim(),10);if(v&&v>RS3_VERSION){sessionStorage.setItem('rs3_autoupd',String(v));var u=window.location.pathname+'?v='+v+'&_t='+Date.now();window.location.replace(u);}}).catch(function(){});}catch(e){}})();
+var RS3_VERSION=357;
+(function(){try{if(window.location.search.includes('popup=1'))return;var gia=sessionStorage.getItem('rs3_autoupd');if(gia==='356')return;fetch('rs3-version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var v=parseInt(String(t).trim(),10);if(v&&v>RS3_VERSION){sessionStorage.setItem('rs3_autoupd',String(v));var u=window.location.pathname+'?v='+v+'&_t='+Date.now();window.location.replace(u);}}).catch(function(){});}catch(e){}})();
 </script>
 <script>
 function aggiornaTitoloSchedaRS3(titolo){try{if(!titolo||!titolo.trim()){document.title="Radio Sistema 3";return;}var t=titolo.trim();if(t.length>45)t=t.substring(0,42).trim();document.title=t+" - RS3";}catch(e){}}
 </script>
 <script>
-(function(){window._isPopupPage=window.location.search.includes('popup=1');window._isSyncMasterWin=false;window._isGenerale=false;try{localStorage.setItem('rs3_version','355');}catch(e){}})();
+(function(){window._isPopupPage=window.location.search.includes('popup=1');window._isSyncMasterWin=false;window._isGenerale=false;try{localStorage.setItem('rs3_version','357');}catch(e){}})();
 </script>
 <script>
-// 🟢 MODIFICATO - PRIMA BLOCCAVA IL LOGO, ORA LO ACCETTA COME SFONDO
 var _rs3BgUltimo='';
 function rs3SetSfondoCopertina(url){try{if(document.documentElement.classList.contains('is-popup'))return;if(!url)return;if(url===_rs3BgUltimo)return;_rs3BgUltimo=url;var a=document.getElementById('rs3BgBlurA');var b=document.getElementById('rs3BgBlurB');if(!a||!b)return;var mostra=(a.style.opacity==='1')?b:a;var nascondi=(mostra===a)?b:a;mostra.style.backgroundImage='url("'+url+'")';mostra.style.setProperty('opacity','1','important');nascondi.style.setProperty('opacity','0','important');}catch(e){}}
 </script>
 <script>
-var RS3_IS_MOBILE_SYNC = false;
-var RS3_IS_MASTER_SYNC = true;
-var RS3_LAST_SYNC_MODE = 'classic';
-async function rs3PublishCover(a,t,hd){ return; }
-async function rs3FetchSyncedCover(t,a){ return null; }
-async function rs3WaitSyncedCover(t,a){ return null; }
-function rs3ApriFinestrellaSync(){ return; }
-function rs3MostraBottoneSync(){ return; }
-function rs3ForzaGiravoltaRientro(){
-  try{
-    if(Date.now()-(window._rs3UltimaGiravolta||0)<3000) return;
-    window._rs3UltimaGiravolta=Date.now();
-    var cov=document.querySelector('.rs3-cover'); if(!cov) return;
-    var hd=cov.getAttribute('data-rs3hd'); if(!hd) return;
-    if(cov.dataset.rs3Girando==='1') return;
-    cov.dataset.rs3Girando='1';
-    cov.classList.remove('rs3-spin'); void cov.offsetWidth; cov.classList.add('rs3-spin');
-    setTimeout(function(){ try{ cov.src=hd; }catch(e){} },350);
-    setTimeout(function(){ try{ cov.classList.remove('rs3-spin'); cov.dataset.rs3Girando='0'; }catch(e){} },750);
-  }catch(e){}
-}
-function rs3ChiaveBranoPulita(titolo,artista){
-  try{
-    var s=String((titolo||"")+" "+(artista||"")).toLowerCase();
-    s=s.replace(/\b(19[5-9]\d|20[0-2]\d)\b/g,' ').replace(/\d{4}$/,' ');
-    s=s.replace(/[^a-zàèéìòù0-9]/g,'');
-    return s;
-  }catch(e){ return ""; }
-}
-function rs3IsBranoSbagliato(titolo,artista){
-  try{
-    var a=String(artista||"").trim();
-    if(/\d{4}$/.test(a)) return true;
-    if(/\d/.test(a)) return true;
-    return false;
-  }catch(e){ return false; }
-}
+var RS3_IS_MOBILE_SYNC=false;var RS3_IS_MASTER_SYNC=true;var RS3_LAST_SYNC_MODE='classic';
+async function rs3PublishCover(a,t,hd){return;}async function rs3FetchSyncedCover(t,a){return null;}async function rs3WaitSyncedCover(t,a){return null;}
+function rs3ApriFinestrellaSync(){return;}function rs3MostraBottoneSync(){return;}
+function rs3ForzaGiravoltaRientro(){try{if(Date.now()-(window._rs3UltimaGiravolta||0)<3000)return;window._rs3UltimaGiravolta=Date.now();var cov=document.querySelector('.rs3-cover');if(!cov)return;var hd=cov.getAttribute('data-rs3hd');if(!hd)return;if(cov.dataset.rs3Girando==='1')return;cov.dataset.rs3Girando='1';cov.classList.remove('rs3-spin');void cov.offsetWidth;cov.classList.add('rs3-spin');setTimeout(function(){try{cov.src=hd;}catch(e){}},350);setTimeout(function(){try{cov.classList.remove('rs3-spin');cov.dataset.rs3Girando='0';}catch(e){}},750);}catch(e){}}
+function rs3ChiaveBranoPulita(titolo,artista){try{var s=String((titolo||"")+" "+(artista||"")).toLowerCase();s=s.replace(/\b(19[5-9]\d|20[0-2]\d)\b/g,' ').replace(/\d{4}$/,' ');s=s.replace(/[^a-zàèéìòù0-9]/g,'');return s;}catch(e){return "";}}
+function rs3IsBranoSbagliato(titolo,artista){try{var a=String(artista||"").trim();if(/\d{4}$/.test(a))return true;if(/\d/.test(a))return true;return false;}catch(e){return false;}}
 </script>
 <script src="https://manage.myshoutca.st/system/recenttracks.js"></script>
 <script>
 const RADIO_LOGO_FISSO_NOME="RADIO SISTEMA 3.jpeg";
-// 🟢 MODIFICATO - SOLO 1 LOGO RS3, SOUL / NOTTE NON SI USANO PIU'
 function getLogoAssoluto(){try{const base=window.location.href.substring(0,window.location.href.lastIndexOf('/')+1);return base+encodeURI(RADIO_LOGO_FISSO_NOME);}catch(e){return RADIO_LOGO_FISSO_NOME;}}
 const coverCacheRS3={};
-const ANNI_REALI_OVERRIDE={"cuore matto|little tony":1967,"deborah|fausto leali":1968,"debora|fausto leali":1968,"a chi|fausto leali":1967,"24 mila baci|adriano celentano":1961,"il tuo bacio e come un rock|adriano celentano":1959,"volare|domenico modugno":1958,"nel blu dipinto di blu|domenico modugno":1958,"roma nun fa la stupida stasera|nino manfredi":1958,"stessa spiaggia stesso mare|piero foccaccia":1963,"uno tranquillo|riccardo cocciante":1991,"black is black|los bravos":1966,"the best|tina turner":1989,"the best|tina":1989,"manic monday|the bangles":1986,"manic monday|bangles":1986,"jesahel|delirium":1972,"jesahel|delirum":1972,"delirium|jesahel":1972,"jesahel":1972,"ricominciassimo|gianna nannini":1998,"ricominciassimo":1998,"lentiggini|settembre":2025,"lentiggini":2025,"promettimi|elisa":2018,"promettimi":2018};
+const ANNI_REALI_OVERRIDE={"cuore matto|little tony":1967,"deborah|fausto leali":1968,"debora|fausto leali":1968,"a chi|fausto leali":1967,"24 mila baci|adriano celentano":1961,"il tuo bacio e come un rock|adriano celentano":1959,"volare|domenico modugno":1958,"nel blu dipinto di blu|domenico modugno":1958,"roma nun fa la stupida stasera|nino manfredi":1958,"stessa spiaggia stesso mare|piero foccaccia":1963,"uno tranquillo|riccardo cocciante":1991,"black is black|los bravos":1966,"the best|tina turner":1989,"the best|tina":1989,"manic monday|the bangles":1986,"manic monday|bangles":1986,"jesahel|delirium":1972,"jesahel|delirum":1972,"delirium|jesahel":1972,"jesahel":1972,"ricominciassimo|gianna nannini":1998,"ricominciassimo":1998,"lentiggini|settembre":2025,"lentiggini":2025,"promettimi|elisa":2018,"promettimi":2018,"can you feel the force|the real thing":1979,"can you feel the force":1979,"vamos a bailar|paola & chiara":2000,"vamos a bailar":2000,"non voglio mica la luna|fiordaliso":1984,"non voglio mica la luna":1984,"love me baby|sheila & b. devotion":1977,"love me baby|sheila":1977,"love me baby":1977,"friends|mike francis & amii stewart":1984,"friends|mike francis":1984,"friends|amii stewart":1984,"meraviglioso|negramaro":2008};
 const RS3_COPERTINE_VIETATE=["pump it","baby boomer classics","grovigli","viva la mamma","because you loved me - foto personale","disco explosion","dj selection","anos 80","italianissima","20 originals","potpourri","reservisten","musikzug","blasmusik","a decada de ouro","various artists","various","rds 100 successi per ogni occasione","band in italy - intorno all'amore","disco super stars","pure... 80s soul grooves","baby boomer classics - easy seventies","una canzone per te 2","kuschelrock","hit connection","hit connection - original hits","200 хитов","200 хитов!!! mp3 128 kbps","n°1 italie","40 anni di successi","musica per sempre - corriere della sera","звезды 80х","rita pavone - le lentiggini","rita pavone","7 past seven","past seven","70s soul","70s","70's soul"];
-const RS3_ALBUM_VERO_OVERRIDE={"because you loved me|celine dion":"falling into you","this is the right time|lisa stansfield":"affection","year of the cat|al stewart":"year of the cat","hello!|cesare cremonini":"logico","viva la mamma|edoardo bennato":"abi","apnea|emma":"souvenir","apnea|emma marrone":"souvenir","dynamite|bts":"be","figli delle stelle|alan sorrenti":"figli delle stelle","calma e sangue freddo|luca dirisio":"calma e sangue freddo","you're my heart, you're my soul|modern talking":"the 1st album","you're my heart you're my soul|modern talking":"the 1st album","billie jean|michael jackson":"thriller","beat it|michael jackson":"thriller","thriller|michael jackson":"thriller","lentiggini|settembre":"lentiggini","strani amori|laura pausini":"laura pausini","woman in chains|tears for fears":"the seeds of love","gelosia|dirotta su cuba":"dirotta su cuba","tu sei l'unica donna per me|alan sorrenti":"alan sorrenti","i'll be around|the spinners":"spinners","i'll be around|spinners":"spinners"};
+const RS3_ALBUM_VERO_OVERRIDE={"because you loved me|celine dion":"falling into you","this is the right time|lisa stansfield":"affection","year of the cat|al stewart":"year of the cat","hello!|cesare cremonini":"logico","viva la mamma|edoardo bennato":"abi","apnea|emma":"souvenir","apnea|emma marrone":"souvenir","dynamite|bts":"be","figli delle stelle|alan sorrenti":"figli delle stelle","calma e sangue freddo|luca dirisio":"calma e sangue freddo","you're my heart, you're my soul|modern talking":"the 1st album","you're my heart you're my soul|modern talking":"the 1st album","billie jean|michael jackson":"thriller","beat it|michael jackson":"thriller","thriller|michael jackson":"thriller","lentiggini|settembre":"lentiggini","strani amori|laura pausini":"laura pausini","woman in chains|tears for fears":"the seeds of love","gelosia|dirotta su cuba":"dirotta su cuba","tu sei l'unica donna per me|alan sorrenti":"alan sorrenti","i'll be around|the spinners":"spinners","i'll be around|spinners":"spinners","can you feel the force|the real thing":"can you feel the force","vamos a bailar|paola & chiara":"television","non voglio mica la luna|fiordaliso":"fiordaliso","love me baby|sheila & b. devotion":"singin' in the rain","friends|mike francis & amii stewart":"friends","meraviglioso|negramaro":"san siro live"};
 function rs3IsCopertinaVietata(collN){var c=(collN||"").toLowerCase().trim();for(var i=0;i<RS3_COPERTINE_VIETATE.length;i++){if(c===RS3_COPERTINE_VIETATE[i]||c.includes(RS3_COPERTINE_VIETATE[i]))return true;}return false;}
 function rs3NormalizzaChiave(artista,titolo,anno){return (String(artista||"").toLowerCase().trim()+"|"+String(titolo||"").toLowerCase().trim()+"|"+String(anno||"")).trim();}
 window.RS3_MANUALI={};
@@ -85,9 +52,8 @@ function rs3PunteggioTitoloWiki(ptLow,titLow){if(!ptLow||!titLow)return 99;ptLow
 function rs3IsDisambiguazione(testo,titolo){if(!testo||!titolo)return false;let low=testo.toLowerCase();let tLow=titolo.toLowerCase().trim();if(low.includes("può riferirsi")||low.includes("puo riferirsi")||low.includes("disambiguation")||low.includes("disambigua"))return true;if(low.includes("può indicare")||low.includes("puo indicare"))return true;let count=(low.split(tLow+" - ").length-1);if(count>=2)return true;let count2=(low.split(tLow+" – ").length-1);if(count2>=2)return true;if(low.includes("film del")&&low.includes("album di")&&low.includes("singolo di"))return true;if(low.includes("film del")&&low.includes("album di")&&low.includes("singolo"))return true;return false;}
 function pulisciTitoloFinaleAntiRemaster(t){if(!t)return t;t=t.replace(/\s*[\(\[][^\)\]]*remaster[^\)\]]*[\)\]]/gi,'').trim();t=t.replace(/\s*-\s*\d{4}\s*-\s*remaster.*$/gi,'').trim();t=t.replace(/\s*-\s*.*remaster.*$/gi,'').trim();t=t.replace(/\s+\d{4}\s+Remaster(ed)?/gi,'').trim();t=t.replace(/\s+Remaster(ed)?(\s+\d{4})?/gi,'').trim();t=t.replace(/\s*\[ga R\]\s*/gi,'').trim();t=t.replace(/\s*\[.*?R\]\s*$/gi,'').trim();t=t.replace(/\s*\[.*?\]\s*$/,'').trim();return t;}
 async function fetchYearFromMusicBrainz(artista,titolo){try{if(!titolo)return null;let titoloLow=titolo.toLowerCase();let keyCheck=(titolo+"|"+artista).toLowerCase().trim();if(ANNI_REALI_OVERRIDE[keyCheck])return ANNI_REALI_OVERRIDE[keyCheck];if(titoloLow.includes("jesahel"))return 1972;let titoloPulito=pulisciTitoloFinaleAntiRemaster(titolo);let q=`recording:"${titoloPulito}"${artista?` AND artist:"${artista}"`:""}`;let anni=[];try{let url=`https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(q)}&fmt=json&limit=10`;let r=await fetch(url);let j=await r.json();if(j.recordings){for(let rec of j.recordings){if(rec['first-release-date']){let y=parseInt(rec['first-release-date'].substring(0,4));if(y>1950&&y<2027)anni.push(y);}if(rec.releases){for(let rel of rec.releases){if(rel["secondary-types"]&&rel["secondary-types"].includes("Compilation"))continue;if(rel.title&&rs3IsCompilationWord(rel.title))continue;if(rel.date){let y=parseInt(rel.date.substring(0,4));if(y>1950&&y<2027)anni.push(y);}}}}} }catch(e){}if(anni.length>0){anni.sort((a,b)=>a-b);return anni[0];}}catch(e){}return null;}
-async function fetchCopertinaBranoConAnno(artista,titolo,annoAlbum){if(!titolo&&!artista)return{url:null,year:null,album:null};const key=(artista+"|"+titolo).toLowerCase();let cached=coverCacheRS3[key];if(cached&&cached.year){return cached;}let k1=(titolo+"|"+artista).toLowerCase().trim();let k2=(artista+"|"+titolo).toLowerCase();let k3=titolo.toLowerCase().trim();let finalYear=ANNI_REALI_OVERRIDE[k1]||ANNI_REALI_OVERRIDE[k2]||ANNI_REALI_OVERRIDE[k3]||null;if(k3.includes("jesahel"))finalYear=1972;if(!finalYear&&annoAlbum&&annoAlbum>=1950&&annoAlbum<=2026)finalYear=annoAlbum;if(cached&&cached.year)finalYear=cached.year;try{if(!finalYear){let mbYear=await fetchYearFromMusicBrainz(artista,titolo);if(mbYear)finalYear=mbYear;}}catch(e){}let res={url:null,year:finalYear,album:null};if(finalYear){coverCacheRS3[key]=res;}return res;}
-const rs3CoverHDCache={};
-const rs3ArtistPhotoCache={};
+async function fetchCopertinaBranoConAnno(artista,titolo,annoAlbum){if(!titolo&&!artista)return{url:null,year:null,album:null};const key=(artista+"|"+titolo).toLowerCase();let cached=coverCacheRS3[key];if(cached&&cached.year){return cached;}let k1=(titolo+"|"+artista).toLowerCase().trim();let k2=(artista+"|"+titolo).toLowerCase();let k3=titolo.toLowerCase().trim();let finalYear=ANNI_REALI_OVERRIDE[k1]||ANNI_REALI_OVERRIDE[k2]||ANNI_REALI_OVERRIDE[k3]||null;if(k3.includes("jesahel"))finalYear=1972;if(!finalYear&&annoAlbum&&annoAlbum>=1950&&annoAlbum<=2026)finalYear=annoAlbum;if(cached&&cached.year)finalYear=cached.year;try{if(!finalYear){let mbYear=await fetchYearFromMusicBrainz(artista,titolo);if(mbYear)finalYear=mbYear;}}catch(e){}let res={url:null,year:finalYear,album:RS3_ALBUM_VERO_OVERRIDE[k1]||null};if(finalYear){coverCacheRS3[key]=res;}return res;}
+const rs3CoverHDCache={};const rs3ArtistPhotoCache={};
 const RS3_ARTISTA_WIKI_OVERRIDE={"zucchero":"Zucchero (cantante)","mango":"Mango (cantante)","alice":"Alice (cantante)","raf":"Raf (cantante)","nada":"Nada (cantante)","mietta":"Mietta (cantante)","madonna":"Madonna (cantante)","prince":"Prince (musicista)","queen":"Queen (gruppo musicale)","boston":"Boston (gruppo musicale)","europe":"Europe (gruppo musicale)","journey":"Journey (gruppo musicale)"};
 function rs3WikiTitoloCantante(artista){let k=(artista||"").toLowerCase().trim();if(RS3_ARTISTA_WIKI_OVERRIDE[k])return RS3_ARTISTA_WIKI_OVERRIDE[k];return artista+" (cantante)";}
 function rs3WikiTestoEMusicale(testo,artista){if(!testo)return false;let low=testo.toLowerCase();let parole=["cantante","cantautore","cantautrice","gruppo musicale","gruppo rock","band","musicista","rapper","disc jockey","dj","chanteur"];for(let p of parole){if(low.includes(p))return true;}return false;}
@@ -221,7 +187,8 @@ let popupWin=null;
 function apriPopup(){if(window.innerWidth<=768)return;window._pausedForPopup=true;popupWin=window.open(window.location.pathname+'?popup=1&_t='+Date.now(),'RadioSistema3Popup','width=400,height=440,resizable=yes,scrollbars=yes');setTimeout(()=>{var aud=document.getElementById('radioAudio');if(aud){try{aud.pause();}catch(e){}}},350);let checkChiuso=setInterval(()=>{if(popupWin&&popupWin.closed){clearInterval(checkChiuso);popupWin=null;window._pausedForPopup=false;var a2=document.getElementById('radioAudio');if(a2){userPaused=false;wasPlayingBeforeHide=true;try{a2.pause();a2.src="https://listentomystream.com:8046/stream?_t="+Date.now();a2.load();}catch(e){}a2.play().then(()=>{setTimeout(()=>{try{rebuildTrackBox();}catch(e){}},800);}).catch(()=>{});}}},800);}
 if(window._isPopupPage||window.location.search.includes('popup=1')){document.documentElement.classList.add('is-popup');window._isPopupAuto=true;document.addEventListener('DOMContentLoaded',()=>{var a=document.getElementById('radioAudio');if(a){a.autoplay=true;a.muted=false;try{a.volume=(window.rs3Volume!=null?window.rs3Volume:1);}catch(e){}var _tenta=0;var _iv=setInterval(()=>{if(!a.paused){clearInterval(_iv);return;}try{a.play().catch(()=>{});}catch(e){} _tenta++;if(_tenta>40)clearInterval(_iv);},500);var _sblocca=()=>{try{a.play().catch(()=>{});}catch(e){}};document.addEventListener('pointerdown',_sblocca);document.addEventListener('keydown',_sblocca);document.addEventListener('touchstart',_sblocca,{passive:true});}function _adattaPopup(){try{var c=document.querySelector('.container');if(!c)return;var h=c.offsetHeight+95;if(h<430)h=430;if(h>500)h=500;window.resizeTo(400,Math.round(h));}catch(e){}}setTimeout(_adattaPopup,600);setTimeout(_adattaPopup,1500);setTimeout(_adattaPopup,3000);setTimeout(_adattaPopup,5000);});}
 </script>
-<!-- PARTE 2/2 - v355 -->
+<!-- FINE PARTE 1 - CONTINUA IN PARTE 2 -->
+<!-- PARTE 2/2 - v357 - COMPLETA -->
 <style>
 html{background:#050a14 !important}
 #rs3BgBlurA{position:fixed !important;inset:-60px !important;width:calc(100% + 120px) !important;height:calc(100% + 120px) !important;background-size:cover !important;background-position:center 30% !important;background-repeat:no-repeat !important;filter:blur(70px) saturate(1.7) brightness(1.05) !important;-webkit-filter:blur(70px) saturate(1.7) brightness(1.05) !important;transform:scale(1.2) !important;opacity:0;transition:opacity 1.2s ease !important;pointer-events:none !important;z-index:0 !important}
@@ -427,7 +394,7 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 </div>
 <div class="footer-copy">© Radio Sistema 3 - Tutti i Diritti Riservati - SIAE n°202600000389</div>
 <script>
-const DB_LOCALE={"lentiggini|settembre":"2025, singolo di Settembre. Brano dal titolo Lentiggini, artista Settembre. Da non confondere con Rita Pavone, che non c'entra niente con questo brano.","gli altri siamo noi|umberto tozzi":"Sanremo 1991, 4° posto. Inno contro il razzismo scritto con Giancarlo Bigazzi. Titolo ispirato a frase di Madre Teresa. Disco d'oro.","ti amo|umberto tozzi":"1977, scritta con Bigazzi. N°1 per 7 mesi, 8 milioni di copie.","gelato al cioccolato|pupo":"1979, testo Malgioglio e Clara Miozzi. Ispirato da vacanza in Tunisia. 3:32, dall'album Ciao.","africa|toto":"1982, da Toto IV. 6 Grammy, hit n°1 USA. Scritta da Paich e Porcaro.","sultans of swing|dire straits":"1978, singolo d'esordio dei Dire Straits, dall'album Dire Straits. Scritta da Mark Knopfler, con il celebre riff di chitarra. Diventata un classico rock.","immensamente|umberto tozzi":"1987, singolo di Umberto Tozzi dall'album Invisibile. Ballata romantica tra le più amate del repertorio di Tozzi.","vorrei|stadio":"1984, da Chiedi chi erano i Beatles. Testo di Luca Carboni e Lucio Dalla, musica di Fabio Liberatori. Ripresa con nuovo arrangiamento nella raccolta Ballate fra il cielo e il mare del 1998. Una delle ballate più amate degli Stadio.","la prima cosa bella|malika ayane":"2010, presentata al Festival di Sanremo dove si classifica al 5° posto. Cover del classico di Nicola Di Bari del 1970, scritto da Mogol e Gian Franco Reverberi. Arrangiamento di Ferdinando Arnò, dall'album Grovigli. Diventa uno dei brani più amati di Malika Ayane, disco d'oro e ancora in rotazione nelle radio italiane.","angeli|lucio dalla":"1979, dall'album Lucio Dalla. Scritta da Lucio Dalla, una delle sue ballate più amate, con il celebre ritornello. Diventa un classico della musica italiana, ancora in rotazione oggi.","donna|mia martini":"1989, dall'album Martini Mia... Scritta da Enzo Gragnaniello, presentata al Festivalbar 1989. Brano trainante del ritorno di Mimi dopo Almeno tu nell'universo, denuncia contro la violenza sulle donne, disco d'oro per l'album.","honesty|billy joel":"1978, dall'album 52nd Street, pubblicato come singolo nel 1979. Scritta e cantata da Billy Joel, è una delle sue ballate più amate, con il celebre ritornello sull'onestà nei rapporti. L'album 52nd Street vince il Grammy come Album dell'anno nel 1980 e Honesty diventa un classico della musica americana, ancora in rotazione oggi nelle radio di tutto il mondo.","baila morena|zucchero":"2001, dall'album Shake. Singolo di Zucchero, scritto con Robyx. Tormentone estivo con ritmo latino e chitarra flamenca, uno dei brani più ballati dell'estate 2001. L'album Shake vende oltre 1 milione di copie e Baila morena diventa un classico delle radio italiane, ancora in rotazione oggi. Zucchero la porta in tour in tutta Europa, con il celebre ritornello Baila morena, baila morena, cantato dal pubblico.","i'll be around|the spinners":"1973, singolo dei The Spinners dall'album Spinners. Scritta da Thom Bell e Phil Hurtt, una delle ballate soul più amate del gruppo, con il celebre ritornello. Diventa un classico della musica soul, ancora in rotazione oggi."};
+const DB_LOCALE={"lentiggini|settembre":"2025, singolo di Settembre. Brano dal titolo Lentiggini, artista Settembre. Da non confondere con Rita Pavone, che non c'entra niente con questo brano.","gli altri siamo noi|umberto tozzi":"Sanremo 1991, 4° posto. Inno contro il razzismo scritto con Giancarlo Bigazzi. Titolo ispirato a frase di Madre Teresa. Disco d'oro.","ti amo|umberto tozzi":"1977, scritta con Bigazzi. N°1 per 7 mesi, 8 milioni di copie.","gelato al cioccolato|pupo":"1979, testo Malgioglio e Clara Miozzi. Ispirato da vacanza in Tunisia. 3:32, dall'album Ciao.","africa|toto":"1982, da Toto IV. 6 Grammy, hit n°1 USA. Scritta da Paich e Porcaro.","sultans of swing|dire straits":"1978, singolo d'esordio dei Dire Straits, dall'album Dire Straits. Scritta da Mark Knopfler, con il celebre riff di chitarra. Diventata un classico rock.","immensamente|umberto tozzi":"1987, singolo di Umberto Tozzi dall'album Invisibile. Ballata romantica tra le più amate del repertorio di Tozzi.","vorrei|stadio":"1984, da Chiedi chi erano i Beatles. Testo di Luca Carboni e Lucio Dalla, musica di Fabio Liberatori. Ripresa con nuovo arrangiamento nella raccolta Ballate fra il cielo e il mare del 1998. Una delle ballate più amate degli Stadio.","la prima cosa bella|malika ayane":"2010, presentata al Festival di Sanremo dove si classifica al 5° posto. Cover del classico di Nicola Di Bari del 1970, scritto da Mogol e Gian Franco Reverberi. Arrangiamento di Ferdinando Arnò, dall'album Grovigli. Diventa uno dei brani più amati di Malika Ayane, disco d'oro e ancora in rotazione nelle radio italiane.","angeli|lucio dalla":"1979, dall'album Lucio Dalla. Scritta da Lucio Dalla, una delle sue ballate più amate, con il celebre ritornello. Diventa un classico della musica italiana, ancora in rotazione oggi.","donna|mia martini":"1989, dall'album Martini Mia... Scritta da Enzo Gragnaniello, presentata al Festivalbar 1989. Brano trainante del ritorno di Mimi dopo Almeno tu nell'universo, denuncia contro la violenza sulle donne, disco d'oro per l'album.","honesty|billy joel":"1978, dall'album 52nd Street, pubblicato come singolo nel 1979. Scritta e cantata da Billy Joel, è una delle sue ballate più amate, con il celebre ritornello sull'onestà nei rapporti. L'album 52nd Street vince il Grammy come Album dell'anno nel 1980 e Honesty diventa un classico della musica americana, ancora in rotazione oggi nelle radio di tutto il mondo.","baila morena|zucchero":"2001, dall'album Shake. Singolo di Zucchero, scritto con Robyx. Tormentone estivo con ritmo latino e chitarra flamenca, uno dei brani più ballati dell'estate 2001. L'album Shake vende oltre 1 milione di copie e Baila morena diventa un classico delle radio italiane, ancora in rotazione oggi. Zucchero la porta in tour in tutta Europa, con il celebre ritornello Baila morena, baila morena, cantato dal pubblico.","i'll be around|the spinners":"1973, singolo dei The Spinners dall'album Spinners. Scritta da Thom Bell e Phil Hurtt, una delle ballate soul più amate del gruppo, con il celebre ritornello. Diventa un classico della musica soul, ancora in rotazione oggi.","can you feel the force|the real thing":"1979, singolo dei The Real Thing dall'album Can You Feel the Force. Disco-funk inglese, n°5 in UK. Ritornello soul tra i più ballati della fine anni '70, ancora in rotazione.","vamos a bailar|paola & chiara":"2000, singolo di Paola & Chiara dall'album Television. Tormentone estivo, vincitore del Festivalbar 2000. Ritmo latino-pop, uno dei brani simbolo dell'estate 2000 in Italia.","non voglio mica la luna|fiordaliso":"1984, presentata da Fiordaliso al Festival di Sanremo 1984, 5° posto. Scritta da Zucchero e Luigi Albertelli. Diventa il suo brano più famoso, cantato ancora oggi.","love me baby|sheila & b. devotion":"1977, singolo di Sheila & B. Devotion. Disco francese prodotta da Chic, con il celebre ritornello Love Me Baby. Hit in tutta Europa, simbolo della disco anni '70.","friends|mike francis & amii stewart":"1984, duetto di Mike Francis e Amii Stewart. Italo-disco soul, da non confondere con la serie TV Friends. Brano romantico tra i più amati dei due artisti.","meraviglioso|negramaro":"2008, cover dei Negramaro del classico di Domenico Modugno del 1968. Dall'album San Siro Live. Reinterpretazione rock che riporta il brano in classifica e in radio."};
 function getInfoLocale(titolo,artista){let man=null;try{man=rs3GetManuale(titolo,artista);}catch(e){}if(man)return man;let key=(titolo+"|"+artista).toLowerCase();if(DB_LOCALE[key])return DB_LOCALE[key];return null;}
 function pulisciWikiTesto(txt){if(!txt)return null;try{txt=rs3TagliaCodaWiki(txt);}catch(e){}let t=txt.trim();t=t.replace(/\.{2,}/g,'.').replace(/\s+\./g,'.');let sentences=t.split(/\. +/);let result="";for(let s of sentences){let cand=s.trim().replace(/\.+$/,'').replace(/\s*\.\.\.\s*$/,'').trim();if(!cand)continue;if((result+cand).length>1500)break;result+=cand+". ";if(result.length>1450)break;}result=result.trim().replace(/\.+$/,'');if(result.length<30)result=t.substring(0,1500).replace(/\.+$/,'');result=result.replace(/\s+/g,' ').trim().replace(/\.{2,}/g,'.');try{result=rs3TagliaCodaWiki(result);}catch(e){}if(!result.endsWith('.'))result+='.';let o=(result.match(/\(/g)||[]).length;let c=(result.match(/\)/g)||[]).length;if(o>c)result+=" )".repeat(o-c);result=result.replace(/,\s*\)/g,')').replace(/\(\s*\)/g,'').trim().replace(/\.{2,}/g,'.');if(result.length>1500)result=result.substring(0,1480).trim().replace(/\.+$/,'');if(!result.endsWith('.'))result+='.';result=result.replace(/\.{2,}/g,'.');return result;}
 function rs3VerificaArtistaNelTesto(testo,artista){if(!testo||!artista)return false;let low=testo.toLowerCase();let artLow=artista.toLowerCase().trim();if(!artLow)return false;if(low.includes(artLow))return true;let parti=artLow.split(/[\s&\/,]+/).filter(p=>p.length>2);for(let p of parti){if(low.includes(p))return true;}return false;}
@@ -454,16 +421,7 @@ let _lastRaw="";let _lastDisplayedYear=null;let _lastValidTime=0;let _lastValidA
 let _rs3PendingTxt="";let _rs3PendingCount=0;
 function rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox){setTimeout(async()=>{try{if(myTxt!==_lastRaw)return;let cov=document.querySelector('.rs3-cover');if(!cov)return;let src=cov.src||"";let isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');if(!isLogo)return;if(cov.getAttribute('data-rs3hd'))return;if(cov.getAttribute('data-rs3foto'))return;let foto=await rs3CercaFotoArtista(myArtista,true);if(!foto||myTxt!==_lastRaw)return;let cov2=mioBox.querySelector('.rs3-cover');if(cov2){if(cov2.getAttribute('data-rs3hd'))return;cov2.dataset.rs3GiratoPer=myTxt;cov2.classList.remove('rs3-spin');void cov2.offsetWidth;cov2.classList.add('rs3-spin');setTimeout(()=>{if(myTxt!==_lastRaw)return;if(cov2.getAttribute('data-rs3hd'))return;cov2.src=foto;cov2.setAttribute('data-rs3foto',foto);},350);setTimeout(()=>{cov2.classList.remove('rs3-spin');},750);}}catch(e){}},6000);}
 function creaMioBox(){const existing=document.getElementById('rs3-mio-box');if(existing){if(existing.innerHTML&&existing.innerHTML.trim().length>50)return existing;return existing;}const original=document.querySelector('.cc_recenttracks_list');if(!original)return null;original.style.display='none';const mio=document.createElement('div');mio.id='rs3-mio-box';mio.style.display='block';mio.style.minHeight='95px';mio.style.maxWidth='560px';mio.style.margin='2px auto 0 auto';mio.style.background='transparent';mio.style.borderRadius='0';mio.style.border='none';mio.style.boxShadow='none';mio.innerHTML='<div class="rs3-trackbox"><div class="rs3-cover-wrap"><img class="rs3-cover" src="'+getLogoAssoluto()+'"><button id="rs3BigPlay" type="button" aria-label="Play Pausa"><span id="rs3BigPlayIcon" class="rs3-play"></span></button><div class="rs3-vol-side"><div class="rs3-vol-float-panel" id="rs3VolFloatPanel"><span id="rs3VolFloatVal" style="font-size:.85rem;font-weight:900;color:#000;min-width:0">100%</span><input id="rs3VolFloatRange" type="range" min="0" max="100" value="100"></div><button class="rs3-vol-float" id="rs3VolFloat" type="button" aria-label="Volume">🔊</button></div></div><div class="rs3-info"><div style="font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)">Radio Sistema 3</div><div style="color:#ffd966">Live</div></div></div>';if(original.parentNode){original.parentNode.insertBefore(mio,original.nextSibling);}return mio;}
-function rs3EUnJingle(riga){
-  try{
-    var low=String(riga||"").toLowerCase().trim();
-    if(!low) return false;
-    if(low.includes("unknown")) return true;
-    if(/\b\d+\s*rs3\b/.test(low)) return true;
-    if(low.includes("buy this")) return true;
-    return false;
-  }catch(e){return false;}
-}
+function rs3EUnJingle(riga){try{var low=String(riga||"").toLowerCase().trim();if(!low)return false;if(low.includes("unknown"))return true;if(/\b\d+\s*rs3\b/.test(low))return true;if(low.includes("buy this"))return true;return false;}catch(e){return false;}}
 function rs3EstraiRigheAutoDJ(tempScan){
   var righe=[];
   try{
@@ -477,10 +435,7 @@ function rs3EstraiRigheAutoDJ(tempScan){
         if(tEl && aEl){
           var art=aEl.innerText.trim(); var tit=tEl.innerText.trim();
           var alb=alEl?alEl.innerText.trim():"";
-          if(art && tit){
-            var riga=art+" - "+tit+(alb?" - "+alb:"");
-            righe.push(riga);
-          }
+          if(art && tit){var riga=art+" - "+tit+(alb?" - "+alb:"");righe.push(riga);}
         }
       }
       if(righe.length>1) return righe;
@@ -522,7 +477,6 @@ if(_lastRaw && (Date.now()-_lastRawTime)<25000){
 }
 _rs3PendingTxt="";_rs3PendingCount=0;
 _lastRaw=txt;_lastRawTime=Date.now();_lastTitolo=titolo;_lastArtist=artista;window._lastTitolo=titolo;window._lastArtist=artista;try{aggiornaTitoloSchedaRS3(titolo);}catch(e){}let info=mioBox.querySelector('.rs3-info');let cov=mioBox.querySelector('.rs3-cover');let coverDaUsare=rawImg;if(cov){cov.removeAttribute('data-rs3hd');cov.removeAttribute('data-rs3foto');cov.dataset.rs3GiratoPer='';cov.src=coverDaUsare;
-// 🟢 MODIFICATO - QUANDO C'E' IL LOGO, ANCHE LO SFONDO DIVENTA IL LOGO RS3
 try{if(typeof rs3SetSfondoCopertina==='function')rs3SetSfondoCopertina(coverDaUsare);}catch(e){}
 }if(info){info.innerHTML=`<div style="font-weight:900;color:#fff;font-size:1.60rem;line-height:1.25;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)">${titolo}</div><div style="color:#ffd966;font-weight:800;font-size:1.25rem;margin-top:6px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.95)">${artista}</div>`;}try{updateMediaSession(artista,titolo);if(navigator.mediaSession&&navigator.mediaSession.metadata){navigator.mediaSession.metadata.artwork=[{src:coverDaUsare,sizes:'512x512',type:'image/jpeg'}];}}catch(e){}let myTxt=txt;let myTitolo=titolo;let myArtista=artista;let myAnnoAlbum=annoAlbum;let myCover=coverDaUsare;try{rs3RetryFotoArtista(myTxt,myArtista,myTitolo,mioBox);}catch(e){}(async()=>{try{
 let hd=null;
@@ -540,93 +494,32 @@ const list=document.querySelector('.cc_recenttracks_list');if(list){const obs=ne
 let _fastInterval=setInterval(()=>{rebuildTrackBox();},3000);
 </script>
 <script>
-let _rs3RafficaTimer=null;
-let _rs3RafficaConta=0;
-let _rs3BranoAlRitorno="";
-function rs3RicaricaRecentTracks(){
-  try{
-    var vecchio=document.querySelector('script[data-rs3-recent]');
-    if(vecchio) vecchio.remove();
-    var ns=document.createElement('script');
-    ns.setAttribute('data-rs3-recent','1');
-    ns.src='https://manage.myshoutca.st/system/recenttracks.js?_t='+Date.now();
-    document.head.appendChild(ns);
-  }catch(e){}
-}
-function rs3ForzaAggiornamentoBrano(){
-  try{
-    if(_rs3RafficaTimer) clearInterval(_rs3RafficaTimer);
-    _rs3BranoAlRitorno="";
-    try{ _rs3BranoAlRitorno=_lastRaw||""; }catch(e){}
-    _rs3RafficaConta=0;
-    rs3RicaricaRecentTracks();
-    try{rebuildTrackBox();}catch(e){}
-    _rs3RafficaTimer=setInterval(()=>{
-      _rs3RafficaConta++;
-      try{rs3RicaricaRecentTracks();}catch(e){}
-      try{rebuildTrackBox();}catch(e){}
-      try{
-        if(_lastRaw && _lastRaw!==_rs3BranoAlRitorno){
-          clearInterval(_rs3RafficaTimer);
-          _rs3RafficaTimer=null;
-          return;
-        }
-      }catch(e){}
-      if(_rs3RafficaConta>=20){
-        clearInterval(_rs3RafficaTimer);
-        _rs3RafficaTimer=null;
-      }
-    },1500);
-  }catch(e){}
-}
-setInterval(()=>{
-  try{ rs3RicaricaRecentTracks(); }catch(e){}
-  try{ rebuildTrackBox(); }catch(e){}
-},20000);
-function rs3SvegliaTelefonino(){
-  try{
-    rs3ForzaAggiornamentoBrano();
-    var _conta=0;
-    var _iv=setInterval(function(){
-      _conta++;
-      try{rs3RicaricaRecentTracks();}catch(e){}
-      try{rebuildTrackBox();}catch(e){}
-      if(_conta>=10){clearInterval(_iv);}
-    },2000);
-  }catch(e){}
-}
+let _rs3RafficaTimer=null;let _rs3RafficaConta=0;let _rs3BranoAlRitorno="";
+function rs3RicaricaRecentTracks(){try{var vecchio=document.querySelector('script[data-rs3-recent]');if(vecchio)vecchio.remove();var ns=document.createElement('script');ns.setAttribute('data-rs3-recent','1');ns.src='https://manage.myshoutca.st/system/recenttracks.js?_t='+Date.now();document.head.appendChild(ns);}catch(e){}}
+function rs3ForzaAggiornamentoBrano(){try{if(_rs3RafficaTimer)clearInterval(_rs3RafficaTimer);_rs3BranoAlRitorno="";try{_rs3BranoAlRitorno=_lastRaw||"";}catch(e){}_rs3RafficaConta=0;rs3RicaricaRecentTracks();try{rebuildTrackBox();}catch(e){}_rs3RafficaTimer=setInterval(()=>{_rs3RafficaConta++;try{rs3RicaricaRecentTracks();}catch(e){}try{rebuildTrackBox();}catch(e){}try{if(_lastRaw&&_lastRaw!==_rs3BranoAlRitorno){clearInterval(_rs3RafficaTimer);_rs3RafficaTimer=null;return;}}catch(e){}if(_rs3RafficaConta>=20){clearInterval(_rs3RafficaTimer);_rs3RafficaTimer=null;}},1500);}catch(e){}}
+setInterval(()=>{try{rs3RicaricaRecentTracks();}catch(e){}try{rebuildTrackBox();}catch(e){}},20000);
+function rs3SvegliaTelefonino(){try{rs3ForzaAggiornamentoBrano();var _conta=0;var _iv=setInterval(function(){_conta++;try{rs3RicaricaRecentTracks();}catch(e){}try{rebuildTrackBox();}catch(e){}if(_conta>=10){clearInterval(_iv);}},2000);}catch(e){}}
 let _rs3EdgeLastWake=0;
-function rs3EdgeWatchdog(){
-  try{
-    if(document.hidden) return;
-    if(!_lastRaw || !_lastTitolo) return;
-    if(Date.now()-_lastRawTime<6000) return;
-    var cov=document.querySelector('.rs3-cover');
-    if(!cov) return;
-    var src=cov.src||"";
-    var isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');
-    var hasHD=cov.getAttribute('data-rs3hd');
-    if(isLogo && !hasHD){
-      if(Date.now()-_rs3EdgeLastWake<2000) return;
-      _rs3EdgeLastWake=Date.now();
-      rs3ForzaAggiornamentoBrano();
-    }
-  }catch(e){}
-}
+function rs3EdgeWatchdog(){try{if(document.hidden)return;if(!_lastRaw||!_lastTitolo)return;if(Date.now()-_lastRawTime<6000)return;var cov=document.querySelector('.rs3-cover');if(!cov)return;var src=cov.src||"";var isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');var hasHD=cov.getAttribute('data-rs3hd');if(isLogo&&!hasHD){if(Date.now()-_rs3EdgeLastWake<2000)return;_rs3EdgeLastWake=Date.now();rs3ForzaAggiornamentoBrano();}}catch(e){}}
 setInterval(rs3EdgeWatchdog,2000);
-setInterval(()=>{try{if(!document.hidden) rs3EdgeWatchdog();}catch(e){}},2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);}});
-window.addEventListener('pageshow',(e)=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
-window.addEventListener('focus',()=>{rs3SvegliaTelefonino(); setTimeout(rs3ForzaGiravoltaRientro,800);});
+setInterval(()=>{try{if(!document.hidden)rs3EdgeWatchdog();}catch(e){}},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);}});
+window.addEventListener('pageshow',(e)=>{rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);});
+window.addEventListener('focus',()=>{rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focusin',()=>{rs3SvegliaTelefonino();});
-document.addEventListener('touchstart',()=>{if(!document.hidden) rs3EdgeWatchdog();},{passive:true});
-document.addEventListener('pointerdown',()=>{if(!document.hidden) rs3EdgeWatchdog();},{passive:true});
-document.addEventListener('click',()=>{if(!document.hidden) rs3EdgeWatchdog();},{passive:true});
-document.addEventListener('scroll',()=>{if(!document.hidden) rs3EdgeWatchdog();},{passive:true});
+document.addEventListener('touchstart',()=>{if(!document.hidden)rs3EdgeWatchdog();},{passive:true});
+document.addEventListener('pointerdown',()=>{if(!document.hidden)rs3EdgeWatchdog();},{passive:true});
+document.addEventListener('click',()=>{if(!document.hidden)rs3EdgeWatchdog();},{passive:true});
+document.addEventListener('scroll',()=>{if(!document.hidden)rs3EdgeWatchdog();},{passive:true});
 document.addEventListener('DOMContentLoaded',()=>{creaMioBox();rebuildTrackBox();});creaMioBox();rebuildTrackBox();
 const CITIES_COORDS={"Torino":{lat:45.07,lon:7.68},"Milano":{lat:45.46,lon:9.19},"Venezia":{lat:45.44,lon:12.33},"Bologna":{lat:44.49,lon:11.34},"Firenze":{lat:43.77,lon:11.25},"Roma":{lat:41.90,lon:12.49},"Ancona":{lat:43.61,lon:13.51},"Napoli":{lat:40.85,lon:14.26},"Palermo":{lat:38.11,lon:13.36},"Brindisi":{lat:40.63,lon:17.94}};
 const LEFT=[{label:"Torino"},{label:"Milano"},{label:"Venezia"},{label:"Bologna"},{label:"Firenze"}];const RIGHT=[{label:"Roma"},{label:"Ancona"},{label:"Napoli"},{label:"Palermo"},{label:"Brindisi"}];
-async function renderMeteo(cities,id){const grid=document.getElementById(id);if(!grid)return;let h="";for(let c of cities){try{const coord=CITIES_COORDS[c.label];const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&current=temperature_2m,weather_code&timezone=Europe%2FRome&_t=${Date.now()}`,{cache:'no-store'});const d=await r.json();const temp=Math.round(d.current.temperature_2m);const code=d.current.weather_code;let icon="01d";if(code===1||code===2)icon="02d";if(code===3)icon="03d";if(code===45||code===48)icon="50d";if(code>=51&&code<=67)icon="09d";if(code>=71&&code<=77)icon="13d";if(code>=80&&code<=82)icon="09d";if(code>=95)icon="11d";h+=`<div class="meteo-mini"><b>${c.label}</b><img src="https://openweathermap.org/img/wn/${icon}.png"><div class="temp">${temp}°C</div></div>`;}catch(e){h+=`<div class="meteo-mini"><b>${c.label}</b><div class="temp">--°</div></div>`;}}grid.innerHTML=h;}
+async function renderMeteo(cities,id){const grid=document.getElementById(id);if(!grid)return;let h="";for(let c of cities){try{const coord=CITIES_COORDS[c.label];const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&current=temperature_2m,weather_code&timezone=Europe%2FRome&_t=${Date.now()}`,{cache:'no-store'});const d=await r.json();const temp=Math.round(d.current.temperature_2m);const code=d.current.weather_code;let icon="01d";if(code===1||code===2)icon="02d";if(code===3)icon="03d";if(code===45||code===48)icon="50d";if(code>=51&&code<=67)icon="09d";if(code>=71&&code<=77)icon="13d";if(code>=80&&code<=82)icon="09d";if(code>=95)icon="11d";h+=`<div class="meteo-mini"><b>${c.label}</b><Continuo da dove si è interrotto — incolla questo subito dopo la PARTE 2/2, senza cancellare niente:
+
+### 🟩 CONTINUAZIONE PARTE 2/2 - v357
+
+```html
+<img src="https://openweathermap.org/img/wn/${icon}.png"><div class="temp">${temp}°C</div></div>`;}catch(e){h+=`<div class="meteo-mini"><b>${c.label}</b><div class="temp">--°</div></div>`;}}grid.innerHTML=h;}
 function caricaMeteo(){if(document.documentElement.classList.contains('is-popup'))return;renderMeteo(LEFT,'meteo-left');renderMeteo(RIGHT,'meteo-right');}
 </script>
 <script>
@@ -669,220 +562,19 @@ function rs3AdminCopiaNpoint(){try{let np=document.getElementById('rs3AdminNpoin
 if(window.location.search.includes('admin=1')){document.addEventListener('DOMContentLoaded',()=>{let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';let m=document.getElementById('rs3AdminMode');if(m)m.value=lastGoodMode;rs3AdminRenderLista();});if(document.readyState!=='loading'){let p=document.getElementById('rs3AdminPanel');if(p)p.style.display='block';rs3AdminRenderLista();}}
 </script>
 <script>
-// RS3 BRANI TRASMESSI v355 - STORIA PERSISTENTE: JINGLE NON FA PIU' CADERE UN BRANO
-let RS3_STORIA=[];
-let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;
-let RS3_RADIO_ERA_IN_PLAY=false;
-let RS3_PREVIEW_SESSIONE_ATTIVA=false;
-let RS3_PREVIEW_CAMBIO=false;
-let _rs3StoriaUltimoHtml="";
-let _rs3StoriaUltimaChiave="";
-function rs3ChiaveDedup(titolo,artista){
-  try{
-    var s=String((titolo||"")+" "+(artista||"")).toLowerCase();
-    s=s.replace(/\b(19[5-9]\d|20[0-2]\d)\b/g,' ').replace(/[^a-zàèéìòù0-9 ]/g,' ');
-    var parole=s.split(/\s+/).filter(function(x){return x.length>0;});
-    parole.sort();
-    return parole.join('|');
-  }catch(e){ return (titolo+"|"+artista).toLowerCase(); }
-}
+let RS3_STORIA=[];let RS3_PREVIEW_AUDIO=null;let RS3_PREVIEW_BTN=null;let RS3_RADIO_ERA_IN_PLAY=false;let RS3_PREVIEW_SESSIONE_ATTIVA=false;let RS3_PREVIEW_CAMBIO=false;let _rs3StoriaUltimoHtml="";let _rs3StoriaUltimaChiave="";
+function rs3ChiaveDedup(titolo,artista){try{var s=String((titolo||"")+" "+(artista||"")).toLowerCase();s=s.replace(/\b(19[5-9]\d|20[0-2]\d)\b/g,' ').replace(/[^a-zàèéìòù0-9 ]/g,' ');var parole=s.split(/\s+/).filter(function(x){return x.length>0;});parole.sort();return parole.join('|');}catch(e){return (titolo+"|"+artista).toLowerCase();}}
 function rs3ToggleStoria(){return;}
-function rs3RiprendiRadioDopoAnteprima(){
-  try{
-    if(!RS3_RADIO_ERA_IN_PLAY) return;
-    var dovevaRiprendere=RS3_RADIO_ERA_IN_PLAY;
-    RS3_RADIO_ERA_IN_PLAY=false;
-    RS3_PREVIEW_SESSIONE_ATTIVA=false;
-    if(!dovevaRiprendere) return;
-    try{ userPaused=false; wasPlayingBeforeHide=true; window._pausedForPlaylist=false; window._pausedForPopup=false; }catch(e){}
-    try{ if(typeof syncBigPlay==='function') syncBigPlay(); }catch(e){}
-    try{ if(typeof tryAutoPlay==='function'){ tryAutoPlay(true); return; } }catch(e){}
-    try{ var a=document.getElementById('radioAudio'); if(a){ a.src="https://listentomystream.com:8046/stream?_t="+Date.now(); a.load(); a.play().catch(function(){}); } }catch(e){}
-  }catch(e){}
-}
-function rs3PulisciStoria(arr){
-  if(!arr||!arr.length) return [];
-  var visti={}; var out=[];
-  for(var i=0;i<arr.length;i++){
-    var b=arr[i]; if(!b||!b.titolo||!b.artista) continue;
-    var daContare=(b.titolo+" "+b.artista+" "+(b.album||"")+" "+(b.riga||""));
-    if(typeof rs3EUnJingle==='function' && rs3EUnJingle(daContare)) continue;
-    if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(b.titolo,b.artista)) continue;
-    if(/\d{4}$/.test(String(b.artista).trim())) continue;
-    if(!b.titolo.trim()||!b.artista.trim()) continue;
-    var chiave=rs3ChiaveDedup(b.titolo,b.artista);
-    if(visti[chiave]) continue;
-    visti[chiave]=1;
-    out.push(b);
-  }
-  return out.slice(0,5);
-}
-function rs3DisegnaStoria(){
-  var lista=document.getElementById('rs3StoriaLista');if(!lista)return;
-  if(window.innerWidth<=768||window.matchMedia('(pointer:coarse)').matches){return;}
-  if(!RS3_STORIA.length){lista.innerHTML='<div style="text-align:center;color:#aaa;font-size:.8rem;padding:10px">Carico i 5 brani freschi da AutoDJ...<br>AutoDJ è andato avanti anche col PC spento.</div>';return;}
-  var html=RS3_STORIA.map(function(b,i){
-    var cover=b.cover||'./RADIO SISTEMA 3.jpeg';
-    var badge=i===0?'<span style="flex:none;font-size:.62rem;font-weight:900;background:#ffd966;color:#000;padding:3px 6px;border-radius:8px">ORA</span>':'';
-    return '<div class="rs3-storia-row"><img src="'+cover+'"><div class="rs3-storia-testo"><b>'+b.titolo+'</b><span>'+b.artista+'</span><small>'+(b.ora||'')+'</small></div>'+badge+'<button class="rs3-storia-play" data-i="'+i+'">▶</button></div>';
-  }).join('');
-  if(html===_rs3StoriaUltimoHtml && lista.innerHTML.indexOf('rs3-storia-row')!==-1) return;
-  _rs3StoriaUltimoHtml=html;
-  lista.innerHTML=html;
-  lista.querySelectorAll('.rs3-storia-play').forEach(function(btn){
-    btn.onclick=async function(){
-      var b=RS3_STORIA[parseInt(btn.dataset.i)];
-      if(RS3_PREVIEW_AUDIO&&RS3_PREVIEW_BTN===btn){
-        try{ RS3_PREVIEW_AUDIO.onended=null; RS3_PREVIEW_AUDIO.pause(); }catch(e){}
-        RS3_PREVIEW_AUDIO=null; RS3_PREVIEW_BTN=null; btn.textContent='▶';
-        rs3RiprendiRadioDopoAnteprima();
-        return;
-      }
-      if(RS3_PREVIEW_AUDIO){
-        try{ RS3_PREVIEW_CAMBIO=true; RS3_PREVIEW_AUDIO.onended=null; RS3_PREVIEW_AUDIO.pause(); }catch(e){}
-        if(RS3_PREVIEW_BTN) RS3_PREVIEW_BTN.textContent='▶';
-        RS3_PREVIEW_AUDIO=null; RS3_PREVIEW_BTN=null;
-      }
-      if(!b.preview){
-        btn.textContent='...';
-        try{var r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(b.artista+' '+b.titolo)+'&media=music&entity=song&limit=1');var j=await r.json();b.preview=j.results&&j.results[0]?j.results[0].previewUrl:'';}catch(e){b.preview='';}
-      }
-      if(!b.preview){btn.textContent='▶'; RS3_PREVIEW_CAMBIO=false; return;}
-      if(!RS3_PREVIEW_SESSIONE_ATTIVA){
-        var radio=document.getElementById('radioAudio');
-        RS3_RADIO_ERA_IN_PLAY=radio&&!radio.paused;
-        RS3_PREVIEW_SESSIONE_ATTIVA=true;
-        if(RS3_RADIO_ERA_IN_PLAY){try{radio.pause();}catch(e){} try{userPaused=true; wasPlayingBeforeHide=true;}catch(e){}}
-      } else {
-        try{ var radio2=document.getElementById('radioAudio'); if(radio2&&!radio2.paused) radio2.pause(); }catch(e){}
-      }
-      RS3_PREVIEW_CAMBIO=false;
-      RS3_PREVIEW_AUDIO=new Audio(b.preview);RS3_PREVIEW_BTN=btn;btn.textContent='⏸';
-      var miaAnteprima=RS3_PREVIEW_AUDIO;
-      miaAnteprima.play().catch(function(){});
-      miaAnteprima.onended=function(){
-        if(RS3_PREVIEW_CAMBIO) return;
-        if(miaAnteprima!==RS3_PREVIEW_AUDIO) return;
-        try{btn.textContent='▶';}catch(e){}
-        RS3_PREVIEW_AUDIO=null; RS3_PREVIEW_BTN=null;
-        rs3RiprendiRadioDopoAnteprima();
-      };
-    };
-  });
-}
-function rs3TrovaVecchio(chiave){
-  for(var i=0;i<RS3_STORIA.length;i++){
-    var ck=rs3ChiaveDedup(RS3_STORIA[i].titolo,RS3_STORIA[i].artista);
-    if(ck===chiave) return RS3_STORIA[i];
-  }
-  return null;
-}
-function rs3SincronizzaStoriaDaAutoDJ(righe){
-  try{
-    if(window.innerWidth<=768) return;
-    if(!righe||!righe.length) return;
-    var righeFiltrate=[];
-    for(var fi=0;fi<righe.length;fi++){
-      if(typeof rs3EUnJingle==='function' && rs3EUnJingle(righe[fi])) continue;
-      righeFiltrate.push(righe[fi]);
-    }
-    righe=righeFiltrate;
-    if(!righe.length) return;
-    var conTrattino=[];
-    for(var i=0;i<righe.length;i++){
-      var rr=(righe[i]||"").trim();
-      if(rr.indexOf(' - ')!==-1||rr.indexOf(' – ')!==-1||rr.indexOf(' — ')!==-1) conTrattino.push(rr);
-    }
-    if(!conTrattino.length) return;
-    var pulite=[];
-    for(var i2=0;i2<conTrattino.length;i2++){
-      var r=conTrattino[i2].trim();
-      r=rimuoviTitoloDuplicato(r);r=r.replace(/\b(19[5-9]\d|20[0-2]\d)\b/,'').replace(/\s+-\s*$/,'').trim();
-      if(!r||r.length<3) continue;
-      if(r.toLowerCase().includes('radio sistema 3')) continue;
-      if(r.toLowerCase().includes('buy this')) continue;
-      if(pulite.indexOf(r)===-1) pulite.push(r);
-    }
-    if(!pulite.length) return;
-    if(!RS3_STORIA.length){
-      var nuovaLista=[];
-      for(var j=0;j<Math.min(5,pulite.length);j++){
-        try{
-          var pp=parseArtistTitleSmart(pulite[j]);
-          if(!pp.titolo||!pp.artista) continue;
-          if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(pp.titolo,pp.artista)) continue;
-          var ck=rs3ChiaveDedup(pp.titolo,pp.artista);
-          var vecchio=rs3TrovaVecchio(ck);
-          nuovaLista.push({titolo:pp.titolo,artista:pp.artista,ora:vecchio?vecchio.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchio?vecchio.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchio?vecchio.preview:'',riga:pulite[j],album:""});
-        }catch(e){}
-      }
-      nuovaLista=rs3PulisciStoria(nuovaLista);
-      if(!nuovaLista.length) return;
-      RS3_STORIA=nuovaLista;
-      _rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');
-      try{ localStorage.setItem('rs3_brani_trasmessi_v354', JSON.stringify(RS3_STORIA)); }catch(e){}
-      rs3DisegnaStoria();
-      RS3_STORIA.forEach(function(b,idx){
-        if(b.cover!=='./RADIO SISTEMA 3.jpeg') return;
-        fetchCoverHD_RS3(b.artista,b.titolo,null).then(function(hd){
-          if(hd && RS3_STORIA[idx] && RS3_STORIA[idx].titolo===b.titolo){ RS3_STORIA[idx].cover=hd; _rs3StoriaUltimoHtml=""; rs3DisegnaStoria(); }
-        }).catch(function(){});
-      });
-      return;
-    }
-    var primo=pulite[0];
-    var p=null;
-    try{ p=parseArtistTitleSmart(primo); }catch(e){}
-    if(!p||!p.titolo||!p.artista) return;
-    if(typeof rs3IsBranoSbagliato==='function' && rs3IsBranoSbagliato(p.titolo,p.artista)) return;
-    if(p.artista.toLowerCase().includes('unknown')) return;
-    var chiaveNuova=rs3ChiaveDedup(p.titolo,p.artista);
-    if(RS3_STORIA.length){
-      var chiavePrimo=rs3ChiaveDedup(RS3_STORIA[0].titolo,RS3_STORIA[0].artista);
-      if(chiavePrimo===chiaveNuova) return;
-    }
-    var vecchia2=rs3TrovaVecchio(chiaveNuova);
-    var tenuti=RS3_STORIA.filter(function(x){ var ck=rs3ChiaveDedup(x.titolo,x.artista); return ck!==chiaveNuova; }).slice(0,4);
-    var nuovo={titolo:p.titolo,artista:p.artista,ora:vecchia2?vecchia2.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchia2?vecchia2.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchia2?vecchia2.preview:'',riga:primo,album:""};
-    RS3_STORIA=[nuovo].concat(tenuti);
-    RS3_STORIA=rs3PulisciStoria(RS3_STORIA);
-    _rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');
-    try{ localStorage.setItem('rs3_brani_trasmessi_v354', JSON.stringify(RS3_STORIA)); }catch(e){}
-    rs3DisegnaStoria();
-    if(nuovo.cover==='./RADIO SISTEMA 3.jpeg'){
-      fetchCoverHD_RS3(nuovo.artista,nuovo.titolo,null).then(function(hd){
-        if(hd && RS3_STORIA[0] && RS3_STORIA[0].titolo===nuovo.titolo){ RS3_STORIA[0].cover=hd; try{localStorage.setItem('rs3_brani_trasmessi_v354', JSON.stringify(RS3_STORIA));}catch(e){} _rs3StoriaUltimoHtml=""; rs3DisegnaStoria(); }
-      }).catch(function(){});
-    }
-  }catch(e){}
-}
-function rs3CaricaBraniSalvati(){
-  try{
-    RS3_STORIA=[];
-    _rs3StoriaUltimaChiave="";
-    _rs3StoriaUltimoHtml="";
-    rs3DisegnaStoria();
-    try{ if(typeof rs3RicaricaRecentTracks==='function') rs3RicaricaRecentTracks(); }catch(e){}
-    try{ if(typeof rebuildTrackBox==='function') rebuildTrackBox(); }catch(e){}
-  }catch(e){}
-}
-setInterval(function(){
-  try{
-    var h=document.querySelector('.cc_recenttracks_list');
-    if(h&&h.innerHTML&&h.innerHTML.length>15){
-      var t=document.createElement('div');t.innerHTML=h.innerHTML;
-      var rr2=[];
-      try{ rr2=rs3EstraiRigheAutoDJ(t); }catch(e){ rr2=[]; }
-      if(rr2 && rr2.length){ rs3SincronizzaStoriaDaAutoDJ(rr2); return; }
-      t.querySelectorAll('script,style').forEach(function(el){el.remove();});
-      var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});
-      if(rr.length) rs3SincronizzaStoriaDaAutoDJ(rr);
-    }
-  }catch(e){}
-},3000);
+function rs3RiprendiRadioDopoAnteprima(){try{if(!RS3_RADIO_ERA_IN_PLAY)return;var dovevaRiprendere=RS3_RADIO_ERA_IN_PLAY;RS3_RADIO_ERA_IN_PLAY=false;RS3_PREVIEW_SESSIONE_ATTIVA=false;if(!dovevaRiprendere)return;try{userPaused=false;wasPlayingBeforeHide=true;window._pausedForPlaylist=false;window._pausedForPopup=false;}catch(e){}try{if(typeof syncBigPlay==='function')syncBigPlay();}catch(e){}try{if(typeof tryAutoPlay==='function'){tryAutoPlay(true);return;}}catch(e){}try{var a=document.getElementById('radioAudio');if(a){a.src="https://listentomystream.com:8046/stream?_t="+Date.now();a.load();a.play().catch(function(){});}}catch(e){}}catch(e){}}
+function rs3PulisciStoria(arr){if(!arr||!arr.length)return [];var visti={};var out=[];for(var i=0;i<arr.length;i++){var b=arr[i];if(!b||!b.titolo||!b.artista)continue;var daContare=(b.titolo+" "+b.artista+" "+(b.album||"")+" "+(b.riga||""));if(typeof rs3EUnJingle==='function'&&rs3EUnJingle(daContare))continue;if(typeof rs3IsBranoSbagliato==='function'&&rs3IsBranoSbagliato(b.titolo,b.artista))continue;if(/\d{4}$/.test(String(b.artista).trim()))continue;if(!b.titolo.trim()||!b.artista.trim())continue;var chiave=rs3ChiaveDedup(b.titolo,b.artista);if(visti[chiave])continue;visti[chiave]=1;out.push(b);}return out.slice(0,5);}
+function rs3DisegnaStoria(){var lista=document.getElementById('rs3StoriaLista');if(!lista)return;if(window.innerWidth<=768||window.matchMedia('(pointer:coarse)').matches){return;}if(!RS3_STORIA.length){lista.innerHTML='<div style="text-align:center;color:#aaa;font-size:.8rem;padding:10px">Carico i 5 brani freschi da AutoDJ...<br>AutoDJ è andato avanti anche col PC spento.</div>';return;}var html=RS3_STORIA.map(function(b,i){var cover=b.cover||'./RADIO SISTEMA 3.jpeg';var badge=i===0?'<span style="flex:none;font-size:.62rem;font-weight:900;background:#ffd966;color:#000;padding:3px 6px;border-radius:8px">ORA</span>':'';return '<div class="rs3-storia-row"><img src="'+cover+'"><div class="rs3-storia-testo"><b>'+b.titolo+'</b><span>'+b.artista+'</span><small>'+(b.ora||'')+'</small></div>'+badge+'<button class="rs3-storia-play" data-i="'+i+'">▶</button></div>';}).join('');if(html===_rs3StoriaUltimoHtml&&lista.innerHTML.indexOf('rs3-storia-row')!==-1)return;_rs3StoriaUltimoHtml=html;lista.innerHTML=html;lista.querySelectorAll('.rs3-storia-play').forEach(function(btn){btn.onclick=async function(){var b=RS3_STORIA[parseInt(btn.dataset.i)];if(RS3_PREVIEW_AUDIO&&RS3_PREVIEW_BTN===btn){try{RS3_PREVIEW_AUDIO.onended=null;RS3_PREVIEW_AUDIO.pause();}catch(e){}RS3_PREVIEW_AUDIO=null;RS3_PREVIEW_BTN=null;btn.textContent='▶';rs3RiprendiRadioDopoAnteprima();return;}if(RS3_PREVIEW_AUDIO){try{RS3_PREVIEW_CAMBIO=true;RS3_PREVIEW_AUDIO.onended=null;RS3_PREVIEW_AUDIO.pause();}catch(e){}if(RS3_PREVIEW_BTN)RS3_PREVIEW_BTN.textContent='▶';RS3_PREVIEW_AUDIO=null;RS3_PREVIEW_BTN=null;}if(!b.preview){btn.textContent='...';try{var r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(b.artista+' '+b.titolo)+'&media=music&entity=song&limit=1');var j=await r.json();b.preview=j.results&&j.results[0]?j.results[0].previewUrl:'';}catch(e){b.preview='';}}if(!b.preview){btn.textContent='▶';RS3_PREVIEW_CAMBIO=false;return;}if(!RS3_PREVIEW_SESSIONE_ATTIVA){var radio=document.getElementById('radioAudio');RS3_RADIO_ERA_IN_PLAY=radio&&!radio.paused;RS3_PREVIEW_SESSIONE_ATTIVA=true;if(RS3_RADIO_ERA_IN_PLAY){try{radio.pause();}catch(e){}try{userPaused=true;wasPlayingBeforeHide=true;}catch(e){}}}else{try{var radio2=document.getElementById('radioAudio');if(radio2&&!radio2.paused)radio2.pause();}catch(e){}}RS3_PREVIEW_CAMBIO=false;RS3_PREVIEW_AUDIO=new Audio(b.preview);RS3_PREVIEW_BTN=btn;btn.textContent='⏸';var miaAnteprima=RS3_PREVIEW_AUDIO;miaAnteprima.play().catch(function(){});miaAnteprima.onended=function(){if(RS3_PREVIEW_CAMBIO)return;if(miaAnteprima!==RS3_PREVIEW_AUDIO)return;try{btn.textContent='▶';}catch(e){}RS3_PREVIEW_AUDIO=null;RS3_PREVIEW_BTN=null;rs3RiprendiRadioDopoAnteprima();};};});}
+function rs3TrovaVecchio(chiave){for(var i=0;i<RS3_STORIA.length;i++){var ck=rs3ChiaveDedup(RS3_STORIA[i].titolo,RS3_STORIA[i].artista);if(ck===chiave)return RS3_STORIA[i];}return null;}
+function rs3SincronizzaStoriaDaAutoDJ(righe){try{if(window.innerWidth<=768)return;if(!righe||!righe.length)return;var righeFiltrate=[];for(var fi=0;fi<righe.length;fi++){if(typeof rs3EUnJingle==='function'&&rs3EUnJingle(righe[fi]))continue;righeFiltrate.push(righe[fi]);}righe=righeFiltrate;if(!righe.length)return;var conTrattino=[];for(var i=0;i<righe.length;i++){var rr=(righe[i]||"").trim();if(rr.indexOf(' - ')!==-1||rr.indexOf(' – ')!==-1||rr.indexOf(' — ')!==-1)conTrattino.push(rr);}if(!conTrattino.length)return;var pulite=[];for(var i2=0;i2<conTrattino.length;i2++){var r=conTrattino[i2].trim();r=rimuoviTitoloDuplicato(r);r=r.replace(/\b(19[5-9]\d|20[0-2]\d)\b/,'').replace(/\s+-\s*$/,'').trim();if(!r||r.length<3)continue;if(r.toLowerCase().includes('radio sistema 3'))continue;if(r.toLowerCase().includes('buy this'))continue;if(pulite.indexOf(r)===-1)pulite.push(r);}if(!pulite.length)return;if(!RS3_STORIA.length){var nuovaLista=[];for(var j=0;j<Math.min(5,pulite.length);j++){try{var pp=parseArtistTitleSmart(pulite[j]);if(!pp.titolo||!pp.artista)continue;if(typeof rs3IsBranoSbagliato==='function'&&rs3IsBranoSbagliato(pp.titolo,pp.artista))continue;var ck=rs3ChiaveDedup(pp.titolo,pp.artista);var vecchio=rs3TrovaVecchio(ck);nuovaLista.push({titolo:pp.titolo,artista:pp.artista,ora:vecchio?vecchio.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchio?vecchio.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchio?vecchio.preview:'',riga:pulite[j],album:""});}catch(e){}}nuovaLista=rs3PulisciStoria(nuovaLista);if(!nuovaLista.length)return;RS3_STORIA=nuovaLista;_rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');try{localStorage.setItem('rs3_brani_trasmessi_v354',JSON.stringify(RS3_STORIA));}catch(e){}rs3DisegnaStoria();RS3_STORIA.forEach(function(b,idx){if(b.cover!=='./RADIO SISTEMA 3.jpeg')return;fetchCoverHD_RS3(b.artista,b.titolo,null).then(function(hd){if(hd&&RS3_STORIA[idx]&&RS3_STORIA[idx].titolo===b.titolo){RS3_STORIA[idx].cover=hd;_rs3StoriaUltimoHtml="";rs3DisegnaStoria();}}).catch(function(){});});return;}var primo=pulite[0];var p=null;try{p=parseArtistTitleSmart(primo);}catch(e){}if(!p||!p.titolo||!p.artista)return;if(typeof rs3IsBranoSbagliato==='function'&&rs3IsBranoSbagliato(p.titolo,p.artista))return;if(p.artista.toLowerCase().includes('unknown'))return;var chiaveNuova=rs3ChiaveDedup(p.titolo,p.artista);if(RS3_STORIA.length){var chiavePrimo=rs3ChiaveDedup(RS3_STORIA[0].titolo,RS3_STORIA[0].artista);if(chiavePrimo===chiaveNuova)return;}var vecchia2=rs3TrovaVecchio(chiaveNuova);var tenuti=RS3_STORIA.filter(function(x){var ck=rs3ChiaveDedup(x.titolo,x.artista);return ck!==chiaveNuova;}).slice(0,4);var nuovo={titolo:p.titolo,artista:p.artista,ora:vecchia2?vecchia2.ora:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),cover:vecchia2?vecchia2.cover:'./RADIO SISTEMA 3.jpeg',preview:vecchia2?vecchia2.preview:'',riga:primo,album:""};RS3_STORIA=[nuovo].concat(tenuti);RS3_STORIA=rs3PulisciStoria(RS3_STORIA);_rs3StoriaUltimaChiave=RS3_STORIA.map(function(x){return rs3ChiaveDedup(x.titolo,x.artista);}).join('|');try{localStorage.setItem('rs3_brani_trasmessi_v354',JSON.stringify(RS3_STORIA));}catch(e){}rs3DisegnaStoria();if(nuovo.cover==='./RADIO SISTEMA 3.jpeg'){fetchCoverHD_RS3(nuovo.artista,nuovo.titolo,null).then(function(hd){if(hd&&RS3_STORIA[0]&&RS3_STORIA[0].titolo===nuovo.titolo){RS3_STORIA[0].cover=hd;try{localStorage.setItem('rs3_brani_trasmessi_v354',JSON.stringify(RS3_STORIA));}catch(e){}_rs3StoriaUltimoHtml="";rs3DisegnaStoria();}}).catch(function(){});}}catch(e){}}
+function rs3CaricaBraniSalvati(){try{RS3_STORIA=[];_rs3StoriaUltimaChiave="";_rs3StoriaUltimoHtml="";rs3DisegnaStoria();try{if(typeof rs3RicaricaRecentTracks==='function')rs3RicaricaRecentTracks();}catch(e){}try{if(typeof rebuildTrackBox==='function')rebuildTrackBox();}catch(e){}}catch(e){}}
+setInterval(function(){try{var h=document.querySelector('.cc_recenttracks_list');if(h&&h.innerHTML&&h.innerHTML.length>15){var t=document.createElement('div');t.innerHTML=h.innerHTML;var rr2=[];try{rr2=rs3EstraiRigheAutoDJ(t);}catch(e){rr2=[];}if(rr2&&rr2.length){rs3SincronizzaStoriaDaAutoDJ(rr2);return;}t.querySelectorAll('script,style').forEach(function(el){el.remove();});var rr=[];t.querySelectorAll('div, span, p, b').forEach(function(d){var txt=pulisciTitolo(d.innerText||"");if(txt.length>2&&!txt.toLowerCase().includes('radio sistema 3')&&txt.toLowerCase()!=='live'&&txt.length<300){if(txt.toLowerCase().includes('buy this'))return;if(rr.indexOf(txt)===-1)rr.push(txt);}});if(rr.length)rs3SincronizzaStoriaDaAutoDJ(rr);}}catch(e){}},3000);
 document.addEventListener('DOMContentLoaded',function(){rs3CaricaBraniSalvati();rs3DisegnaStoria();});
 rs3CaricaBraniSalvati();
 </script>
-<script src="rs3-eq-engine.js?v=356"></script> 
+<script src="rs3-eq-engine.js?v=357"></script>
 </body>
 </html>
