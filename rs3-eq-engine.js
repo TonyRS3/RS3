@@ -1,35 +1,28 @@
-// ===== rs-eq-engine.js - V363 =====
-// Volume + Volume Aumentare (BOOST oltre 100)
-
+// RS-EQ ENGINE V364 - Volume + BOOST
 let rsAudio = null;
 let rsCtx = null;
-let rsSource = null;
 let rsGain = null;
-let rsEqBass = null;
-let rsEqMid = null;
-let rsEqTreble = null;
-let rsWebAudioAttivo = false;
-
-function rsInit(audioElement) {
-  rsAudio = audioElement;
-  if (!rsAudio) return;
-  // Serve per il BOOST, se manca lo aggiungi nel HTML
-  rsAudio.crossOrigin = "anonymous";
-}
+let rsSource = null;
 
 function rsCreaWebAudio() {
-  if (rsCtx) return true;
   try {
-    rsCtx = new (window.AudioContext || window.webkitAudioContext)();
-    rsGain = rsCtx.createGain();
+    if (!rsAudio) rsAudio = document.getElementById("audio");
+    if (!rsAudio) return false;
+    if (rsCtx && rsGain) return true;
+
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+
+    rsCtx = new AC();
     rsSource = rsCtx.createMediaElementSource(rsAudio);
+    rsGain = rsCtx.createGain();
+    rsGain.gain.value = 1;
+
     rsSource.connect(rsGain);
     rsGain.connect(rsCtx.destination);
-    rsWebAudioAttivo = true;
     return true;
   } catch (e) {
-    console.log("RS-EQ V363 WebAudio non riuscito:", e);
-    rsWebAudioAttivo = false;
+    console.log("RS-EQ errore WebAudio:", e);
     return false;
   }
 }
@@ -39,16 +32,18 @@ function rsAggiornaVolume(dati) {
   if (!rsAudio) rsAudio = document.getElementById("audio");
   if (!rsAudio) return;
 
-  const volume = Number(dati.volume ?? 80);
-  const aumentare = Number(dati.volume_aumentare ?? 0);
+  // Cerca volume_aumentare ovunque sia
+  const d = dati?.data || dati || {};
+  const aumentare = Number(d.volume_aumentare ?? d.volumeAumentare ?? d.aumentare ?? d.boost ?? dati.volume_aumentare ?? 0);
+  const volume = Number(d.volume ?? dati.volume ?? 80);
 
   // Formula: 80 + 50% = 120
   const finale = volume * (1 + aumentare / 100);
   const gainValore = finale / 100;
 
-  console.log("RS-EQ V363 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
+  console.log("RS-EQ V364 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
 
-  // CASO 1: fino a 100 -> volume normale, sicuro come v362
+  // CASO 1: fino a 100 -> volume normale
   if (gainValore <= 1) {
     rsAudio.volume = gainValore;
     if (rsGain) rsGain.gain.value = 1;
@@ -67,11 +62,14 @@ function rsAggiornaVolume(dati) {
   rsGain.gain.value = gainValore;
 }
 
-// Per far partire il motore dal tuo file principale, chiama:
-// rsInit(document.getElementById("audio"));
-// e dopo il fetch npoint chiama:
-// rsAggiornaVolume(datiNpoint);
+function rsInit() {
+  rsAudio = document.getElementById("audio");
+  if (rsAudio) {
+    rsAudio.addEventListener("play", () => {
+      if (rsGain && rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+    });
+  }
+}
 
-// Rendi le funzioni visibili agli altri file
 window.rsInit = rsInit;
 window.rsAggiornaVolume = rsAggiornaVolume;
