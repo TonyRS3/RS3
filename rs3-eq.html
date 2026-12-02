@@ -1,1 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RS3 - Equalizzatore</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Segoe UI,Arial,sans-serif;background:#050a14;color:#fff;margin:0;padding:16px;text-align:center}
+.box{max-width:480px;margin:0 auto;background:#0a1931;border:1px solid #ffd966;border-radius:16px;padding:18px}
+h1{font-size:1.3rem;color:#ffd966;margin:0 0 4px 0}
+p{font-size:.85rem;color:#aaa;margin:0 0 14px 0}
+input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid #444;font-size:1rem;text-align:center}
+button{cursor:pointer;border:none;border-radius:10px;padding:12px 16px;font-weight:900;font-size:1rem}
+.btn-giallo{background:#ffd966;color:#000;width:100%;margin-top:10px}
+.btn-blu{background:#13294f;color:#ffd966;border:1px solid #ffd966;width:100%;margin-top:8px}
+.riga{margin:16px 0;text-align:left}
+.riga label{display:flex;justify-content:space-between;font-weight:900;font-size:.95rem;margin-bottom:6px}
+.riga label span{color:#ffd966}
+.riga input[type=range]{width:100%;accent-color:#ffd966;height:30px}
+#msg{margin-top:12px;font-weight:700;font-size:.9rem;min-height:22px}
+#eqArea{display:none}
+textarea{width:100%;height:140px;background:#111;color:#7CFC00;border-radius:10px;padding:10px;font-size:.8rem;margin-top:10px}
+small{color:#888;font-size:.75rem;line-height:1.4;display:block;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🎛️ RADIO SISTEMA 3</h1>
+<p>EQUALIZZATORE - Solo per te</p>
 
+<div id="loginArea">
+<input type="password" id="pwd" placeholder="Password">
+<button class="btn-giallo" onclick="rs3Entra()">ENTRA</button>
+<div id="msg"></div>
+</div>
+
+<div id="eqArea">
+<div class="riga"><label>BASSI <span id="v-bassi">0 dB</span></label><input type="range" id="s-bassi" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>MEDIO-BASSI <span id="v-medio-bassi">0 dB</span></label><input type="range" id="s-medio-bassi" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>MEDIO <span id="v-medio">0 dB</span></label><input type="range" id="s-medio" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>MEDIO-MEDIO <span id="v-medio-medio">0 dB</span></label><input type="range" id="s-medio-medio" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>MEDIO-ALTI <span id="v-medio-alti">0 dB</span></label><input type="range" id="s-medio-alti" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>ALTI <span id="v-alti">0 dB</span></label><input type="range" id="s-alti" min="-12" max="12" step="1" value="0"></div>
+<div class="riga"><label>POTENZA EXTRA <span id="v-potenza">100%</span></label><input type="range" id="s-potenza" min="100" max="150" step="5" value="100"></div>
+<div class="riga"><label>VOLUME <span id="v-volume">100%</span></label><input type="range" id="s-volume" min="0" max="100" step="1" value="100"></div>
+
+<button class="btn-giallo" onclick="rs3Salva()">💾 SALVA IN NPOINT</button>
+<button class="btn-blu" onclick="rs3Azzera()">🔄 AZZERA TUTTO</button>
+<div id="msg2"></div>
+<textarea id="jsonCopia" readonly style="display:none"></textarea>
+<button class="btn-blu" id="btnCopia" style="display:none" onclick="rs3CopiaJson()">📋 COPIA JSON PER NPOINT</button>
+<small>Se il salvataggio automatico non va, ti mostro il testo da copiare a mano in npoint. Non chiudere la pagina prima di aver copiato.</small>
+</div>
+</div>
+
+<script>
+const NPOINT_URL = "https://api.npoint.io/91901ede87030225db50";
+let PASSWORD_CORRETTA = "";
+
+const MAPPA = [
+  ["bassi","s-bassi","v-bassi"," dB"],
+  ["medio-bassi","s-medio-bassi","v-medio-bassi"," dB"],
+  ["medio","s-medio","v-medio"," dB"],
+  ["medio-medio","s-medio-medio","v-medio-medio"," dB"],
+  ["medio-alti","s-medio-alti","v-medio-alti"," dB"],
+  ["alti","s-alti","v-alti"," dB"],
+  ["potenza","s-potenza","v-potenza","%"],
+  ["volume","s-volume","v-volume","%"],
+];
+MAPPA.forEach(([k,sid,vid,suff])=>{
+  let s=document.getElementById(sid);
+  if(s) s.addEventListener("input",()=>{
+    document.getElementById(vid).textContent = s.value + suff;
+  });
+});
+
+async function rs3Entra(){
+  let pwd=document.getElementById("pwd").value.trim();
+  let msg=document.getElementById("msg");
+  if(!pwd){msg.textContent="⚠️ Scrivi la password";msg.style.color="#ff4444";return;}
+  msg.textContent="🔍 Controllo...";msg.style.color="#ffd966";
+  try{
+    let r=await fetch(NPOINT_URL+"?t="+Date.now(),{cache:"no-store"});
+    let data=await r.json();
+    // Se npoint è ancora vecchio, accettiamo la password scritta e la salviamo come nuova
+    if(!data.password){
+      PASSWORD_CORRETTA=pwd;
+      document.getElementById("loginArea").style.display="none";
+      document.getElementById("eqArea").style.display="block";
+      document.getElementById("msg2").textContent="✅ npoint vecchio. Ho preso la tua password come nuova. Premi SALVA per pulire npoint.";
+      document.getElementById("msg2").style.color="#7CFC00";
+      return;
+    }
+    if(data.password===pwd){
+      PASSWORD_CORRETTA=pwd;
+      document.getElementById("loginArea").style.display="none";
+      document.getElementById("eqArea").style.display="block";
+      // Carica valori salvati
+      if(data.equalizzatore){
+        let eq=data.equalizzatore;
+        MAPPA.forEach(([k,sid,vid,suff])=>{
+          if(eq[k]!==undefined){
+            document.getElementById(sid).value=eq[k];
+            document.getElementById(vid).textContent=eq[k]+suff;
+          }
+        });
+      }
+      document.getElementById("msg2").textContent="✅ Entrato. Questi sono i valori salvati.";
+      document.getElementById("msg2").style.color="#7CFC00";
+    }else{
+      msg.textContent="❌ Password sbagliata";msg.style.color="#ff4444";
+    }
+  }catch(e){
+    msg.textContent="❌ Non riesco a leggere npoint. Riprova.";
+    msg.style.color="#ff4444";
+  }
+}
+
+function rs3LeggiValori(){
+  let eq={};
+  MAPPA.forEach(([k,sid])=>{ eq[k]=parseInt(document.getElementById(sid).value); });
+  return eq;
+}
+
+async function rs3Salva(){
+  let eq=rs3LeggiValori();
+  let nuovo={password:PASSWORD_CORRETTA, equalizzatore:eq};
+  let msg2=document.getElementById("msg2");
+  msg2.textContent="💾 Salvo...";msg2.style.color="#ffd966";
+  let txtArea=document.getElementById("jsonCopia");
+  txtArea.value=JSON.stringify(nuovo,null,2);
+  try{
+    // Provo salvataggio automatico
+    let r=await fetch(NPOINT_URL, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(nuovo)});
+    if(r.ok){
+      msg2.textContent="✅ Salvato! La radio si aggiorna da sola in pochi secondi.";
+      msg2.style.color="#7CFC00";
+      txtArea.style.display="none";
+      document.getElementById("btnCopia").style.display="none";
+      return;
+    }else{ throw 0; }
+  }catch(e){
+    msg2.textContent="⚠️ Salvataggio automatico non riuscito. Copia il testo qui sotto e incollalo a mano in npoint.";
+    msg2.style.color="#ffaa00";
+    txtArea.style.display="block";
+    document.getElementById("btnCopia").style.display="block";
+  }
+}
+
+function rs3CopiaJson(){
+  let t=document.getElementById("jsonCopia");
+  t.select(); document.execCommand("copy");
+  document.getElementById("msg2").textContent="📋 Copiato! Incollalo in npoint.";
+}
+
+function rs3Azzera(){
+  MAPPA.forEach(([k,sid,vid,suff])=>{
+    let def = (k==="potenza"||k==="volume") ? 100 : 0;
+    document.getElementById(sid).value=def;
+    document.getElementById(vid).textContent=def+suff;
+  });
+  document.getElementById("msg2").textContent="🔄 Azzerato. Premi SALVA per applicare.";
+  document.getElementById("msg2").style.color="#ffd966";
+}
+</script>
+</body>
+</html>
