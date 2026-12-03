@@ -560,5 +560,18 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
 };
 </script> 
  <script>
+  <script>
+// RS3 - MEMORIA COPERTINE: se l'abbiamo già trovata, non la ricerchiamo
+window._rs3CacheCopertine = window._rs3CacheCopertine || {};
+let rs3FetchUnificataConMemoria = window.fetchCoverHD_RS3;
+window.fetchCoverHD_RS3 = async function(artista, titolo, album){
+  let chiave = (artista||'').toLowerCase().trim() + '|' + (titolo||'').toLowerCase().trim();
+  // se l'abbiamo già, la ridiamo subito, senza rifare la ricerca
+  if(window._rs3CacheCopertine[chiave]) return window._rs3CacheCopertine[chiave];
+  let hd = await rs3FetchUnificataConMemoria(artista, titolo, album);
+  if(hd) window._rs3CacheCopertine[chiave] = hd;
+  return hd;
+};
+</script> 
 </body>
 </html>
