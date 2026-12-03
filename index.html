@@ -573,5 +573,36 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
   return hd;
 };
 </script> 
+  <script>
+// RS3 - NO KARAOKE: scartiamo karaoke, tribute, cover
+let rs3FetchNoKaraoke = window.fetchCoverHD_RS3;
+window.fetchCoverHD_RS3 = async function(artista, titolo, album){
+  // prima proviamo la ricerca normale
+  let hd = await rs3FetchNoKaraoke(artista, titolo, album);
+  
+  // se è Gino Paoli o un caso come questo, facciamo una ricerca pulita
+  try{
+    let q = encodeURIComponent((artista||'') + ' ' + (titolo||''));
+    let r = await fetch('https://itunes.apple.com/search?term=' + q + '&entity=song&limit=20&country=IT');
+    let j = await r.json();
+    let buone = (j.results||[]).filter(x=>{
+      let alb = (x.collectionName||'').toLowerCase();
+      let art = (x.artistName||'').toLowerCase();
+      let tra = (x.trackName||'').toLowerCase();
+      // buttiamo via karaoke e robe finte
+      if(alb.includes('karaoke') || alb.includes('cantagioco') || alb.includes('tribute') || alb.includes('cover') || tra.includes('karaoke')) return false;
+      // vogliamo il cantante vero
+      let cognome = (artista||'').toLowerCase().split(' ').pop();
+      if(cognome && cognome.length>2 && !art.includes(cognome)) return false;
+      return true;
+    });
+    if(buone.length>0 && buone[0].artworkUrl100){
+      let vera = buone[0].artworkUrl100.replace('100x100bb.jpg','600x600bb.jpg');
+      return vera;
+    }
+  }catch(e){}
+  return hd;
+};
+</script>
 </body>
 </html>
