@@ -391,33 +391,34 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 <div class="rs3-qr-box"><div class="rs3-qr-text"><b>📱 SCANSIONA E ASCOLTA</b><p>Inquadra il codice con la fotocamera.<br>Si apre Radio Sistema 3, premi PLAY.</p><small>Puoi aggiungerla alla Home come un'app, senza store.</small></div><img id="rs3QrImg" alt="QR Radio Sistema 3"></div>
 </div>
 </div>
-<!-- STRISCIA LOGO CHE SCORRE TUTTO SCHERMO -->
-<div style="overflow:hidden; width:100%; padding:5px 0;">
-  <div style="display:flex; width:max-content; animation: scorriTutto 12s linear infinite;">
+<!-- STRISCIA INFINITA -->
+<div style="overflow:hidden; width:100%; padding:5px 0; white-space:nowrap;">
+  <div style="display:flex; width:max-content; animation: infinito 15s linear infinite;">
     <!-- GRUPPO 1 -->
-    <div style="display:flex; align-items:center;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
+    <div style="display:flex;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
     </div>
-    <!-- GRUPPO 2 UGUALE -->
-    <div style="display:flex; align-items:center;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
-      <img src="logo-rs3.jpg" style="height:50px; margin-right:30px;">
+    <!-- GRUPPO 2 IDENTICO - è questo che rientra dall'altra parte -->
+    <div style="display:flex;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
+      <img src="logo-rs3.jpg" style="height:50px; width:auto; margin:0 15px;">
     </div>
   </div>
 </div>
 <style>
-@keyframes scorriTutto { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes infinito { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 </style>
-<!-- FINE STRISCIA -->  
+<!-- FINE STRISCIA -->
+ 
 <div class="footer-copy">© Radio Sistema 3 - Tutti i Diritti Riservati - SIAE n°202600000389</div>
 <!-- CONTINUA PARTE 3/3 -->
 <script>
