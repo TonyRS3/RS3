@@ -197,6 +197,7 @@ html.is-popup #rs3BgBlurA,html.is-popup #rs3BgBlurB,html.is-popup #rs3BgVelo{dis
 .rs3-vol-wrap{display:none !important;height:0 !important;overflow:hidden !important}
 .rs3-cover-wrap{position:relative !important;width:420px !important;height:420px !important;margin:0 auto !important;overflow:visible !important}
 .rs3-cover-wrap .rs3-cover{width:100% !important;height:100% !important;min-width:0 !important}
+.rs3-cover-wrap::before{content:"";position:absolute;top:-25px;right:-15px;width:96px;height:96px;border:6px double #ff6a00;border-radius:50%;transform:rotate(-18deg);z-index:10}
 .rs3-vol-side{position:absolute !important;top:50% !important;right:-95px !important;transform:translateY(-50%) !important;width:84px !important;height:84px !important;z-index:20 !important;display:flex !important;align-items:center !important;justify-content:center !important;overflow:visible !important}
 .rs3-vol-float-panel{position:absolute !important;bottom:calc(100% + 1px) !important;top:auto !important;left:50% !important;transform:translateX(-50%) !important;background:transparent !important;border:none !important;outline:none !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important;display:none !important;flex-direction:column !important;align-items:center !important;gap:1px !important;z-index:30 !important;width:30px !important;height:auto !important}
 .rs3-vol-float-panel.rs3-open{display:flex !important}
