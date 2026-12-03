@@ -559,5 +559,28 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
   return null;
 };
 </script> 
+ <script>
+// RS3 - ANTI-SFARFALLIO: se arriva una ricerca vecchia, la buttiamo
+let rs3CoverSeq = 0;
+let rs3FetchUnificataVera = window.fetchCoverHD_RS3;
+window.fetchCoverHD_RS3 = async function(artista, titolo, album){
+  rs3CoverSeq++;
+  let miaSeq = rs3CoverSeq;
+  let chiave = (artista||'') + '|' + (titolo||'');
+  // se è lo stesso brano che stiamo già cercando, aspettiamo quella, non ne facciamo un'altra
+  if(window._rs3UltimaChiave === chiave && window._rs3InCorso){
+    try{ return await window._rs3InCorso; }catch(e){ return null; }
+  }
+  window._rs3UltimaChiave = chiave;
+  let prom = (async()=>{
+    let hd = await rs3FetchUnificataVera(artista, titolo, album);
+    // se nel frattempo è arrivato un brano più nuovo, butto questa vecchia
+    if(miaSeq !== rs3CoverSeq) return null;
+    return hd;
+  })();
+  window._rs3InCorso = prom;
+  try{ return await prom; } finally { if(window._rs3InCorso === prom) window._rs3InCorso = null; }
+};
+</script> 
 </body>
 </html>
