@@ -514,5 +514,50 @@ document.addEventListener('DOMContentLoaded',function(){rs3CaricaBraniSalvati();
 rs3CaricaBraniSalvati();
 </script>
 <script src="rs3-eq-engine.js?v=364"></script>
+ <script>
+// RS3 - COPERTINA UNIFICATA: stessa grande ovunque, prima senza album poi con album
+async function rs3CercaCopertinaUnificata(artista, titolo, album){
+  async function cercaSuItunes(q){
+    try{
+      let r = await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=3');
+      let j = await r.json();
+      if(!j.results || !j.results.length) return null;
+      for(let x of j.results){
+        if(!x.artworkUrl100) continue;
+        // prendi la stessa, ma grande
+        return x.artworkUrl100.replace('100x100bb','1200x1200bb').replace('100x100','1200x1200');
+      }
+    }catch(e){}
+    return null;
+  }
+  // 1 - PRIMA senza album: Autore + Brano
+  let hd = await cercaSuItunes(artista + ' ' + titolo);
+  if(hd) return hd;
+  // 2 - poi solo Brano
+  hd = await cercaSuItunes(titolo + ' ' + artista);
+  if(hd) return hd;
+  // 3 - SE NON LA TROVA, allora con album
+  if(album){
+    hd = await cercaSuItunes(artista + ' ' + titolo + ' ' + album);
+    if(hd) return hd;
+    hd = await cercaSuItunes(titolo + ' ' + album);
+    if(hd) return hd;
+  }
+  return null;
+}
+// Sostituisce la ricerca vecchia con quella unificata, per Brano in onda E Brani Trasmessi
+window._rs3FetchCoverVecchia = window.fetchCoverHD_RS3;
+window.fetchCoverHD_RS3 = async function(artista, titolo, album){
+  try{
+    let hd = await rs3CercaCopertinaUnificata(artista, titolo, album);
+    if(hd) return hd;
+  }catch(e){}
+  // se non trova niente, usa la vecchia
+  try{
+    if(window._rs3FetchCoverVecchia) return await window._rs3FetchCoverVecchia(artista, titolo, album);
+  }catch(e){}
+  return null;
+};
+</script> 
 </body>
 </html>
