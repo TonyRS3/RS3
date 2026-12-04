@@ -513,7 +513,7 @@ async function rs3RiavviaPulitoAlRitorno(){
     setTimeout(syncBigPlay,300);
   }catch(e){}
 }
-function onBigPlayClick(){try{var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{if(a.seekable && a.seekable.length>0) a.currentTime=Math.max(0,a.seekable.end(a.seekable.length-1)-0.5);}catch(e){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(e){}setTimeout(syncBigPlay,300);}
+function onBigPlayClick(){try{var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(e){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(e){}setTimeout(syncBigPlay,300);}
 function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});
 /* Se va in stallo / a strappi mentre sei sulla pagina, rilancia pulito */
 a.addEventListener('stalled',()=>{ if(!userPaused && !document.hidden) rs3RiavviaPulitoAlRitorno(); });
