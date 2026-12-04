@@ -354,6 +354,13 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 #rs3VolHorizRange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;background:#fff;border-radius:50%;cursor:pointer;border:none;}
 #rs3VolHorizRange::-moz-range-thumb{width:14px;height:14px;background:#fff;border:none;border-radius:50%;cursor:pointer;}
 #rs3VolHorizVal{color:#fff;font-size:.85rem;font-weight:900;min-width:42px;text-align:left;}
+
+/* ✅ RS3 MODIFICA - NASCONDE VOLUME SOLO SU TELEFONINO, LO LASCIA SU PC WEB */
+@media (max-width: 768px), (pointer: coarse) {
+  .rs3-vol-horiz {
+    display: none !important;
+  }
+}
 </style>
 <div id="rs3BgBlurA"></div><div id="rs3BgBlurB"></div><div id="rs3BgVelo"></div>
 <div class="page-layout">
