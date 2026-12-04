@@ -465,7 +465,6 @@ let _rs3EdgeLastWake=0;
 function rs3EdgeWatchdog(){try{if(document.hidden)return;if(!_lastRaw||!_lastTitolo)return;if(Date.now()-_lastRawTime<6000)return;var cov=document.querySelector('.rs3-cover');if(!cov)return;var src=cov.src||"";var isLogo=src.includes('RADIO%20SISTEMA%203')||src.includes('RADIO SISTEMA 3')||src.includes('RS3_SOUL')||src.includes('RS3_DI_NOTTE');var hasHD=cov.getAttribute('data-rs3hd');if(isLogo&&!hasHD){if(Date.now()-_rs3EdgeLastWake<2000)return;_rs3EdgeLastWake=Date.now();rs3ForzaAggiornamentoBrano();}}catch(e){}}
 setInterval(rs3EdgeWatchdog,2000);
 setInterval(()=>{try{if(!document.hidden)rs3EdgeWatchdog();}catch(e){}},2000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);}});
 window.addEventListener('pageshow',(e)=>{rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focus',()=>{rs3SvegliaTelefonino();setTimeout(rs3ForzaGiravoltaRientro,800);});
 window.addEventListener('focusin',()=>{rs3SvegliaTelefonino();});
@@ -515,7 +514,7 @@ async function rs3RiavviaPulitoAlRitorno(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _rs3QuandoNascosto=Date.now(); } else if(wasPlayingBeforeHide && !userPaused){ rs3RiavviaPulitoAlRitorno(); } });
-window.addEventListener('pageshow',()=>{ if(wasPlayingBeforeHide && !userPaused) rs3RiavviaPulitoAlRitorno(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ _rs3QuandoNascosto=Date.now(); } else if(wasPlayingBeforeHide && !userPaused){ const a=document.querySelector('audio'); if(a && !a.paused){return;} rs3RiavviaPulitoAlRitorno(); } });
 window.addEventListener('focus',()=>{ if(wasPlayingBeforeHide && !userPaused) rs3RiavviaPulitoAlRitorno(); });
 function onBigPlayClick(){try{var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(e){}setTimeout(syncBigPlay,300);}
 function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});
