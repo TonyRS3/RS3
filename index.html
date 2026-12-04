@@ -1,4 +1,4 @@
-<!-- 360 - GENERALE - COMPLETA -con info brano autore + titolo e volume sotto autore -->
+<!-- 360 - GENERALE - COMPLETA -con info brano autore + titolo e volume sotto eliminato volume sul telefonino -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -487,12 +487,37 @@ function rs3InitVolume(){try{var range=document.getElementById('rs3VolHorizRange
 let userPaused=true;let wasPlayingBeforeHide=false;
 function syncBigPlay(){try{var b=document.getElementById('rs3BigPlay');var ic=document.getElementById('rs3BigPlayIcon');if(!b||!ic)return;var a=document.getElementById('radioAudio');var playing=a&&!a.paused&&!a.ended;if(playing){ic.className='rs3-pause';ic.innerHTML='<i></i><i></i>';}else{ic.className='rs3-play';ic.innerHTML='';}}catch(e){}}
 async function tryAutoPlay(isManual){var a=document.getElementById('radioAudio');if(!a)return;try{a.volume=(window.rs3Volume!=null?window.rs3Volume:1);a.muted=false;if(!a.src||a.src.indexOf('listentomystream')===-1){a.src="https://listentomystream.com:8046/stream?_t="+Date.now();}await a.play();userPaused=false;wasPlayingBeforeHide=true;}catch(e){try{a.src="https://listentomystream.com:8046/stream?_t="+Date.now();await a.play();userPaused=false;}catch(e2){}}setTimeout(syncBigPlay,300);}
+/* ✅ RS3 FIX ANTI-STRAPPI - RITORNO DA FACEBOOK / ALTRA APP */
+let _rs3UltimoRiavvioPulito=0;
+async function rs3RiavviaPulitoAlRitorno(){
+  try{
+    if(Date.now()-_rs3UltimoRiavvioPulito<1500) return;
+    _rs3UltimoRiavvioPulito=Date.now();
+    var a=document.getElementById('radioAudio'); if(!a) return;
+    if(userPaused) return;
+    if(window.RS3_PREVIEW_AUDIO) return;
+    try{a.pause();}catch(e){}
+    try{a.removeAttribute('src'); a.load();}catch(e){}
+    await new Promise(function(r){setTimeout(r,250);});
+    a.src="https://listentomystream.com:8046/stream?_t="+Date.now();
+    try{a.volume=(window.rs3Volume!=null?window.rs3Volume:1); a.muted=false;}catch(e){}
+    try{a.load();}catch(e){}
+    try{await a.play(); userPaused=false; wasPlayingBeforeHide=true;}catch(e){}
+    setTimeout(syncBigPlay,300);
+  }catch(e){}
+}
 function onBigPlayClick(){try{var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(e){}setTimeout(syncBigPlay,300);}
-function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});}
+function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});
+/* Se va in stallo / a strappi mentre sei sulla pagina, rilancia pulito */
+a.addEventListener('stalled',()=>{ if(!userPaused && !document.hidden) rs3RiavviaPulitoAlRitorno(); });
+a.addEventListener('waiting',()=>{ setTimeout(function(){ var aa=document.getElementById('radioAudio'); if(aa && aa.paused===false && aa.readyState<2 && !userPaused) rs3RiavviaPulitoAlRitorno(); },4000); });
+}
 document.addEventListener('DOMContentLoaded',()=>{var b=document.getElementById('rs3BigPlay');if(b)b.addEventListener('click',onBigPlayClick);syncBigPlay();rs3InitVolume();attachAudioListeners();});
 if(document.readyState!=='loading'){var _b0=document.getElementById('rs3BigPlay');if(_b0)_b0.addEventListener('click',onBigPlayClick);rs3InitVolume();attachAudioListeners();}
 setInterval(syncBigPlay,500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wasPlayingBeforeHide&&!userPaused){var a=document.getElementById('radioAudio');if(a&&a.paused)tryAutoPlay();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && wasPlayingBeforeHide && !userPaused){ rs3RiavviaPulitoAlRitorno(); }});
+window.addEventListener('pageshow',()=>{ if(wasPlayingBeforeHide && !userPaused) rs3RiavviaPulitoAlRitorno(); });
+window.addEventListener('focus',()=>{ if(wasPlayingBeforeHide && !userPaused) rs3RiavviaPulitoAlRitorno(); });
 document.getElementById('novitaPlayerMain').innerHTML=PLACEHOLDER_HTML;
 document.addEventListener('DOMContentLoaded',()=>{creaMioBox();rebuildTrackBox();caricaMeteo();setInterval(caricaMeteo,3600000);updateMediaSession("Radio Sistema 3","Live");});
 if(document.readyState!=='loading'){caricaMeteo();}
