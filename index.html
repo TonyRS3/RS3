@@ -363,10 +363,19 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 }
 
 /* <!-- INIZIO ALBERO NATALE - DA CANCELLARE DOPO NATALE --> */
+#rs3-mio-box{position:relative !important;}
 #albero-natale{position:relative;width:110px;height:130px;margin:6px auto 2px auto;overflow:hidden;text-align:center;font-size:96px;line-height:130px;filter:drop-shadow(0 0 12px rgba(255,215,0,.7));}
 #neve-albero{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5;}
 .fiocco-neve{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.95;animation:caduta-neve linear infinite;}
 @keyframes caduta-neve{to{transform:translateY(150px) translateX(10px);}}
+/* COORDINATE ALBERO PC - NEL QUADRATO A DESTRA COPERTINA */
+@media (min-width: 769px){
+  #albero-natale{position:absolute !important;left:calc(100% + 15px) !important;top:10px !important;margin:0 !important;z-index:10;}
+}
+/* SU TELEFONINO ALBERO SOTTO COPERTINA, NON A DESTRA */
+@media (max-width: 768px), (pointer: coarse){
+  #albero-natale{position:relative !important;left:auto !important;top:auto !important;margin:6px auto 2px auto !important;}
+}
 /* <!-- FINE ALBERO NATALE - DA CANCELLARE DOPO NATALE --> */
 </style>
 <div id="rs3BgBlurA"></div><div id="rs3BgBlurB"></div><div id="rs3BgVelo"></div>
