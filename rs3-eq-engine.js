@@ -5,7 +5,7 @@ let RS3_MEDI =  3;
 let RS3_ALTI = 11;
 
 // PASSWORD PER IL PANNELLO TONI - CAMBIALA QUANDO VUOI!
-let RS3_PASSWORD = "mli691h";
+let RS3_PASSWORD = "at186dsa";
 
 let rsAudio = null;
 let rsCtx = null;
