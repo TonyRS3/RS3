@@ -394,63 +394,6 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 <audio id="radioAudio" preload="none" playsinline webkit-playsinline crossorigin="anonymous" src="https://listentomystream.com:8046/stream"></audio>
 <button class="btn-popup" onclick="apriPopup()">⧉ POPUP</button>
 </div>
-
-<!-- 🟡🟡🟡 INIZIO RS3 TONI - AGGIUNTO DA ME - NON TOCCARE SOTTO 🟡🟡🟡 -->
-<div id="rs3-toni" style="display:none; text-align:center; padding:12px; background:#111; color:#fff; border:2px solid #ffd966; border-radius:12px; max-width:560px; margin:10px auto;">
-  <b style="color:#ffd966">🎛️ TONI RS3 - SOLO TU - NON SI VEDE SUL WEB</b><br><br>
-  BASSI <input type="range" id="rs3-bassi" min="-12" max="12" value="6"> <span id="v-bassi">6</span><br><br>
-  MEDI <input type="range" id="rs3-medi" min="-12" max="12" value="2"> <span id="v-medi">2</span><br><br>
-  ALTI <input type="range" id="rs3-alti" min="-12" max="12" value="4"> <span id="v-alti">4</span><br><br>
-  <button onclick="rs3ResetToni()" style="padding:8px 18px; background:#ffd966; color:#000; font-weight:900; border:none; border-radius:10px; cursor:pointer;">RESET</button>
-</div>
-<script>
-// ===== 🟡 VALORI RS3 - CAMBIA SOLO QUI CAPO - QUESTI SENTONO TUTTI 🟡 =====
-let RS3_BASSI = 6;
-let RS3_MEDI = 2;
-let RS3_ALTI = 4;
-// ============================================================
-if(window.location.search.includes("toni=1")){
-  var _toniBox = document.getElementById("rs3-toni");
-  if(_toniBox) _toniBox.style.display="block";
-}
-let rs3Ctx=null, rs3Bassi=null, rs3Medi=null, rs3Alti=null, rs3ToniAvviato=false;
-function rs3AvviaToni(){
-  if(rs3ToniAvviato) return;
-  try{
-    var a=document.getElementById("radioAudio");
-    if(!a) return;
-    rs3Ctx = new (window.AudioContext || window.webkitAudioContext)();
-    var src = rs3Ctx.createMediaElementSource(a);
-    rs3Bassi = rs3Ctx.createBiquadFilter(); rs3Bassi.type="lowshelf"; rs3Bassi.frequency.value=200; rs3Bassi.gain.value=RS3_BASSI;
-    rs3Medi = rs3Ctx.createBiquadFilter(); rs3Medi.type="peaking"; rs3Medi.frequency.value=1000; rs3Medi.Q.value=1; rs3Medi.gain.value=RS3_MEDI;
-    rs3Alti = rs3Ctx.createBiquadFilter(); rs3Alti.type="highshelf"; rs3Alti.frequency.value=4000; rs3Alti.gain.value=RS3_ALTI;
-    src.connect(rs3Bassi); rs3Bassi.connect(rs3Medi); rs3Medi.connect(rs3Alti); rs3Alti.connect(rs3Ctx.destination);
-    rs3ToniAvviato=true;
-  }catch(e){ console.log("RS3 Toni in attesa", e); }
-}
-function rs3CollegaToni(){
-  var a=document.getElementById("radioAudio");
-  if(!a) return;
-  a.addEventListener("play", function(){ rs3AvviaToni(); if(rs3Ctx) rs3Ctx.resume(); });
-  var b=document.getElementById("rs3-bassi");
-  var m=document.getElementById("rs3-medi");
-  var al=document.getElementById("rs3-alti");
-  if(b) b.addEventListener("input", function(e){ rs3AvviaToni(); if(rs3Bassi) rs3Bassi.gain.value=e.target.value; document.getElementById("v-bassi").innerText=e.target.value; });
-  if(m) m.addEventListener("input", function(e){ rs3AvviaToni(); if(rs3Medi) rs3Medi.gain.value=e.target.value; document.getElementById("v-medi").innerText=e.target.value; });
-  if(al) al.addEventListener("input", function(e){ rs3AvviaToni(); if(rs3Alti) rs3Alti.gain.value=e.target.value; document.getElementById("v-alti").innerText=e.target.value; });
-}
-function rs3ResetToni(){
-  document.getElementById("rs3-bassi").value=RS3_BASSI;
-  document.getElementById("rs3-medi").value=RS3_MEDI;
-  document.getElementById("rs3-alti").value=RS3_ALTI;
-  document.getElementById("v-bassi").innerText=RS3_BASSI;
-  document.getElementById("v-medi").innerText=RS3_MEDI;
-  document.getElementById("v-alti").innerText=RS3_ALTI;
-  if(rs3Bassi){ rs3Bassi.gain.value=RS3_BASSI; rs3Medi.gain.value=RS3_MEDI; rs3Alti.gain.value=RS3_ALTI; }
-}
-if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded", rs3CollegaToni); } else { rs3CollegaToni(); }
-</script>
-<!-- 🟡🟡🟡 FINE RS3 TONI 🟡🟡🟡 -->
 <script>
 let _rs3RafficaTimer=null;let _rs3RafficaConta=0;let _rs3BranoAlRitorno="";
 function rs3RicaricaRecentTracks(){try{var vecchio=document.querySelector('script[data-rs3-recent]');if(vecchio)vecchio.remove();var ns=document.createElement('script');ns.setAttribute('data-rs3-recent','1');ns.src='https://manage.myshoutca.st/system/recenttracks.js?_t='+Date.now();document.head.appendChild(ns);}catch(e){}}
