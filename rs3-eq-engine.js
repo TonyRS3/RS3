@@ -1,8 +1,11 @@
-// RS-EQ ENGINE V365 - Volume + BOOST + TONI - SISTEMATO DA ME
+// RS-EQ ENGINE V367 - Volume + BOOST + TONI + PASSWORD CON RICHIESTA
 // CAPO, CAMBIA SOLO QUESTI 3 NUMERI QUI SOTTO, PER TUTTI!
-let RS3_BASSI = 6;
-let RS3_MEDI = 2;
-let RS3_ALTI = 4;
+let RS3_BASSI = 12;
+let RS3_MEDI = 5;
+let RS3_ALTI = 12;
+
+// PASSWORD PER IL PANNELLO TONI - CAMBIALA QUANDO VUOI!
+let RS3_PASSWORD = "mli691h";
 
 let rsAudio = null;
 let rsCtx = null;
@@ -21,34 +24,25 @@ function rsCreaWebAudio() {
   try {
     if (!rsPrendiAudio()) return false;
     if (rsCtx && rsGain) return true;
-
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-
     rsCtx = new AC();
-    // UNA SOLA VOLTA, se no si rompe tutto!
     rsSource = rsCtx.createMediaElementSource(rsAudio);
-
     rsBassi = rsCtx.createBiquadFilter();
     rsBassi.type = "lowshelf";
     rsBassi.frequency.value = 200;
     rsBassi.gain.value = RS3_BASSI;
-
     rsMedi = rsCtx.createBiquadFilter();
     rsMedi.type = "peaking";
     rsMedi.frequency.value = 1000;
     rsMedi.Q.value = 1;
     rsMedi.gain.value = RS3_MEDI;
-
     rsAlti = rsCtx.createBiquadFilter();
     rsAlti.type = "highshelf";
     rsAlti.frequency.value = 4000;
     rsAlti.gain.value = RS3_ALTI;
-
     rsGain = rsCtx.createGain();
     rsGain.gain.value = 1;
-
-    // CATENA GIUSTA: audio -> bassi -> medi -> alti -> volume -> fuori
     rsSource.connect(rsBassi);
     rsBassi.connect(rsMedi);
     rsMedi.connect(rsAlti);
@@ -61,39 +55,39 @@ function rsCreaWebAudio() {
   }
 }
 
-// Questa è la funzione che devi chiamare quando arriva il npoint
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
-
   const d = dati?.data || dati || {};
   const aumentare = Number(d.volume_aumentare ?? d.volumeAumentare ?? d.aumentare ?? d.boost ?? dati.volume_aumentare ?? 0);
   const volume = Number(d.volume ?? dati.volume ?? 80);
-
   const finale = volume * (1 + aumentare / 100);
   const gainValore = finale / 100;
-
-  console.log("RS-EQ V365 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
-
+  console.log("RS-EQ V367 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
   if (gainValore <= 1) {
     rsAudio.volume = gainValore;
     if (rsGain) rsGain.gain.value = 1;
     return;
   }
-
   const ok = rsCreaWebAudio();
-  if (!ok) {
-    rsAudio.volume = 1;
-    return;
-  }
-
+  if (!ok) { rsAudio.volume = 1; return; }
   if (rsCtx.state === "suspended") rsCtx.resume();
   rsAudio.volume = 1;
   rsGain.gain.value = gainValore;
 }
 
-// ===== PANNELLO TONI - SI VEDE SOLO CON ?toni=1 - NON TOCCA HTML =====
 function rs3CreaPannelloToni() {
-  if (!window.location.search.includes("toni=1")) return;
+  var url = window.location.search;
+  if (!url.includes("toni=1")) return;
+
+  // Se non c'è la password nel link, la chiede con la finestrella!
+  if (!url.includes("pass=" + RS3_PASSWORD)) {
+    var prova = prompt("🔒 Scrivi la password per i TONI:");
+    if (prova !== RS3_PASSWORD) {
+      alert("Password sbagliata!");
+      return;
+    }
+  }
+
   if (document.getElementById("rs3-toni-js")) return;
   var box = document.createElement("div");
   box.id = "rs3-toni-js";
@@ -102,10 +96,9 @@ function rs3CreaPannelloToni() {
     'BASSI <input type="range" id="rs3-bassi-js" min="-12" max="12" value="' + RS3_BASSI + '"> <span id="v-bassi-js">' + RS3_BASSI + '</span><br><br>' +
     'MEDI <input type="range" id="rs3-medi-js" min="-12" max="12" value="' + RS3_MEDI + '"> <span id="v-medi-js">' + RS3_MEDI + '</span><br><br>' +
     'ALTI <input type="range" id="rs3-alti-js" min="-12" max="12" value="' + RS3_ALTI + '"> <span id="v-alti-js">' + RS3_ALTI + '</span><br><br>' +
-    '<div style="font-size:.8rem;color:#aaa">Questi sono solo per provare! Per salvare per tutti, cambia i 3 numeri in alto in questo file!</div>';
+    '<div style="font-size:.8rem;color:#aaa">Solo per provare! Per salvare per tutti, cambia i 3 numeri in alto in questo file!</div>';
   var player = document.querySelector(".player-box") || document.body;
   player.after(box);
-
   function collega(idInput, idVal, filtro) {
     var inp = document.getElementById(idInput);
     if (!inp) return;
@@ -128,7 +121,6 @@ function rsInit() {
   rsPrendiAudio();
   if (rsAudio) {
     rsAudio.addEventListener("play", () => {
-      // Appena premi PLAY, attacca i toni
       rsCreaWebAudio();
       if (rsGain && rsCtx && rsCtx.state === "suspended") rsCtx.resume();
     });
@@ -138,9 +130,7 @@ function rsInit() {
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", rsInit);
-} else {
-  rsInit();
-}
+} else { rsInit(); }
 
 window.rsInit = rsInit;
 window.rsAggiornaVolume = rsAggiornaVolume;
