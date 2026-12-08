@@ -662,6 +662,19 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
   return hd;
 };                                             
 </script>
+<script>
+// NASCONDI SOLO LOGO RS3, MOSTRA COPERTINA BRANO
+setInterval(function(){
+  var c = document.querySelector('.rs3-cover');
+  if(!c) return;
+  var s = c.src || "";
+  if(s.includes('RADIO') || s.includes('RS3_') || s.includes('logo')){
+    c.style.display = 'none';
+  } else {
+    c.style.display = 'block';
+  }
+}, 1000);
+</script>    
 </body>
 </body>
 </html>
