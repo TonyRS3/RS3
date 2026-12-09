@@ -6,8 +6,8 @@ let RS3_ALTI = 12;
 
 // COMPRESSORE - CAMBIA SOLO QUI SOTTO!
 let RS3_COMP_THRESHOLD = -15; // Più basso = comprime di più. -30 molto, -12 poco
-let RS3_COMP_KNEE = 20;      // Morbidezza 0-40
 let RS3_COMP_RATIO = 4;      // 2 leggero, 4 medio, 8 forte
+let RS3_COMP_KNEE = 20;      // Morbidezza 0-40
 let RS3_COMP_ATTACK = 0.003; // Quanto veloce attacca
 let RS3_COMP_RELEASE = 0.25; // Quanto veloce molla
 
