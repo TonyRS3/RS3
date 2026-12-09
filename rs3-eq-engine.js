@@ -1,4 +1,4 @@
-// RS-EQ ENGINE V369 - Volume + BOOST + TONI + COMPRESSORE + 3 MEDI + PASSWORD
+// RS-EQ ENGINE V370 - Volume + BOOST + TONI + COMPRESSORE + 3 MEDI CHIARI + PASSWORD
 // CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 9;
 let RS3_MEDI_BASSI = 0;
@@ -44,42 +44,33 @@ function rsCreaWebAudio() {
     rsBassi.type = "lowshelf";
     rsBassi.frequency.value = 200;
     rsBassi.gain.value = RS3_BASSI;
-
-    // *** 3 MEDI QUI - IN FILA ***
     rsMediBassi = rsCtx.createBiquadFilter();
     rsMediBassi.type = "peaking";
     rsMediBassi.frequency.value = 300;
     rsMediBassi.Q.value = 1;
     rsMediBassi.gain.value = RS3_MEDI_BASSI;
-
     rsMedi = rsCtx.createBiquadFilter();
     rsMedi.type = "peaking";
     rsMedi.frequency.value = 1000;
     rsMedi.Q.value = 1;
     rsMedi.gain.value = RS3_MEDI;
-
     rsMediAlti = rsCtx.createBiquadFilter();
     rsMediAlti.type = "peaking";
     rsMediAlti.frequency.value = 2500;
     rsMediAlti.Q.value = 1;
     rsMediAlti.gain.value = RS3_MEDI_ALTI;
-
     rsAlti = rsCtx.createBiquadFilter();
     rsAlti.type = "highshelf";
     rsAlti.frequency.value = 4000;
     rsAlti.gain.value = RS3_ALTI;
-
     rsComp = rsCtx.createDynamicsCompressor();
     rsComp.threshold.value = RS3_COMP_THRESHOLD;
     rsComp.knee.value = RS3_COMP_KNEE;
     rsComp.ratio.value = RS3_COMP_RATIO;
     rsComp.attack.value = RS3_COMP_ATTACK;
     rsComp.release.value = RS3_COMP_RELEASE;
-
     rsGain = rsCtx.createGain();
     rsGain.gain.value = 1;
-
-    // *** CATENA NUOVA CON 3 MEDI ***
     rsSource.connect(rsBassi);
     rsBassi.connect(rsMediBassi);
     rsMediBassi.connect(rsMedi);
@@ -102,7 +93,7 @@ function rsAggiornaVolume(dati) {
   const volume = Number(d.volume ?? dati.volume ?? 80);
   const finale = volume * (1 + aumentare / 100);
   const gainValore = finale / 100;
-  console.log("RS-EQ V369 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
+  console.log("RS-EQ V370 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
   if (gainValore <= 1) {
     rsAudio.volume = gainValore;
     if (rsGain) rsGain.gain.value = 1;
@@ -127,12 +118,21 @@ function rs3CreaPannelloToni() {
   box.id = "rs3-toni-js";
   box.style.cssText = "text-align:center;padding:12px;background:#111;color:#fff;border:2px solid #ffd966;border-radius:12px;max-width:560px;margin:10px auto;";
   box.innerHTML = '<b style="color:#ffd966">🎛️ TONI + COMPRESSORE RS3 - SOLO TU</b><br><br>' +
-    'BASSI <input type="range" id="rs3-bassi-js" min="-12" max="12" value="' + RS3_BASSI + '"> <span id="v-bassi-js">' + RS3_BASSI + '</span><br><br>' +
-    '<b style="color:#5dade2">MEDI</b><br>' +
-    'MEDI BASSI <input type="range" id="rs3-medibassi-js" min="-12" max="12" value="' + RS3_MEDI_BASSI + '"> <span id="v-medibassi-js">' + RS3_MEDI_BASSI + '</span><br><br>' +
-    'MEDI <input type="range" id="rs3-medi-js" min="-12" max="12" value="' + RS3_MEDI + '"> <span id="v-medi-js">' + RS3_MEDI + '</span><br><br>' +
-    'MEDI ALTI <input type="range" id="rs3-medialti-js" min="-12" max="12" value="' + RS3_MEDI_ALTI + '"> <span id="v-medialti-js">' + RS3_MEDI_ALTI + '</span><br><br>' +
-    'ALTI <input type="range" id="rs3-alti-js" min="-12" max="12" value="' + RS3_ALTI + '"> <span id="v-alti-js">' + RS3_ALTI + '</span><br><br>' +
+    '<div style="text-align:left;max-width:420px;margin:0 auto">' +
+    '🔊 <b>BASSI</b> <span style="color:#aaa">- 200 Hz - Botto</span><br>' +
+    '<input type="range" id="rs3-bassi-js" min="-12" max="12" value="' + RS3_BASSI + '" style="width:85%"> <span id="v-bassi-js">' + RS3_BASSI + '</span><br><br>' +
+    '<hr style="border-color:#333">' +
+    '<b style="color:#5dade2">🎤 MEDI - La Voce</b><br><br>' +
+    'MEDIO-BASSO <span style="color:#aaa">300 Hz - Voce grossa</span><br>' +
+    '<input type="range" id="rs3-medibassi-js" min="-12" max="12" value="' + RS3_MEDI_BASSI + '" style="width:85%"> <span id="v-medibassi-js">' + RS3_MEDI_BASSI + '</span><br><br>' +
+    'MEDIO <span style="color:#aaa">1000 Hz - Voce normale</span><br>' +
+    '<input type="range" id="rs3-medi-js" min="-12" max="12" value="' + RS3_MEDI + '" style="width:85%"> <span id="v-medi-js">' + RS3_MEDI + '</span><br><br>' +
+    'MEDIO-ALTO <span style="color:#aaa">2500 Hz - Voce chiara</span><br>' +
+    '<input type="range" id="rs3-medialti-js" min="-12" max="12" value="' + RS3_MEDI_ALTI + '" style="width:85%"> <span id="v-medialti-js">' + RS3_MEDI_ALTI + '</span><br><br>' +
+    '<hr style="border-color:#333">' +
+    '✨ <b>ALTI</b> <span style="color:#aaa">- 4000 Hz - Brillantezza</span><br>' +
+    '<input type="range" id="rs3-alti-js" min="-12" max="12" value="' + RS3_ALTI + '" style="width:85%"> <span id="v-alti-js">' + RS3_ALTI + '</span><br><br>' +
+    '</div>' +
     '<hr style="border-color:#444">' +
     '<b style="color:#ff9f43">⚙️ COMPRESSORE</b><br><br>' +
     'SOGLIA <input type="range" id="rs3-comp-thr-js" min="-40" max="0" value="' + RS3_COMP_THRESHOLD + '"> <span id="v-comp-thr-js">' + RS3_COMP_THRESHOLD + '</span><br><br>' +
