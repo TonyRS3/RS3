@@ -1,10 +1,14 @@
-// RS-EQ ENGINE V370 - Volume + BOOST + TONI + COMPRESSORE + 3 MEDI CHIARI + PASSWORD
+// RS-EQ ENGINE V371 - Volume + BOOST + TONI + COMPRESSORE + LIMITER + 3 MEDI CHIARI + PASSWORD
 // CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
 let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
+
+// VOLUME IN PIU' PER TUTTI - CAMBIA SOLO QUESTO!
+// 0 = normale, 30 = +30% piu' forte, 50 = tanto forte
+let RS3_VOLUME_EXTRA = 30;
 
 // COMPRESSORE - CAMBIA SOLO THRESHOLD E RATIO!
 let RS3_COMP_THRESHOLD = -3;
@@ -26,6 +30,7 @@ let rsMedi = null;
 let rsMediAlti = null;
 let rsAlti = null;
 let rsComp = null;
+let rsLimiter = null;
 
 function rsPrendiAudio() {
   if (!rsAudio) rsAudio = document.getElementById("radioAudio") || document.getElementById("audio");
@@ -71,6 +76,13 @@ function rsCreaWebAudio() {
     rsComp.release.value = RS3_COMP_RELEASE;
     rsGain = rsCtx.createGain();
     rsGain.gain.value = 1;
+    // LIMITER ANTI-GRACCHIO - DOPO IL GAIN
+    rsLimiter = rsCtx.createDynamicsCompressor();
+    rsLimiter.threshold.value = -1;
+    rsLimiter.knee.value = 0;
+    rsLimiter.ratio.value = 20;
+    rsLimiter.attack.value = 0.001;
+    rsLimiter.release.value = 0.1;
     rsSource.connect(rsBassi);
     rsBassi.connect(rsMediBassi);
     rsMediBassi.connect(rsMedi);
@@ -78,7 +90,8 @@ function rsCreaWebAudio() {
     rsMediAlti.connect(rsAlti);
     rsAlti.connect(rsComp);
     rsComp.connect(rsGain);
-    rsGain.connect(rsCtx.destination);
+    rsGain.connect(rsLimiter);
+    rsLimiter.connect(rsCtx.destination);
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
@@ -91,9 +104,9 @@ function rsAggiornaVolume(dati) {
   const d = dati?.data || dati || {};
   const aumentare = Number(d.volume_aumentare ?? d.volumeAumentare ?? d.aumentare ?? d.boost ?? dati.volume_aumentare ?? 0);
   const volume = Number(d.volume ?? dati.volume ?? 80);
-  const finale = volume * (1 + aumentare / 100);
+  const finale = volume * (1 + (aumentare + RS3_VOLUME_EXTRA) / 100);
   const gainValore = finale / 100;
-  console.log("RS-EQ V370 - volume:", volume, "aumentare:", aumentare, "finale:", finale, "gain:", gainValore);
+  console.log("RS-EQ V371 - volume:", volume, "aumentare:", aumentare, "extra:", RS3_VOLUME_EXTRA, "finale:", finale, "gain:", gainValore);
   if (gainValore <= 1) {
     rsAudio.volume = gainValore;
     if (rsGain) rsGain.gain.value = 1;
