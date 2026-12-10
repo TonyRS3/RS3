@@ -1,4 +1,4 @@
-// RS-EQ ENGINE V371 - Volume + BOOST + TONI + COMPRESSORE + LIMITER + 3 MEDI CHIARI + PASSWORD
+// RS-EQ ENGINE V372 - Volume + BOOST + TONI + COMPRESSORE + LIMITER + SICUREZZA ANTI-MUTO
 // CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
@@ -7,8 +7,8 @@ let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
 
 // VOLUME IN PIU' PER TUTTI - CAMBIA SOLO QUESTO!
-// 0 = normale, 30 = +30% piu' forte, 50 = tanto forte
-let RS3_VOLUME_EXTRA = 30;
+// 0 = normale, 20 = +20% piu' forte, 30 = tanto forte
+let RS3_VOLUME_EXTRA = 20;
 
 // COMPRESSORE - CAMBIA SOLO THRESHOLD E RATIO!
 let RS3_COMP_THRESHOLD = -3;
@@ -76,7 +76,6 @@ function rsCreaWebAudio() {
     rsComp.release.value = RS3_COMP_RELEASE;
     rsGain = rsCtx.createGain();
     rsGain.gain.value = 1;
-    // LIMITER ANTI-GRACCHIO - DOPO IL GAIN
     rsLimiter = rsCtx.createDynamicsCompressor();
     rsLimiter.threshold.value = -1;
     rsLimiter.knee.value = 0;
@@ -99,6 +98,14 @@ function rsCreaWebAudio() {
   }
 }
 
+function rsSbloccaAudio() {
+  if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+  if (rsAudio && rsAudio.paused === false && rsGain) {
+    // Se l'audio sta suonando, ricalcola il volume con il BOOST
+    rsAggiornaVolume({ volume: Math.round(rsAudio.volume * 100), volume_aumentare: 0 });
+  }
+}
+
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
   const d = dati?.data || dati || {};
@@ -106,7 +113,13 @@ function rsAggiornaVolume(dati) {
   const volume = Number(d.volume ?? dati.volume ?? 80);
   const finale = volume * (1 + (aumentare + RS3_VOLUME_EXTRA) / 100);
   const gainValore = finale / 100;
-  console.log("RS-EQ V371 - volume:", volume, "aumentare:", aumentare, "extra:", RS3_VOLUME_EXTRA, "finale:", finale, "gain:", gainValore);
+  console.log("RS-EQ V372 - volume:", volume, "aumentare:", aumentare, "extra:", RS3_VOLUME_EXTRA, "finale:", finale, "gain:", gainValore);
+  // SICUREZZA ANTI-MUTO: se l'audio e' in pausa o non e' ancora partito, non forzare WebAudio
+  if (rsAudio.paused) {
+    rsAudio.volume = Math.min(gainValore, 1);
+    if (rsGain) rsGain.gain.value = 1;
+    return;
+  }
   if (gainValore <= 1) {
     rsAudio.volume = gainValore;
     if (rsGain) rsGain.gain.value = 1;
@@ -114,7 +127,13 @@ function rsAggiornaVolume(dati) {
   }
   const ok = rsCreaWebAudio();
   if (!ok) { rsAudio.volume = 1; return; }
-  if (rsCtx.state === "suspended") rsCtx.resume();
+  if (rsCtx.state === "suspended") {
+    // Se il browser non ha ancora sbloccato, suona normale e non restare muto
+    rsCtx.resume();
+    rsAudio.volume = 1;
+    rsGain.gain.value = Math.min(gainValore, 1.2);
+    return;
+  }
   rsAudio.volume = 1;
   rsGain.gain.value = gainValore;
 }
@@ -185,8 +204,13 @@ function rsInit() {
     rsAudio.addEventListener("play", () => {
       rsCreaWebAudio();
       if (rsGain && rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+      // Appena parte, ricalcola volume con BOOST
+      setTimeout(() => rsSbloccaAudio(), 200);
     });
   }
+  // Sblocca audio al primo tocco sullo schermo
+  document.addEventListener("click", rsSbloccaAudio, { once: false });
+  document.addEventListener("touchstart", rsSbloccaAudio, { once: false });
   rs3CreaPannelloToni();
 }
 if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", rsInit); } else { rsInit(); }
