@@ -1,4 +1,4 @@
-// RS-EQ ENGINE V375 - SI ACCENDE DA SOLA SU PLAY - TONI + COMPRESSORE + LIMITER
+// RS-EQ ENGINE V376 - CURSORE VOLUME DEL SITO CHE FUNZIONA + EQ CHE SI ACCENDE DA SOLO
 // CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
@@ -6,7 +6,7 @@ let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
 
-// VOLUME IN PIU' - RESTA 0, IL VOLUME LO FA L'EQ
+// VOLUME IN PIU' - RESTA 0
 let RS3_VOLUME_EXTRA = 0;
 
 // COMPRESSORE - CAMBIA SOLO THRESHOLD E RATIO!
@@ -30,6 +30,7 @@ let rsMediAlti = null;
 let rsAlti = null;
 let rsComp = null;
 let rsLimiter = null;
+let rsUltimoVolumeSito = 0.8;
 
 function rsPrendiAudio() {
   if (!rsAudio) rsAudio = document.getElementById("radioAudio") || document.getElementById("audio");
@@ -74,7 +75,7 @@ function rsCreaWebAudio() {
     rsComp.attack.value = RS3_COMP_ATTACK;
     rsComp.release.value = RS3_COMP_RELEASE;
     rsGain = rsCtx.createGain();
-    rsGain.gain.value = 1;
+    rsGain.gain.value = rsUltimoVolumeSito;
     rsLimiter = rsCtx.createDynamicsCompressor();
     rsLimiter.threshold.value = -1;
     rsLimiter.knee.value = 0;
@@ -90,11 +91,25 @@ function rsCreaWebAudio() {
     rsComp.connect(rsGain);
     rsGain.connect(rsLimiter);
     rsLimiter.connect(rsCtx.destination);
-    console.log("RS-EQ V375 - WebAudio acceso!");
+    // Quando EQ si accende, l'audio deve stare a 1, il volume lo fa il Gain
+    rsAudio.volume = 1;
+    console.log("RS-EQ V376 - WebAudio acceso, volume sito:", rsUltimoVolumeSito);
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
     return false;
+  }
+}
+
+// QUESTA E' LA PARTE NUOVA CHE FA FUNZIONARE IL CURSORE DEL SITO!
+function rsControllaVolumeSito() {
+  if (!rsAudio || !rsGain || !rsCtx) return;
+  // Se il sito ha cambiato audio.volume (tu hai mosso il cursore), copialo nel Gain
+  if (rsAudio.volume !== 1) {
+    rsUltimoVolumeSito = rsAudio.volume;
+    rsGain.gain.value = rsUltimoVolumeSito;
+    rsAudio.volume = 1;
+    console.log("RS-EQ V376 - cursore sito mosso, nuovo Gain:", rsUltimoVolumeSito);
   }
 }
 
@@ -103,8 +118,8 @@ function rsAggiornaVolume(dati) {
   const d = dati?.data || dati || {};
   const volume = Number(d.volume ?? dati.volume ?? 80);
   const gainValore = Math.min(volume, 100) / 100;
-  console.log("RS-EQ V375 - volume:", volume, "gain:", gainValore);
-  // Se WebAudio e' gia' acceso, usa il Gain, se no usa il volume normale
+  rsUltimoVolumeSito = gainValore;
+  console.log("RS-EQ V376 - rsAggiornaVolume:", volume, "gain:", gainValore);
   if (rsGain && rsCtx) {
     rsAudio.volume = 1;
     rsGain.gain.value = gainValore;
@@ -177,16 +192,14 @@ function rsInit() {
   rsPrendiAudio();
   if (rsAudio) {
     rsAudio.addEventListener("play", () => {
-      // ACCENDI EQ DA SOLO SU PLAY - come quando toccavi tu il cursore!
       rsCreaWebAudio();
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
-      // Rimetti il volume giusto dopo che si e' acceso
-      setTimeout(() => {
-        if (rsGain) {
-          rsAudio.volume = 1;
-          rsGain.gain.value = 0.8;
-        }
-      }, 300);
+    });
+    // Controlla il cursore del sito ogni 300ms e lo copia nell'EQ
+    setInterval(rsControllaVolumeSito, 300);
+    // Ascolta anche l'evento volumechange del sito
+    rsAudio.addEventListener("volumechange", () => {
+      setTimeout(rsControllaVolumeSito, 50);
     });
   }
   rs3CreaPannelloToni();
