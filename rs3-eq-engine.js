@@ -1,16 +1,46 @@
-// RS-EQ ENGINE V379 - Volume 100%-200% PER SENTIRE DAVVERO LA DIFFERENZA
+// RS-EQ ENGINE V380 - CON MEMORIA - I CURSORI SI RICORDANO DOVE LI LASCI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
-let RS3_MEDI = 3;
+let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
-let RS3_VOLUME_EXTRA = 10; // 0 = 100%, 20 = 120%, 100 = 200% per tutti
-let RS3_COMP_THRESHOLD = -10;
+let RS3_VOLUME_EXTRA = 20; // 120% per tutti, a 124 kbps non andare oltre 30!
+let RS3_COMP_THRESHOLD = -3;
 let RS3_COMP_RATIO = 4;
 let RS3_COMP_KNEE = 20;
 let RS3_COMP_ATTACK = 0.003;
 let RS3_COMP_RELEASE = 0.25;
 let RS3_PASSWORD = "mli691h";
+
+// MEMORIA - LEGGE QUELLO CHE AVEVI SALVATO NEL TELEFONO
+try {
+  var salvato = JSON.parse(localStorage.getItem("rs3_toni_salvataggio") || "{}");
+  if (salvato.bassi !== undefined) RS3_BASSI = salvato.bassi;
+  if (salvato.medibassi !== undefined) RS3_MEDI_BASSI = salvato.medibassi;
+  if (salvato.medi !== undefined) RS3_MEDI = salvato.medi;
+  if (salvato.medialti !== undefined) RS3_MEDI_ALTI = salvato.medialti;
+  if (salvato.alti !== undefined) RS3_ALTI = salvato.alti;
+  if (salvato.volExtra !== undefined) RS3_VOLUME_EXTRA = salvato.volExtra;
+  if (salvato.thr !== undefined) RS3_COMP_THRESHOLD = salvato.thr;
+  if (salvato.ratio !== undefined) RS3_COMP_RATIO = salvato.ratio;
+  console.log("RS-EQ V380 - Memoria caricata:", salvato);
+} catch(e) {}
+
+function rsSalvaMemoria() {
+  try {
+    localStorage.setItem("rs3_toni_salvataggio", JSON.stringify({
+      bassi: RS3_BASSI,
+      medibassi: RS3_MEDI_BASSI,
+      medi: RS3_MEDI,
+      medialti: RS3_MEDI_ALTI,
+      alti: RS3_ALTI,
+      volExtra: RS3_VOLUME_EXTRA,
+      thr: RS3_COMP_THRESHOLD,
+      ratio: RS3_COMP_RATIO
+    }));
+    console.log("RS-EQ V380 - Salvato nel telefono!");
+  } catch(e) {}
+}
 
 let rsAudio = null;
 let rsCtx = null;
@@ -74,7 +104,6 @@ function rsCreaWebAudio() {
     rsLimiter.attack.value = 0.001;
     rsLimiter.release.value = 0.1;
     rsGain = rsCtx.createGain();
-    // VOLUME DIRETTO: 100% = 1.0, 130% = 1.3, 200% = 2.0 - SENZA MOLTIPLICARE PER 0.8!
     rsGain.gain.value = (100 + RS3_VOLUME_EXTRA) / 100;
     rsSource.connect(rsBassi);
     rsBassi.connect(rsMediBassi);
@@ -86,7 +115,6 @@ function rsCreaWebAudio() {
     rsLimiter.connect(rsGain);
     rsGain.connect(rsCtx.destination);
     rsAudio.volume = 1;
-    console.log("RS-EQ V379 - WebAudio acceso, EXTRA:", RS3_VOLUME_EXTRA, "Gain diretto:", rsGain.gain.value);
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
@@ -96,7 +124,6 @@ function rsCreaWebAudio() {
 
 function rsApplicaVolume() {
   if (!rsAudio) return;
-  // VOLUME DIRETTO, NON MOLTIPLICATO - COSI' SI SENTE!
   const gainValore = (100 + RS3_VOLUME_EXTRA) / 100;
   if (rsGain && rsCtx) {
     rsAudio.volume = 1;
@@ -104,14 +131,12 @@ function rsApplicaVolume() {
   } else {
     rsAudio.volume = Math.min(rsUltimoVolumeSito, 1);
   }
-  console.log("RS-EQ V379 - EXTRA:", RS3_VOLUME_EXTRA, "Gain diretto:", gainValore);
 }
 
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
   const d = dati?.data || dati || {};
   const volume = Number(d.volume ?? dati.volume ?? 100);
-  // Il volume normale del sito (0-100) lo teniamo da parte, ma il Gain lo fa l'EXTRA
   rsUltimoVolumeSito = Math.min(volume, 100) / 100;
   rsApplicaVolume();
 }
@@ -149,9 +174,9 @@ function rs3CreaPannelloToni() {
     'RAPPORTO <input type="range" id="rs3-comp-ratio-js" min="1" max="12" step="0.5" value="' + RS3_COMP_RATIO + '"> <span id="v-comp-ratio-js">' + RS3_COMP_RATIO + '</span><br><br>' +
     '<hr style="border-color:#444">' +
     '<b style="color:#00ff88">🔊 VOLUME IN PIU\' - SOLO TU PER PROVARE</b><br>' +
-    '<span style="color:#aaa">100% = normale, 130% = +30%, 200% = doppio!</span><br>' +
+    '<span style="color:#aaa">100% = normale, 120% = +20%, 130% = +30% - A 124 kbps non andare oltre 130% o distorce!</span><br>' +
     'VOLUME <input type="range" id="rs3-vol-extra-js" min="100" max="200" value="' + (100 + RS3_VOLUME_EXTRA) + '" style="width:85%"> <span id="v-vol-extra-js">' + (100 + RS3_VOLUME_EXTRA) + '%</span><br>' +
-    '<div style="font-size:.8rem;color:#aaa;margin-top:6px">Per farlo sentire a tutti: cambia RS3_VOLUME_EXTRA in alto e fai Commit! Es. 20 = 120% per tutti.</div>';
+    '<div style="font-size:.8rem;color:#aaa;margin-top:6px">I cursori ora si ricordano! Se li muovi, esci e rientri, li ritrovi dove li hai lasciati. Per farli sentire a tutti, cambia i numeri in alto e fai Commit!</div>';
   var player = document.querySelector(".player-box") || document.body;
   player.after(box);
   function collega(idInput, idVal, filtro) {
@@ -162,13 +187,14 @@ function rs3CreaPannelloToni() {
       document.getElementById(idVal).innerText = v;
       rsCreaWebAudio();
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
-      if (filtro === "bassi" && rsBassi) rsBassi.gain.value = v;
-      if (filtro === "medibassi" && rsMediBassi) rsMediBassi.gain.value = v;
-      if (filtro === "medi" && rsMedi) rsMedi.gain.value = v;
-      if (filtro === "medialti" && rsMediAlti) rsMediAlti.gain.value = v;
-      if (filtro === "alti" && rsAlti) rsAlti.gain.value = v;
-      if (filtro === "thr" && rsComp) rsComp.threshold.value = v;
-      if (filtro === "ratio" && rsComp) rsComp.ratio.value = v;
+      if (filtro === "bassi") { RS3_BASSI = v; if (rsBassi) rsBassi.gain.value = v; }
+      if (filtro === "medibassi") { RS3_MEDI_BASSI = v; if (rsMediBassi) rsMediBassi.gain.value = v; }
+      if (filtro === "medi") { RS3_MEDI = v; if (rsMedi) rsMedi.gain.value = v; }
+      if (filtro === "medialti") { RS3_MEDI_ALTI = v; if (rsMediAlti) rsMediAlti.gain.value = v; }
+      if (filtro === "alti") { RS3_ALTI = v; if (rsAlti) rsAlti.gain.value = v; }
+      if (filtro === "thr") { RS3_COMP_THRESHOLD = v; if (rsComp) rsComp.threshold.value = v; }
+      if (filtro === "ratio") { RS3_COMP_RATIO = v; if (rsComp) rsComp.ratio.value = v; }
+      rsSalvaMemoria();
     });
   }
   collega("rs3-bassi-js", "v-bassi-js", "bassi");
@@ -187,6 +213,7 @@ function rs3CreaPannelloToni() {
       rsCreaWebAudio();
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
       rsApplicaVolume();
+      rsSalvaMemoria();
     });
   }
 }
