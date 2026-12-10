@@ -1,10 +1,10 @@
-// RS-EQ ENGINE V378 - Volume 100%-130% PER TUTTI - VOLUME DOPO IL LIMITER
+// RS-EQ ENGINE V379 - Volume 100%-200% PER SENTIRE DAVVERO LA DIFFERENZA
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
 let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
-let RS3_VOLUME_EXTRA = 20; // 0 = 100%, 20 = 120%, 30 = 130% per tutti
+let RS3_VOLUME_EXTRA = 20; // 0 = 100%, 20 = 120%, 100 = 200% per tutti
 let RS3_COMP_THRESHOLD = -3;
 let RS3_COMP_RATIO = 4;
 let RS3_COMP_KNEE = 20;
@@ -23,7 +23,7 @@ let rsMediAlti = null;
 let rsAlti = null;
 let rsComp = null;
 let rsLimiter = null;
-let rsUltimoVolumeSito = 0.8;
+let rsUltimoVolumeSito = 1;
 
 function rsPrendiAudio() {
   if (!rsAudio) rsAudio = document.getElementById("radioAudio") || document.getElementById("audio");
@@ -73,9 +73,9 @@ function rsCreaWebAudio() {
     rsLimiter.ratio.value = 20;
     rsLimiter.attack.value = 0.001;
     rsLimiter.release.value = 0.1;
-    // VOLUME DOPO IL LIMITER - COSI' SI SENTE DAVVERO!
     rsGain = rsCtx.createGain();
-    rsGain.gain.value = rsUltimoVolumeSito * (1 + RS3_VOLUME_EXTRA / 100);
+    // VOLUME DIRETTO: 100% = 1.0, 130% = 1.3, 200% = 2.0 - SENZA MOLTIPLICARE PER 0.8!
+    rsGain.gain.value = (100 + RS3_VOLUME_EXTRA) / 100;
     rsSource.connect(rsBassi);
     rsBassi.connect(rsMediBassi);
     rsMediBassi.connect(rsMedi);
@@ -86,7 +86,7 @@ function rsCreaWebAudio() {
     rsLimiter.connect(rsGain);
     rsGain.connect(rsCtx.destination);
     rsAudio.volume = 1;
-    console.log("RS-EQ V378 - WebAudio acceso, EXTRA:", RS3_VOLUME_EXTRA);
+    console.log("RS-EQ V379 - WebAudio acceso, EXTRA:", RS3_VOLUME_EXTRA, "Gain diretto:", rsGain.gain.value);
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
@@ -96,30 +96,24 @@ function rsCreaWebAudio() {
 
 function rsApplicaVolume() {
   if (!rsAudio) return;
-  const gainValore = rsUltimoVolumeSito * (1 + RS3_VOLUME_EXTRA / 100);
+  // VOLUME DIRETTO, NON MOLTIPLICATO - COSI' SI SENTE!
+  const gainValore = (100 + RS3_VOLUME_EXTRA) / 100;
   if (rsGain && rsCtx) {
     rsAudio.volume = 1;
     rsGain.gain.value = gainValore;
   } else {
     rsAudio.volume = Math.min(rsUltimoVolumeSito, 1);
   }
-  console.log("RS-EQ V378 - volume sito:", rsUltimoVolumeSito, "EXTRA:", RS3_VOLUME_EXTRA, "gain:", gainValore);
+  console.log("RS-EQ V379 - EXTRA:", RS3_VOLUME_EXTRA, "Gain diretto:", gainValore);
 }
 
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
   const d = dati?.data || dati || {};
-  const volume = Number(d.volume ?? dati.volume ?? 80);
+  const volume = Number(d.volume ?? dati.volume ?? 100);
+  // Il volume normale del sito (0-100) lo teniamo da parte, ma il Gain lo fa l'EXTRA
   rsUltimoVolumeSito = Math.min(volume, 100) / 100;
   rsApplicaVolume();
-}
-
-function rsControllaVolumeSito() {
-  if (!rsAudio || !rsGain || !rsCtx) return;
-  if (rsAudio.volume !== 1) {
-    rsUltimoVolumeSito = rsAudio.volume;
-    rsApplicaVolume();
-  }
 }
 
 function rs3CreaPannelloToni() {
@@ -155,8 +149,8 @@ function rs3CreaPannelloToni() {
     'RAPPORTO <input type="range" id="rs3-comp-ratio-js" min="1" max="12" step="0.5" value="' + RS3_COMP_RATIO + '"> <span id="v-comp-ratio-js">' + RS3_COMP_RATIO + '</span><br><br>' +
     '<hr style="border-color:#444">' +
     '<b style="color:#00ff88">🔊 VOLUME IN PIU\' - SOLO TU PER PROVARE</b><br>' +
-    '<span style="color:#aaa">100% = normale, 120% = +20%, 130% = +30%</span><br>' +
-    'VOLUME <input type="range" id="rs3-vol-extra-js" min="100" max="130" value="' + (100 + RS3_VOLUME_EXTRA) + '" style="width:85%"> <span id="v-vol-extra-js">' + (100 + RS3_VOLUME_EXTRA) + '%</span><br>' +
+    '<span style="color:#aaa">100% = normale, 130% = +30%, 200% = doppio!</span><br>' +
+    'VOLUME <input type="range" id="rs3-vol-extra-js" min="100" max="200" value="' + (100 + RS3_VOLUME_EXTRA) + '" style="width:85%"> <span id="v-vol-extra-js">' + (100 + RS3_VOLUME_EXTRA) + '%</span><br>' +
     '<div style="font-size:.8rem;color:#aaa;margin-top:6px">Per farlo sentire a tutti: cambia RS3_VOLUME_EXTRA in alto e fai Commit! Es. 20 = 120% per tutti.</div>';
   var player = document.querySelector(".player-box") || document.body;
   player.after(box);
@@ -205,8 +199,6 @@ function rsInit() {
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
       setTimeout(rsApplicaVolume, 300);
     });
-    setInterval(rsControllaVolumeSito, 300);
-    rsAudio.addEventListener("volumechange", () => { setTimeout(rsControllaVolumeSito, 50); });
   }
   rs3CreaPannelloToni();
 }
