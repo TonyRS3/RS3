@@ -4,7 +4,7 @@ let RS3_MEDI_BASSI = 8;
 let RS3_MEDI = 3;
 let RS3_MEDI_ALTI = 8;
 let RS3_ALTI = 12;
-let RS3_VOLUME_EXTRA = 25; // 0 = 100%, 20 = 120%, 100 = 200% per tutti
+let RS3_VOLUME_EXTRA = 10; // 0 = 100%, 20 = 120%, 100 = 200% per tutti
 let RS3_COMP_THRESHOLD = -10;
 let RS3_COMP_RATIO = 4;
 let RS3_COMP_KNEE = 20;
