@@ -1,4 +1,4 @@
-// RS-EQ ENGINE V376 - CURSORE VOLUME DEL SITO CHE FUNZIONA + EQ CHE SI ACCENDE DA SOLO
+// RS-EQ ENGINE V377 - Volume 100%-130% PER TUTTI + TONI + COMPRESSORE + LIMITER
 // CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
@@ -6,8 +6,11 @@ let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
 
-// VOLUME IN PIU' - RESTA 0
-let RS3_VOLUME_EXTRA = 0;
+// VOLUME IN PIU' PER TUTTI - CAMBIA SOLO QUESTO!
+// 0 = 100% normale per tutti
+// 20 = 120% per tutti
+// 30 = 130% per tutti
+let RS3_VOLUME_EXTRA = 20;
 
 // COMPRESSORE - CAMBIA SOLO THRESHOLD E RATIO!
 let RS3_COMP_THRESHOLD = -3;
@@ -75,7 +78,7 @@ function rsCreaWebAudio() {
     rsComp.attack.value = RS3_COMP_ATTACK;
     rsComp.release.value = RS3_COMP_RELEASE;
     rsGain = rsCtx.createGain();
-    rsGain.gain.value = rsUltimoVolumeSito;
+    rsGain.gain.value = rsUltimoVolumeSito * (1 + RS3_VOLUME_EXTRA / 100);
     rsLimiter = rsCtx.createDynamicsCompressor();
     rsLimiter.threshold.value = -1;
     rsLimiter.knee.value = 0;
@@ -91,9 +94,8 @@ function rsCreaWebAudio() {
     rsComp.connect(rsGain);
     rsGain.connect(rsLimiter);
     rsLimiter.connect(rsCtx.destination);
-    // Quando EQ si accende, l'audio deve stare a 1, il volume lo fa il Gain
     rsAudio.volume = 1;
-    console.log("RS-EQ V376 - WebAudio acceso, volume sito:", rsUltimoVolumeSito);
+    console.log("RS-EQ V377 - WebAudio acceso, EXTRA:", RS3_VOLUME_EXTRA);
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
@@ -101,30 +103,35 @@ function rsCreaWebAudio() {
   }
 }
 
-// QUESTA E' LA PARTE NUOVA CHE FA FUNZIONARE IL CURSORE DEL SITO!
-function rsControllaVolumeSito() {
-  if (!rsAudio || !rsGain || !rsCtx) return;
-  // Se il sito ha cambiato audio.volume (tu hai mosso il cursore), copialo nel Gain
-  if (rsAudio.volume !== 1) {
-    rsUltimoVolumeSito = rsAudio.volume;
-    rsGain.gain.value = rsUltimoVolumeSito;
+function rsApplicaVolume() {
+  if (!rsAudio) return;
+  const gainValore = rsUltimoVolumeSito * (1 + RS3_VOLUME_EXTRA / 100);
+  if (rsGain && rsCtx) {
     rsAudio.volume = 1;
-    console.log("RS-EQ V376 - cursore sito mosso, nuovo Gain:", rsUltimoVolumeSito);
+    rsGain.gain.value = gainValore;
+  } else {
+    rsAudio.volume = Math.min(rsUltimoVolumeSito, 1);
   }
+  console.log("RS-EQ V377 - volume sito:", rsUltimoVolumeSito, "EXTRA:", RS3_VOLUME_EXTRA, "gain:", gainValore);
 }
 
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
   const d = dati?.data || dati || {};
+  const aumentare = Number(d.volume_aumentare ?? d.volumeAumentare ?? d.aumentare ?? d.boost ?? dati.volume_aumentare ?? 0);
   const volume = Number(d.volume ?? dati.volume ?? 80);
-  const gainValore = Math.min(volume, 100) / 100;
-  rsUltimoVolumeSito = gainValore;
-  console.log("RS-EQ V376 - rsAggiornaVolume:", volume, "gain:", gainValore);
-  if (rsGain && rsCtx) {
-    rsAudio.volume = 1;
-    rsGain.gain.value = gainValore;
-  } else {
-    rsAudio.volume = gainValore;
+  rsUltimoVolumeSito = Math.min(volume, 100) / 100;
+  // Se il sito manda anche un boost, lo sommo all'EXTRA
+  if (aumentare) RS3_VOLUME_EXTRA = RS3_VOLUME_EXTRA + aumentare;
+  rsApplicaVolume();
+}
+
+// Se uno muove il cursore volume normale del sito, lo copio nell'EQ
+function rsControllaVolumeSito() {
+  if (!rsAudio || !rsGain || !rsCtx) return;
+  if (rsAudio.volume !== 1) {
+    rsUltimoVolumeSito = rsAudio.volume;
+    rsApplicaVolume();
   }
 }
 
@@ -159,6 +166,11 @@ function rs3CreaPannelloToni() {
     '<b style="color:#ff9f43">⚙️ COMPRESSORE</b><br><br>' +
     'SOGLIA <input type="range" id="rs3-comp-thr-js" min="-40" max="0" value="' + RS3_COMP_THRESHOLD + '"> <span id="v-comp-thr-js">' + RS3_COMP_THRESHOLD + '</span><br><br>' +
     'RAPPORTO <input type="range" id="rs3-comp-ratio-js" min="1" max="12" step="0.5" value="' + RS3_COMP_RATIO + '"> <span id="v-comp-ratio-js">' + RS3_COMP_RATIO + '</span><br><br>' +
+    '<hr style="border-color:#444">' +
+    '<b style="color:#00ff88">🔊 VOLUME IN PIU\' - SOLO TU PER PROVARE</b><br>' +
+    '<span style="color:#aaa">100% = normale, 120% = +20%, 130% = +30%</span><br>' +
+    'VOLUME <input type="range" id="rs3-vol-extra-js" min="100" max="130" value="' + (100 + RS3_VOLUME_EXTRA) + '" style="width:85%"> <span id="v-vol-extra-js">' + (100 + RS3_VOLUME_EXTRA) + '%</span><br>' +
+    '<div style="font-size:.8rem;color:#aaa;margin-top:6px">Per farlo sentire a tutti: cambia RS3_VOLUME_EXTRA in alto in questo file e fai Commit! Es. 20 = 120% per tutti.</div><br>' +
     '<div style="font-size:.8rem;color:#aaa">Solo per provare! Per salvare per tutti, cambia i numeri in alto in questo file!</div>';
   var player = document.querySelector(".player-box") || document.body;
   player.after(box);
@@ -186,6 +198,18 @@ function rs3CreaPannelloToni() {
   collega("rs3-alti-js", "v-alti-js", "alti");
   collega("rs3-comp-thr-js", "v-comp-thr-js", "thr");
   collega("rs3-comp-ratio-js", "v-comp-ratio-js", "ratio");
+  // Cursore VOLUME IN PIU' - solo per provare
+  var volExtra = document.getElementById("rs3-vol-extra-js");
+  if (volExtra) {
+    volExtra.addEventListener("input", function(e) {
+      var v = Number(e.target.value);
+      document.getElementById("v-vol-extra-js").innerText = v + "%";
+      RS3_VOLUME_EXTRA = v - 100;
+      rsCreaWebAudio();
+      if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+      rsApplicaVolume();
+    });
+  }
 }
 
 function rsInit() {
@@ -194,13 +218,10 @@ function rsInit() {
     rsAudio.addEventListener("play", () => {
       rsCreaWebAudio();
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+      setTimeout(rsApplicaVolume, 300);
     });
-    // Controlla il cursore del sito ogni 300ms e lo copia nell'EQ
     setInterval(rsControllaVolumeSito, 300);
-    // Ascolta anche l'evento volumechange del sito
-    rsAudio.addEventListener("volumechange", () => {
-      setTimeout(rsControllaVolumeSito, 50);
-    });
+    rsAudio.addEventListener("volumechange", () => { setTimeout(rsControllaVolumeSito, 50); });
   }
   rs3CreaPannelloToni();
 }
