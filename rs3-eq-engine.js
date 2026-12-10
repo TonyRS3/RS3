@@ -1,13 +1,12 @@
-// RS-EQ ENGINE V373 - TORNA A SUONARE - CORS SHOUTCAST BLOCCA IL BOOST WEB AUDIO
-// CAPO, NON METTERE VOLUME EXTRA QUI, SHOUTCAST TI METTE MUTO!
+// RS-EQ ENGINE V375 - SI ACCENDE DA SOLA SU PLAY - TONI + COMPRESSORE + LIMITER
+// CAPO, CAMBIA SOLO QUESTI NUMERI QUI SOTTO, PER TUTTI!
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 9;
 let RS3_MEDI = -1;
 let RS3_MEDI_ALTI = 9;
 let RS3_ALTI = 12;
 
-// VOLUME IN PIU' - DEVE RESTARE 0 PER SHOUTCAST, ALTRIMENTI MUTO!
-// Se lo metti >0, il browser blocca l'audio per CORS
+// VOLUME IN PIU' - RESTA 0, IL VOLUME LO FA L'EQ
 let RS3_VOLUME_EXTRA = 0;
 
 // COMPRESSORE - CAMBIA SOLO THRESHOLD E RATIO!
@@ -91,6 +90,7 @@ function rsCreaWebAudio() {
     rsComp.connect(rsGain);
     rsGain.connect(rsLimiter);
     rsLimiter.connect(rsCtx.destination);
+    console.log("RS-EQ V375 - WebAudio acceso!");
     return true;
   } catch (e) {
     console.log("RS-EQ errore WebAudio:", e);
@@ -101,16 +101,16 @@ function rsCreaWebAudio() {
 function rsAggiornaVolume(dati) {
   if (!rsPrendiAudio()) return;
   const d = dati?.data || dati || {};
-  const aumentare = Number(d.volume_aumentare ?? d.volumeAumentare ?? d.aumentare ?? d.boost ?? dati.volume_aumentare ?? 0);
   const volume = Number(d.volume ?? dati.volume ?? 80);
-  // FIX CORS: mai superare 1 con WebAudio su stream Shoutcast, altrimenti muto
-  // Il volume resta quello normale del browser, max 100
-  const finale = Math.min(volume, 100);
-  const gainValore = finale / 100;
-  console.log("RS-EQ V373 - volume:", volume, "finale:", finale, "gain:", gainValore, "EXTRA disattivato per CORS Shoutcast");
-  rsAudio.volume = gainValore;
-  if (rsGain) rsGain.gain.value = 1;
-  return;
+  const gainValore = Math.min(volume, 100) / 100;
+  console.log("RS-EQ V375 - volume:", volume, "gain:", gainValore);
+  // Se WebAudio e' gia' acceso, usa il Gain, se no usa il volume normale
+  if (rsGain && rsCtx) {
+    rsAudio.volume = 1;
+    rsGain.gain.value = gainValore;
+  } else {
+    rsAudio.volume = gainValore;
+  }
 }
 
 function rs3CreaPannelloToni() {
@@ -177,9 +177,16 @@ function rsInit() {
   rsPrendiAudio();
   if (rsAudio) {
     rsAudio.addEventListener("play", () => {
-      // NON forziamo WebAudio all'avvio, altrimenti Shoutcast va muto per CORS
-      // WebAudio si attiva solo se tocchi i Toni nel pannello
-      console.log("RS-EQ V373 - Play, uso volume normale per non andare muto");
+      // ACCENDI EQ DA SOLO SU PLAY - come quando toccavi tu il cursore!
+      rsCreaWebAudio();
+      if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+      // Rimetti il volume giusto dopo che si e' acceso
+      setTimeout(() => {
+        if (rsGain) {
+          rsAudio.volume = 1;
+          rsGain.gain.value = 0.8;
+        }
+      }, 300);
     });
   }
   rs3CreaPannelloToni();
