@@ -1,11 +1,11 @@
 // RS-EQ ENGINE V380 - CON MEMORIA - I CURSORI SI RICORDANO DOVE LI LASCI!
-let RS3_BASSI = 9;
-let RS3_MEDI_BASSI = 9;
-let RS3_MEDI = 3;
-let RS3_MEDI_ALTI = 9;
-let RS3_ALTI = 9;
-let RS3_VOLUME_EXTRA = 00; // 120% per tutti, a 124 kbps non andare oltre 30!
-let RS3_COMP_THRESHOLD = -10;
+let RS3_BASSI = 11;
+let RS3_MEDI_BASSI = 10;
+let RS3_MEDI = 6;
+let RS3_MEDI_ALTI = 11;
+let RS3_ALTI = 10;
+let RS3_VOLUME_EXTRA = 10; // 120% per tutti, a 124 kbps non andare oltre 30!
+let RS3_COMP_THRESHOLD = -18;
 let RS3_COMP_RATIO = 4;
 let RS3_COMP_KNEE = 20;
 let RS3_COMP_ATTACK = 0.003;
