@@ -392,6 +392,45 @@ body.is-popup #albero-natale,
   padding:0 !important;
   overflow:hidden !important;
 }
+
+/* ✅ RS3 FIX 1b - PLAY AL CENTRO COME IN FOTO, CLIC DENTRO AL CERCHIO */
+#rs3BigPlay{
+  position:relative !important;
+  z-index:20 !important;
+  pointer-events:auto !important;
+  cursor:pointer !important;
+}
+.rs3-cover-wrap{
+  position:relative !important;
+  z-index:5 !important;
+  pointer-events:auto !important;
+}
+.rs3-cover{
+  pointer-events:none !important;
+}
+.rs3-cover-wrap::after{
+  display:none !important;
+  pointer-events:none !important;
+}
+
+/* ✅ RS3 FIX 1c - POPUP TUTTO BLU, TOLTO IL NERO SOTTO */
+html.is-popup,
+html.is-popup body,
+body.is-popup{
+  background:#0a1931 !important;
+  background-image:linear-gradient(180deg,#123a6b 0%,#0a1931 55%,#0a1931 100%) !important;
+  background-color:#0a1931 !important;
+  min-height:100% !important;
+}
+html.is-popup .page-layout,
+html.is-popup .container,
+html.is-popup .player-box,
+.is-popup .page-layout,
+.is-popup .container,
+.is-popup .player-box{
+  background:transparent !important;
+  background-color:transparent !important;
+}
   
 </style>
 <div id="rs3BgBlurA"></div><div id="rs3BgBlurB"></div><div id="rs3BgVelo"></div>
@@ -566,6 +605,8 @@ setInterval(syncBigPlay,500);
 document.getElementById('novitaPlayerMain').innerHTML=PLACEHOLDER_HTML;
 document.addEventListener('DOMContentLoaded',()=>{creaMioBox();rebuildTrackBox();caricaMeteo();setInterval(caricaMeteo,3600000);updateMediaSession("Radio Sistema 3","Live");});
 if(document.readyState!=='loading'){caricaMeteo();}
+/* ✅ RS3 FIX 1b - CLIC PLAY SEMPRE ATTIVO, ANCHE DENTRO AL CERCHIO */
+document.addEventListener('click',function(e){try{var b=e.target.closest?e.target.closest('#rs3BigPlay'):null;if(b){e.stopPropagation();onBigPlayClick();}}catch(err){}},true);
 </script>
 <script>
 function aggiornaQR_RS3(){try{var img=document.getElementById('rs3QrImg');if(!img)return;var url=window.location.origin+window.location.pathname;img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&color=000000&bgcolor=FFFFFF&data='+encodeURIComponent(url);}catch(e){}}
