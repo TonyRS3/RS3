@@ -393,7 +393,7 @@ body.is-popup #albero-natale,
   overflow:hidden !important;
 }
 
-/* ✅ RS3 FIX 1b - PLAY AL CENTRO COME IN FOTO, CLIC DENTRO AL CERCHIO */
+/* ✅ RS3 FIX 1b - PLAY AL CENTRO COME IN FOTO, CLIC DENTRO AL CERCHIO - UN SOLO COMANDO */
 #rs3BigPlay{
   position:relative !important;
   z-index:20 !important;
@@ -605,8 +605,6 @@ setInterval(syncBigPlay,500);
 document.getElementById('novitaPlayerMain').innerHTML=PLACEHOLDER_HTML;
 document.addEventListener('DOMContentLoaded',()=>{creaMioBox();rebuildTrackBox();caricaMeteo();setInterval(caricaMeteo,3600000);updateMediaSession("Radio Sistema 3","Live");});
 if(document.readyState!=='loading'){caricaMeteo();}
-/* ✅ RS3 FIX 1b - CLIC PLAY SEMPRE ATTIVO, ANCHE DENTRO AL CERCHIO */
-document.addEventListener('click',function(e){try{var b=e.target.closest?e.target.closest('#rs3BigPlay'):null;if(b){e.stopPropagation();onBigPlayClick();}}catch(err){}},true);
 </script>
 <script>
 function aggiornaQR_RS3(){try{var img=document.getElementById('rs3QrImg');if(!img)return;var url=window.location.origin+window.location.pathname;img.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&color=000000&bgcolor=FFFFFF&data='+encodeURIComponent(url);}catch(e){}}
