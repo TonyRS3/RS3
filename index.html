@@ -510,13 +510,14 @@ async function rs3RiavviaPulitoAlRitorno(){
     setTimeout(syncBigPlay,300);
   }catch(e){}
 }
-function onBigPlayClick(){try{var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(e){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(e){}setTimeout(syncBigPlay,300);}
+function onBigPlayClick(e){try{if(e){try{e.preventDefault();}catch(_){}try{e.stopPropagation();}catch(_){}try{if(e.stopImmediatePropagation)e.stopImmediatePropagation();}catch(_){}}var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(_){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(_){}setTimeout(syncBigPlay,300);}
+function rs3AttaccaDelega(){try{if(window._rs3DelegaAttiva)return;window._rs3DelegaAttiva=true;document.addEventListener('pointerdown',function(e){try{var t=e.target;if(!t||!t.closest)return;var b=t.closest('#rs3BigPlay');if(!b)return;onBigPlayClick(e);}catch(_){}},true);}catch(_){}}
 function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});
 a.addEventListener('stalled',()=>{ if(!userPaused && !document.hidden) rs3RiavviaPulitoAlRitorno(); });
 a.addEventListener('waiting',()=>{ setTimeout(function(){ var aa=document.getElementById('radioAudio'); if(aa && aa.paused===false && aa.readyState<2 && !userPaused) rs3RiavviaPulitoAlRitorno(); },4000); });
 }
-document.addEventListener('DOMContentLoaded',()=>{var b=document.getElementById('rs3BigPlay');if(b&&!b.dataset.rs3Click){b.dataset.rs3Click='1';b.addEventListener('pointerdown',onBigPlayClick);b.addEventListener('click',function(e){e.preventDefault();});}syncBigPlay();rs3InitVolume();attachAudioListeners();});
-if(document.readyState!=='loading'){var _b0=document.getElementById('rs3BigPlay');if(_b0&&!_b0.dataset.rs3Click){_b0.dataset.rs3Click='1';_b0.addEventListener('pointerdown',onBigPlayClick);_b0.addEventListener('click',function(e){e.preventDefault();});}rs3InitVolume();attachAudioListeners();}
+document.addEventListener('DOMContentLoaded',()=>{rs3AttaccaDelega();syncBigPlay();rs3InitVolume();attachAudioListeners();});
+if(document.readyState!=='loading'){rs3AttaccaDelega();rs3InitVolume();attachAudioListeners();}
 setInterval(syncBigPlay,500);
 document.getElementById('novitaPlayerMain').innerHTML=PLACEHOLDER_HTML;
 document.addEventListener('DOMContentLoaded',()=>{creaMioBox();rebuildTrackBox();caricaMeteo();setInterval(caricaMeteo,3600000);updateMediaSession("Radio Sistema 3","Live");});
