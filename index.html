@@ -518,6 +518,10 @@ async function rs3RiavviaPulitoAlRitorno(){
 
 
   
+<script>
+function rs3SistemaPopup(){try{if(!window.location.search.includes('popup=1'))return;var c=document.querySelector('.container');if(!c)return;var h=c.offsetHeight+10;if(h<380)h=380;if(h>430)h=430;window.resizeTo(400,Math.round(h));}catch(_){}}
+document.addEventListener('DOMContentLoaded',rs3SistemaPopup);if(document.readyState!=='loading')rs3SistemaPopup();setTimeout(rs3SistemaPopup,800);setTimeout(rs3SistemaPopup,2000);
+</script>
 function onBigPlayClick(e){try{if(e){try{e.preventDefault();}catch(_){}try{e.stopPropagation();}catch(_){}try{if(e.stopImmediatePropagation)e.stopImmediatePropagation();}catch(_){}}var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(_){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(_){}setTimeout(syncBigPlay,300);}
 function rs3AttaccaDelega(){try{if(window._rs3DelegaAttiva)return;window._rs3DelegaAttiva=true;document.addEventListener('pointerdown',function(e){try{var t=e.target;if(!t||!t.closest)return;var b=t.closest('#rs3BigPlay');if(!b)return;onBigPlayClick(e);}catch(_){}},true);}catch(_){}}
 function attachAudioListeners(){var a=document.getElementById('radioAudio');if(!a||a.dataset.rs3L)return;a.dataset.rs3L='1';a.addEventListener('play',()=>{userPaused=false;wasPlayingBeforeHide=true;syncBigPlay();});a.addEventListener('pause',()=>{syncBigPlay();});a.addEventListener('ended',()=>{syncBigPlay();});
