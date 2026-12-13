@@ -636,6 +636,29 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
   return hd;
 };                                             
 </script>
+    <script>
+function rs3FixPopupNero(){
+  try{
+    if(!window.location.search.includes('popup=1')) return;
+    var c = document.querySelector('.container');
+    if(c){
+      // prendo lo stesso blu del player e lo metto a tutto il popup
+      var blu = getComputedStyle(c).backgroundColor;
+      document.body.style.background = blu;
+      document.documentElement.style.background = blu;
+      // accorcio il popup, così non resta la striscia sotto
+      var h = c.offsetHeight + 8;
+      if(h < 380) h = 380;
+      if(h > 410) h = 410;
+      window.resizeTo(400, Math.round(h));
+    }
+  }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', rs3FixPopupNero);
+setTimeout(rs3FixPopupNero, 800);
+setTimeout(rs3FixPopupNero, 2000);
+</script>
+    
 </body>
 </body>
 </html>
