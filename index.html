@@ -641,10 +641,16 @@ window.fetchCoverHD_RS3 = async function(artista, titolo, album){
 <script>
 try{
   if(window.location.search.includes('popup=1')){
-    document.documentElement.style.background = '#1e4fd8';
-    document.body.style.background = '#1e4fd8';
+    var c = document.querySelector('.container');
+    if(c){
+      c.style.background = '#1e2a6e';
+      c.style.backgroundImage = 'none';
+      c.style.minHeight = '0';
+      c.style.paddingBottom = '18px';
+    }
+    document.documentElement.style.background = '#1e2a6e';
+    document.body.style.background = '#1e2a6e';
     document.body.style.margin = '0';
-    window.resizeTo(400, 410);
   }
 }catch(e){}
 </script>
