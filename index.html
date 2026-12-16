@@ -377,7 +377,12 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 </div>
 </div>
 <div class="container">
-<h1 id="mainTitle">RADIO SISTEMA 3</h1>
+<!-- LOGO RS3 AGGIUNTO - logo piccolo + scritta piccola sotto -->
+<div class="rs3-logo-header">
+  <img src="RADIO SISTEMA 3.jpeg" alt="Radio Sistema 3">
+  <p>RADIO SISTEMA 3</p>
+</div>
+<h1 id="mainTitle" style="display:none !important;">RADIO SISTEMA 3</h1>
 <div class="player-box">
 <audio id="radioAudio" preload="none" playsinline webkit-playsinline crossorigin="anonymous" src="https://listentomystream.com:8046/stream"></audio>
 <button class="btn-popup" onclick="apriPopup()">⧉ POPUP</button>
@@ -518,6 +523,10 @@ async function rs3RiavviaPulitoAlRitorno(){
   }catch(e){}
 }
 
+
+
+
+  
 
 function onBigPlayClick(e){try{if(e){try{e.preventDefault();}catch(_){}try{e.stopPropagation();}catch(_){}try{if(e.stopImmediatePropagation)e.stopImmediatePropagation();}catch(_){}}var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(_){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(_){}setTimeout(syncBigPlay,300);}
 function rs3AttaccaDelega(){try{if(window._rs3DelegaAttiva)return;window._rs3DelegaAttiva=true;document.addEventListener('pointerdown',function(e){try{var t=e.target;if(!t||!t.closest)return;var b=t.closest('#rs3BigPlay');if(!b)return;onBigPlayClick(e);}catch(_){}},true);}catch(_){}}
