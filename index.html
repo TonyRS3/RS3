@@ -377,12 +377,11 @@ h1{font-size:2.2rem !important;margin-top:0px !important}
 </div>
 </div>
 <div class="container">
-<!-- LOGO RS3 AGGIUNTO - logo largo + scritta piccola sotto -->
-<div class="rs3-logo-header">
-  <img src="Radio sistema 3.jpg" alt="Radio Sistema 3" style="width:220px !important;max-width:80% !important;height:auto !important;display:block !important;margin:0 auto !important;">
-  <p>RADIO SISTEMA 3</p>
+<!-- LOGO RS3 FINALE - piccolino bianco a sinistra + scritta grande in alto -->
+<div class="rs3-logo-header" style="position:absolute !important;top:6px !important;left:8px !important;text-align:left !important;margin:0 !important;z-index:10 !important;">
+  <img src="Radio Sistema 3.png" alt="Radio Sistema 3" style="width:65px !important;max-width:65px !important;height:auto !important;display:block !important;margin:0 !important;background:#fff !important;border-radius:6px !important;padding:2px !important;">
 </div>
-<h1 id="mainTitle" style="display:none !important;">RADIO SISTEMA 3</h1>
+<h1 id="mainTitle" style="display:block !important;">RADIO SISTEMA 3</h1>
 <div class="player-box">
 <audio id="radioAudio" preload="none" playsinline webkit-playsinline crossorigin="anonymous" src="https://listentomystream.com:8046/stream"></audio>
 <button class="btn-popup" onclick="apriPopup()">⧉ POPUP</button>
@@ -522,7 +521,6 @@ async function rs3RiavviaPulitoAlRitorno(){
     setTimeout(syncBigPlay,300);
   }catch(e){}
 }
-
 
 
 
