@@ -394,6 +394,7 @@ html.is-popup .rs3-logo-header{display:none !important;}
 <div class="player-box">
 <audio id="radioAudio" preload="none" playsinline webkit-playsinline crossorigin="anonymous" src="https://listentomystream.com:8046/stream"></audio>
 <button class="btn-popup" onclick="apriPopup()">⧉ POPUP</button>
+<button class="btn-popup" onclick="condividiRS3()" style="background:#25D366;color:#fff;border-color:#25D366">🟢 WHATSAPP</button>
 </div>
 <div id="rs3AdminPanel">
 <div style="font-weight:900;color:#ffd966;font-size:1.1rem;margin-bottom:10px">⚙️ RS3 ADMIN - Generale</div>
@@ -530,7 +531,29 @@ async function rs3RiavviaPulitoAlRitorno(){
     setTimeout(syncBigPlay,300);
   }catch(e){}
 }
-
+/* RS3 CONDIVIDI WHATSAPP - NUOVO, ISOLATO, NON TOCCA ALTRO */
+function condividiRS3(){
+  try{
+    var link = window.location.href.split('?')[0];
+    var brano = "";
+    try{
+      if(window._lastTitolo && window._lastArtist && window._lastArtist!=="Unknown"){
+        brano = window._lastTitolo + " - " + window._lastArtist;
+      } else if(window._lastTitolo){
+        brano = window._lastTitolo;
+      }
+    }catch(e){}
+    var testo = "";
+    if(brano){
+      testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " 🎵 Ascolta qui: " + link;
+    }else{
+      testo = "🎵 Ascolta Radio Sistema 3! Premi PLAY e ascolta: " + link;
+    }
+    window.open("https://wa.me/?text=" + encodeURIComponent(testo), "_blank");
+  }catch(e){
+    window.open("https://wa.me/?text=" + encodeURIComponent("Ascolta Radio Sistema 3!"), "_blank");
+  }
+}
   
 
 function onBigPlayClick(e){try{if(e){try{e.preventDefault();}catch(_){}try{e.stopPropagation();}catch(_){}try{if(e.stopImmediatePropagation)e.stopImmediatePropagation();}catch(_){}}var a=document.getElementById('radioAudio');if(!a)return;if(a.paused){userPaused=false;wasPlayingBeforeHide=true;try{var s=a.src.split('?')[0];a.src=s+'?t='+Date.now();a.load();}catch(_){}tryAutoPlay(true);}else{a.pause();userPaused=true;wasPlayingBeforeHide=false;}}catch(_){}setTimeout(syncBigPlay,300);}
