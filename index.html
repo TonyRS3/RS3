@@ -515,7 +515,7 @@ let _rs3QuandoNascosto=0;
 function rs3SeiSuTelefonino(){ try{ return window.innerWidth<=768 || window.matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
 async function rs3RiavviaPulitoAlRitorno(){
   try{
-    if(Date.now()-_rs3UltimoRiavvioPulito<20000) return;
+    if(Date.now()-_rs3UltimoRiavvioPulito<2000) return;
     var a=document.getElementById('radioAudio'); if(!a) return;
     if(a.networkState==2) return;
     if(userPaused) return;
