@@ -1,10 +1,11 @@
-// RS-EQ ENGINE V380 - CON MEMORIA - I CURSORI SI RICORDANO DOVE LI LASCI!
+// RS-EQ ENGINE V380 - CON MEMORIA
+// FIX EDGE: su Edge l'EQ si stacca subito, audio diretto come le altre radio
 let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 10;
 let RS3_MEDI = 7;
 let RS3_MEDI_ALTI = 10;
 let RS3_ALTI = 11;
-let RS3_VOLUME_EXTRA = 10; // 120% per tutti, a 124 kbps non andare oltre 30!
+let RS3_VOLUME_EXTRA = 10;
 let RS3_COMP_THRESHOLD = -16;
 let RS3_COMP_RATIO = 6;
 let RS3_COMP_KNEE = 20;
@@ -12,7 +13,10 @@ let RS3_COMP_ATTACK = 0.003;
 let RS3_COMP_RELEASE = 0.25;
 let RS3_PASSWORD = "mli691h";
 
-// MEMORIA - LEGGE QUELLO CHE AVEVI SALVATO NEL TELEFONO
+// Se è Edge, niente WebAudio
+const RS3_IS_EDGE = /Edg\//.test(navigator.userAgent);
+if (RS3_IS_EDGE) console.log("RS-EQ: Edge rilevato - audio diretto, EQ staccato");
+
 try {
   var salvato = JSON.parse(localStorage.getItem("rs3_toni_salvataggio") || "{}");
   if (salvato.bassi !== undefined) RS3_BASSI = salvato.bassi;
@@ -38,7 +42,6 @@ function rsSalvaMemoria() {
       thr: RS3_COMP_THRESHOLD,
       ratio: RS3_COMP_RATIO
     }));
-    console.log("RS-EQ V380 - Salvato nel telefono!");
   } catch(e) {}
 }
 
@@ -61,6 +64,8 @@ function rsPrendiAudio() {
 }
 
 function rsCreaWebAudio() {
+  // SU EDGE NON CREARE MAI WEBAUDIO
+  if (RS3_IS_EDGE) return false;
   try {
     if (!rsPrendiAudio()) return false;
     if (rsCtx && rsGain) return true;
@@ -124,6 +129,11 @@ function rsCreaWebAudio() {
 
 function rsApplicaVolume() {
   if (!rsAudio) return;
+  if (RS3_IS_EDGE) {
+    // Su Edge volume diretto, come le altre radio
+    rsAudio.volume = Math.min(rsUltimoVolumeSito, 1);
+    return;
+  }
   const gainValore = (100 + RS3_VOLUME_EXTRA) / 100;
   if (rsGain && rsCtx) {
     rsAudio.volume = 1;
@@ -152,7 +162,9 @@ function rs3CreaPannelloToni() {
   var box = document.createElement("div");
   box.id = "rs3-toni-js";
   box.style.cssText = "text-align:center;padding:12px;background:#111;color:#fff;border:2px solid #ffd966;border-radius:12px;max-width:560px;margin:10px auto;";
-  box.innerHTML = '<b style="color:#ffd966">🎛️ TONI + COMPRESSORE RS3 - SOLO TU</b><br><br>' +
+  // Su Edge avvisa che i toni sono staccati
+  var notaEdge = RS3_IS_EDGE ? '<div style="color:#ff9f43;margin-bottom:8px">Su Edge i toni sono staccati per far sentire la radio diretta, come le altre radio.</div>' : '';
+  box.innerHTML = notaEdge + '<b style="color:#ffd966">🎛️ TONI + COMPRESSORE RS3 - SOLO TU</b><br><br>' +
     '<div style="text-align:left;max-width:420px;margin:0 auto">' +
     '🔊 <b>BASSI</b> <span style="color:#aaa">- 200 Hz - Botto</span><br>' +
     '<input type="range" id="rs3-bassi-js" min="-12" max="12" value="' + RS3_BASSI + '" style="width:85%"> <span id="v-bassi-js">' + RS3_BASSI + '</span><br><br>' +
@@ -185,6 +197,7 @@ function rs3CreaPannelloToni() {
     inp.addEventListener("input", function(e) {
       var v = Number(e.target.value);
       document.getElementById(idVal).innerText = v;
+      if (RS3_IS_EDGE) { rsSalvaMemoria(); return; }
       rsCreaWebAudio();
       if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
       if (filtro === "bassi") { RS3_BASSI = v; if (rsBassi) rsBassi.gain.value = v; }
@@ -210,9 +223,11 @@ function rs3CreaPannelloToni() {
       var v = Number(e.target.value);
       document.getElementById("v-vol-extra-js").innerText = v + "%";
       RS3_VOLUME_EXTRA = v - 100;
-      rsCreaWebAudio();
-      if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
-      rsApplicaVolume();
+      if (!RS3_IS_EDGE) {
+        rsCreaWebAudio();
+        if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+        rsApplicaVolume();
+      }
       rsSalvaMemoria();
     });
   }
@@ -221,11 +236,16 @@ function rs3CreaPannelloToni() {
 function rsInit() {
   rsPrendiAudio();
   if (rsAudio) {
-    rsAudio.addEventListener("play", () => {
-      rsCreaWebAudio();
-      if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
-      setTimeout(rsApplicaVolume, 300);
-    });
+    if (RS3_IS_EDGE) {
+      // Su Edge: niente EQ, volume diretto
+      rsAudio.volume = 1;
+    } else {
+      rsAudio.addEventListener("play", () => {
+        rsCreaWebAudio();
+        if (rsCtx && rsCtx.state === "suspended") rsCtx.resume();
+        setTimeout(rsApplicaVolume, 300);
+      });
+    }
   }
   rs3CreaPannelloToni();
 }
