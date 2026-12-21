@@ -14,7 +14,7 @@ let RS3_COMP_RELEASE = 0.25;
 let RS3_PASSWORD = "mli691h";
 
 // Se è Edge, niente WebAudio
-const RS3_IS_EDGE = /Edg\//.test(navigator.userAgent);
+const RS3_IS_EDGE = false;
 if (RS3_IS_EDGE) console.log("RS-EQ: Edge rilevato - audio diretto, EQ staccato");
 
 try {
