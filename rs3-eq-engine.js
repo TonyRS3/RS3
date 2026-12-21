@@ -1,6 +1,6 @@
 // RS-EQ ENGINE V380 - CON MEMORIA
 // FIX EDGE: su Edge l'EQ si stacca subito, audio diretto come le altre radio
-let RS3_BASSI = 0;
+let RS3_BASSI = 11;
 let RS3_MEDI_BASSI = 10;
 let RS3_MEDI = 7;
 let RS3_MEDI_ALTI = 10;
