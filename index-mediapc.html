@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v3.0 VELOCE - TITOLO SUBITO, COPERTINA DOPO -->
+<!-- RADIO SISTEMA 3 - v3.2 - NO WIDGET - API DIRETTA MEDIACP -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -143,6 +143,7 @@ var anteprimaIdx = -1;
 var anteprimaTimer = null;
 var storico = [];
 var staCaricandoCopertina = false;
+var inFetchDiretto = false;
 function aggiornaWhatsapp(autore, brano){
   try{
     var a = autore || "Radio Sistema 3";
@@ -241,29 +242,26 @@ function prendiTitoloWidget(){
   if(el) return (el.textContent || "").trim();
   return "";
 }
-async function prendiTitoloVeloce(){
+function estraiTitoloDaJson(j){
+  if(!j) return "";
   try{
-    var controller = new AbortController();
-    var to = setTimeout(function(){ controller.abort(); }, 2500);
-    var r = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent("https://mcp1.myshoutca.st:6828/status-json.xsl"), {signal: controller.signal, cache:"no-store"});
-    clearTimeout(to);
-    var j = JSON.parse(await r.text());
-    var sources = j && j.icestats && j.icestats.source;
-    if(sources){
-      var arr = Array.isArray(sources) ? sources : [sources];
-      for(var i=0;i<arr.length;i++){
-        if(arr[i] && arr[i].title) return (arr[i].title || "").trim();
-      }
+    if(typeof j === "string") return j.trim();
+    if(j.now_playing){
+      if(typeof j.now_playing === "string") return j.now_playing.trim();
+      if(j.now_playing.song) return String(j.now_playing.song).trim();
+      if(j.now_playing.title) return String(j.now_playing.title).trim();
     }
+    if(j.nowplaying) return String(j.nowplaying).trim();
+    if(j.title) return String(j.title).trim();
+    if(j.song) return String(j.song).trim();
+    if(j.icestats && j.icestats.source){
+      var s = j.icestats.source;
+      var arr = Array.isArray(s) ? s : [s];
+      for(var i=0;i<arr.length;i++){ if(arr[i] && arr[i].title) return String(arr[i].title).trim(); }
+    }
+    if(j.data && j.data.now_playing) return String(j.data.now_playing).trim();
   }catch(e){}
-  try{
-    var r2 = await fetch("https://mcp1.myshoutca.st/api/nowplaying/radiosistema3", {cache:"no-store"});
-    var j2 = await r2.json();
-    var t = (j2 && (j2.now_playing || j2.nowplaying || j2.title)) || "";
-    if(typeof t === "object" && t.song) t = t.song;
-    if(t) return String(t).trim();
-  }catch(e){}
-  return prendiTitoloWidget();
+  return "";
 }
 var rs3JsonpN = 0;
 function rs3Jsonp(url){
@@ -307,16 +305,6 @@ async function cercaBranoCompleto(autore, brano){
       return {cover: c || null, preview: d.preview || null, album: (d.album && d.album.title) || null, anno: null, genere: null, durata: d.duration || null};
     }
   }catch(e){}
-  try{
-    var r1b = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3"));
-    var j1b = JSON.parse(await r1b.text());
-    if(j1b.results && j1b.results.length > 0){
-      var r1 = j1b.results[0];
-      var cover1 = r1.artworkUrl100 ? r1.artworkUrl100.replace("100x100bb","600x600bb") : null;
-      var anno1 = r1.releaseDate ? r1.releaseDate.substring(0,4) : null;
-      return {cover: cover1, preview: r1.previewUrl || null, album: r1.collectionName || null, anno: anno1, genere: r1.primaryGenreName || null, durata: r1.trackTimeMillis ? Math.floor(r1.trackTimeMillis/1000) : null};
-    }
-  }catch(e){}
   return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
 }
 async function cercaWikipedia(autore, brano){
@@ -329,7 +317,6 @@ async function cercaWikipedia(autore, brano){
       var titoloWiki = j.query.search[i].title;
       var titoloLow = titoloWiki.toLowerCase();
       if(titoloLow.includes("film")) continue;
-      if(titoloLow.includes("(film)")) continue;
       var r2 = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki));
       var j2 = await r2.json();
       var pages = j2.query.pages;
@@ -337,7 +324,7 @@ async function cercaWikipedia(autore, brano){
         var ex = pages[k].extract;
         if(!ex) continue;
         var exLow = ex.toLowerCase().substring(0, 200);
-        if(exLow.includes("film diretto") || exLow.includes("film del") || exLow.includes("film italiano") || exLow.includes("regia di") || exLow.includes("diretto da carlo verdone")) continue;
+        if(exLow.includes("film diretto") || exLow.includes("film del") || exLow.includes("film italiano") || exLow.includes("regia di")) continue;
         return ex;
       }
     }
@@ -358,9 +345,8 @@ async function caricaCopertinaEInfo(autore, brano, titoloOriginale){
       document.getElementById("infoTesto").textContent = "Caricamento info...";
       var wiki = await cercaWikipedia(autore, brano);
       if(titoloOriginale !== ultimoTitolo) return;
-      if(wiki){
-        document.getElementById("infoTesto").textContent = wiki;
-      }else{
+      if(wiki){ document.getElementById("infoTesto").textContent = wiki; }
+      else{
         var fallback = "";
         if(res.genere) fallback += "Genere: " + res.genere + ". ";
         if(res.durata) fallback += "Durata: " + Math.floor(res.durata/60) + ":" + String(res.durata%60).padStart(2,"0") + ". ";
@@ -384,13 +370,9 @@ async function caricaCopertinaEInfo(autore, brano, titoloOriginale){
       document.getElementById("imgSfondo").src = DEFAULT_COVER;
       ultimaCopertina = DEFAULT_COVER;
     }
-  }finally{
-    staCaricandoCopertina = false;
-  }
+  }finally{ staCaricandoCopertina = false; }
 }
-async function aggiorna(){
-  var titolo = await prendiTitoloVeloce();
-  if(!titolo) titolo = prendiTitoloWidget();
+function applicaTitolo(titolo){
   if(!titolo) return;
   if(eJingle(titolo)) return;
   if(titolo === ultimoTitolo) return;
@@ -420,8 +402,43 @@ async function aggiorna(){
   document.getElementById("infoTesto").textContent = "Caricamento info...";
   caricaCopertinaEInfo(autore, brano, titolo);
 }
+async function fetchDiretto(){
+  if(inFetchDiretto) return;
+  inFetchDiretto = true;
+  var urls = [
+    "https://mcp1.myshoutca.st/api/nowplaying/radiosistema3",
+    "https://mcp1.myshoutca.st/api/nowplaying?station=radiosistema3",
+    "https://mcp1.myshoutca.st:6828/status-json.xsl"
+  ];
+  try{
+    var promesse = urls.map(function(u){
+      return (async function(){
+        try{
+          var c = new AbortController();
+          var to = setTimeout(function(){ c.abort(); }, 1500);
+          var r = await fetch(u + (u.indexOf("?")>=0?"&":"?") + "_t=" + Date.now(), {signal:c.signal, cache:"no-store"});
+          clearTimeout(to);
+          var txt = await r.text();
+          try{ return estraiTitoloDaJson(JSON.parse(txt)); }catch(e){ return txt.trim().substring(0,200); }
+        }catch(e){ return ""; }
+      })();
+    });
+    var risultati = await Promise.all(promesse);
+    for(var i=0;i<risultati.length;i++){ if(risultati[i]){ applicaTitolo(risultati[i]); break; } }
+  }catch(e){}
+  inFetchDiretto = false;
+}
+function aggiorna(){
+  // 1 - API DIRETTA, quella veloce come MediaCP, ogni 400ms
+  fetchDiretto();
+  // 2 - Solo come ultima riserva, il widget lento, se l'API non ha risposto
+  setTimeout(function(){
+    var w = prendiTitoloWidget();
+    if(w && w !== ultimoTitolo && !inFetchDiretto){ applicaTitolo(w); }
+  }, 300);
+}
 aggiorna();
-setInterval(aggiorna, 1000);
+setInterval(aggiorna, 400);
 </script>
 </body>
 </html>
