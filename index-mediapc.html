@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v3.4 - TITOLO SUBITO + INFO DOPO -->
+<!-- RADIO SISTEMA 3 - v3.7 - TITOLO+COPERTINA SUBITO, INFO DOPO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -134,7 +134,6 @@ audio{display:none}
 var LIVE_URL = "https://mcp1.myshoutca.st/stream/radiosistema3";
 var DEFAULT_COVER = "RADIO%20SISTEMA%203.jpeg";
 var ultimoTitolo = "";
-var ultimaCopertina = "";
 var audio = document.getElementById("audio");
 var btn = document.getElementById("btnPlay");
 var inPlay = false;
@@ -142,19 +141,17 @@ var inAnteprima = false;
 var anteprimaIdx = -1;
 var anteprimaTimer = null;
 var storico = [];
+var timerInfo = null;
 function aggiornaWhatsapp(autore, brano){
   try{
     var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
     document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
   }catch(e){}
 }
-try{
-  document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href);
-}catch(e){}
+try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href); }catch(e){}
 function fermaAnteprimaERiprendiOnda(){
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
-  anteprimaTimer = null;
-  inAnteprima = false; anteprimaIdx = -1;
+  anteprimaTimer = null; inAnteprima = false; anteprimaIdx = -1;
   audio.src = LIVE_URL;
   if(inPlay){ audio.play(); btn.textContent = "⏸"; } else { btn.textContent = "▶"; }
   renderStorico();
@@ -238,14 +235,10 @@ function rs3Jsonp(url){
 async function fetchConTimeout(url, ms){
   var c = new AbortController();
   var to = setTimeout(function(){ c.abort(); }, ms);
-  try{
-    var r = await fetch(url, {signal:c.signal, cache:"no-store"});
-    clearTimeout(to);
-    return r;
-  }catch(e){ clearTimeout(to); throw e; }
+  try{ var r = await fetch(url, {signal:c.signal, cache:"no-store"}); clearTimeout(to); return r; }catch(e){ clearTimeout(to); throw e; }
 }
-// 2 - COPERTINA, DOPO IL TITOLO, IN SFONDO
-async function caricaCopertinaSfondo(autore, brano, titoloOriginale){
+// COPERTINA SUBITO CON TITOLO - NON ASPETTA INFO
+async function caricaCopertinaSubito(autore, brano, titoloOriginale){
   try{
     var query = (autore + " " + brano).trim();
     var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=1");
@@ -256,31 +249,25 @@ async function caricaCopertinaSfondo(autore, brano, titoloOriginale){
       if(cover){
         document.getElementById("copertinaGrande").src = cover;
         document.getElementById("imgSfondo").src = cover;
-        ultimaCopertina = cover;
         if(storico.length && storico[0].brano===brano){ storico[0].cover = cover; storico[0].preview = r0.previewUrl||null; }
         renderStorico();
       }
-      try{
-        document.getElementById("infoAlbumRiga").textContent = r0.collectionName ? "💿 " + r0.collectionName + (r0.releaseDate ? " (" + r0.releaseDate.substring(0,4) + ")" : "") : "";
-      }catch(e){}
+      try{ document.getElementById("infoAlbumRiga").textContent = r0.collectionName ? "💿 " + r0.collectionName + (r0.releaseDate ? " (" + r0.releaseDate.substring(0,4) + ")" : "") : ""; }catch(e){}
     }
   }catch(e){}
-  // 3 - INFO BRANO DOPO LA COPERTINA, ANCHE SE ARRIVA DOPO NON È UN PROBLEMA
-  caricaInfoSfondo(autore, brano, titoloOriginale);
 }
-// 3 - INFO BRANO (WIKIPEDIA) DOPO TUTTO, NON BLOCCA NIENTE
-async function caricaInfoSfondo(autore, brano, titoloOriginale){
+// INFO SOLO DOPO, DA SOLA, ANCHE SE ARRIVA DOPO NON E UN PROBLEMA
+async function caricaInfoDopo(autore, brano, titoloOriginale){
   try{
-    if(titoloOriginale !== ultimoTitolo) return;
     document.getElementById("infoTesto").textContent = "Caricamento info...";
     var q = (autore + " " + brano + " canzone singolo").trim();
     var r = await fetchConTimeout("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=5", 3000);
-    var j = await r.json();
+    var jj = await r.json();
     if(titoloOriginale !== ultimoTitolo) return;
-    if(!j.query || !j.query.search || !j.query.search.length){ document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3."; return; }
-    for(var i=0;i<j.query.search.length;i++){
+    if(!jj.query || !jj.query.search || !jj.query.search.length){ document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3."; return; }
+    for(var i=0;i<jj.query.search.length;i++){
       if(titoloOriginale !== ultimoTitolo) return;
-      var titoloWiki = j.query.search[i].title;
+      var titoloWiki = jj.query.search[i].title;
       if(titoloWiki.toLowerCase().includes("film")) continue;
       var r2 = await fetchConTimeout("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki), 3000);
       var j2 = await r2.json();
@@ -305,6 +292,7 @@ function applicaTitolo(titolo){
   if(eJingle(titolo)) return;
   if(titolo === ultimoTitolo) return;
   ultimoTitolo = titolo;
+  if(timerInfo) clearTimeout(timerInfo);
   if(eClassifica(titolo)){
     document.getElementById("titoloBrano").textContent = "Classifica Radio Sistema 3";
     document.getElementById("autoreBrano").textContent = "Radio Sistema 3";
@@ -319,7 +307,7 @@ function applicaTitolo(titolo){
   var parti = titolo.split(" - ");
   var autore = parti.length>1 ? parti[0] : "Radio Sistema 3";
   var brano = parti.length>1 ? parti.slice(1).join(" - ") : titolo;
-  // 1 - TITOLO SUBITO, 3 SECONDI, NON ASPETTA NIENTE
+  // 1 - TITOLO SUBITO, 2 SECONDI
   document.getElementById("titoloBrano").textContent = brano;
   document.getElementById("autoreBrano").textContent = autore;
   document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
@@ -330,29 +318,21 @@ function applicaTitolo(titolo){
   storico.unshift({autore:autore, brano:brano, cover:DEFAULT_COVER, preview:null, ora:ora});
   if(storico.length>5) storico = storico.slice(0,5);
   renderStorico();
-  // 2 - POI COPERTINA, 3 - POI INFO, IN SFONDO
-  caricaCopertinaSfondo(autore, brano, titolo);
+  // 2 - COPERTINA SUBITO CON TITOLO, NON ASPETTA INFO
+  caricaCopertinaSubito(autore, brano, titolo);
+  // 3 - INFO DOPO, DA SOLA, DOPO 4 SECONDI
+  timerInfo = setTimeout(function(){ caricaInfoDopo(autore, brano, titolo); }, 4000);
 }
 async function fetchDiretto(){
-  var urls = [
-    "https://mcp1.myshoutca.st/api/nowplaying/radiosistema3",
-    "https://mcp1.myshoutca.st/api/nowplaying?station=radiosistema3"
-  ];
   try{
-    var promesse = urls.map(function(u){
-      return (async function(){
-        try{
-          var c = new AbortController();
-          var to = setTimeout(function(){ c.abort(); }, 1200);
-          var r = await fetch(u + (u.indexOf("?")>=0?"&":"?") + "_t=" + Date.now(), {signal:c.signal, cache:"no-store"});
-          clearTimeout(to);
-          var txt = await r.text();
-          try{ return estraiTitoloDaJson(JSON.parse(txt)); }catch(e){ return txt.trim().substring(0,200); }
-        }catch(e){ return ""; }
-      })();
-    });
-    var risultati = await Promise.all(promesse);
-    for(var i=0;i<risultati.length;i++){ if(risultati[i]){ applicaTitolo(risultati[i]); break; } }
+    var c = new AbortController();
+    var to = setTimeout(function(){ c.abort(); }, 1200);
+    var r = await fetch("https://mcp1.myshoutca.st/api/nowplaying/radiosistema3?_t=" + Date.now(), {signal:c.signal, cache:"no-store"});
+    clearTimeout(to);
+    var txt = await r.text();
+    var t = "";
+    try{ t = estraiTitoloDaJson(JSON.parse(txt)); }catch(e){ t = txt.trim().substring(0,200); }
+    if(t) applicaTitolo(t);
   }catch(e){}
 }
 function aggiorna(){
