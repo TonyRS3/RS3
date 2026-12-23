@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v3.2 - NO WIDGET - API DIRETTA MEDIACP -->
+<!-- RADIO SISTEMA 3 - v3.3 - ULTRA VELOCE - TITOLO SUBITO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -142,40 +142,28 @@ var inAnteprima = false;
 var anteprimaIdx = -1;
 var anteprimaTimer = null;
 var storico = [];
-var staCaricandoCopertina = false;
-var inFetchDiretto = false;
 function aggiornaWhatsapp(autore, brano){
   try{
-    var a = autore || "Radio Sistema 3";
-    var b = brano || "Radio Sistema 3";
-    var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + b + " - " + a + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
+    var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
     document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
   }catch(e){}
 }
 try{
-  var qrImg = document.getElementById("qrImg");
-  qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href);
+  document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href);
 }catch(e){}
 function fermaAnteprimaERiprendiOnda(){
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
   anteprimaTimer = null;
-  inAnteprima = false;
-  anteprimaIdx = -1;
+  inAnteprima = false; anteprimaIdx = -1;
   audio.src = LIVE_URL;
-  if(inPlay){ audio.play(); btn.textContent = "⏸"; }
-  else{ btn.textContent = "▶"; }
+  if(inPlay){ audio.play(); btn.textContent = "⏸"; } else { btn.textContent = "▶"; }
   renderStorico();
 }
 function avviaAnteprima(idx){
-  var s = storico[idx];
-  if(!s || !s.preview) return;
+  var s = storico[idx]; if(!s || !s.preview) return;
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
-  inAnteprima = true;
-  anteprimaIdx = idx;
-  audio.src = s.preview;
-  audio.play();
-  inPlay = true;
-  btn.textContent = "⏸";
+  inAnteprima = true; anteprimaIdx = idx;
+  audio.src = s.preview; audio.play(); inPlay = true; btn.textContent = "⏸";
   renderStorico();
   anteprimaTimer = setTimeout(function(){ fermaAnteprimaERiprendiOnda(); }, 30000);
 }
@@ -187,11 +175,7 @@ btn.onclick = function(){
 };
 var volSlider = document.getElementById("volumeSlider");
 var volLabel = document.getElementById("volumeLabel");
-volSlider.oninput = function(){
-  var v = parseInt(volSlider.value, 10);
-  audio.volume = v / 100;
-  volLabel.textContent = v + "%";
-};
+volSlider.oninput = function(){ var v = parseInt(volSlider.value,10); audio.volume = v/100; volLabel.textContent = v + "%"; };
 function renderStorico(){
   var lista = document.getElementById("storicoLista");
   if(!storico.length){ lista.innerHTML = '<div class="storicoVuoto">Nessun brano ancora</div>'; return; }
@@ -200,33 +184,15 @@ function renderStorico(){
     var s = storico[i];
     var isCurr = (i===0);
     var isPrev = (inAnteprima && anteprimaIdx===i);
-    var playIcon = isPrev ? "⏸" : "▶";
-    html += '<div class="storicoItem">'
-      + '<img class="storicoCover" src="' + s.cover + '" alt="">'
-      + '<div class="storicoInfo"><div class="storicoBrano">' + s.brano + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div>'
-      + '<div class="storicoAutore">' + s.autore + '</div>'
-      + '<div class="storicoOra">' + s.ora + '</div></div>'
-      + '<button class="storicoPlay" data-idx="' + i + '">' + playIcon + '</button>'
-      + '</div>';
+    html += '<div class="storicoItem"><img class="storicoCover" src="' + s.cover + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + s.brano + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoAutore">' + s.autore + '</div><div class="storicoOra">' + s.ora + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
   }
   lista.innerHTML = html;
   var btns = lista.querySelectorAll(".storicoPlay");
-  for(var k=0;k<btns.length;k++){
-    (function(b){
-      b.onclick = function(){
-        var idx = parseInt(b.getAttribute("data-idx"), 10);
-        if(inAnteprima && anteprimaIdx===idx){ fermaAnteprimaERiprendiOnda(); }
-        else{ avviaAnteprima(idx); }
-      };
-    })(btns[k]);
-  }
+  for(var k=0;k<btns.length;k++){ (function(b){ b.onclick = function(){ var idx = parseInt(b.getAttribute("data-idx"),10); if(inAnteprima && anteprimaIdx===idx){ fermaAnteprimaERiprendiOnda(); } else { avviaAnteprima(idx); } }; })(btns[k]); }
 }
-function eClassifica(t){
-  var s = (t||"").toLowerCase();
-  return s.includes("classifica") || s.includes("chart") || s.includes("top 20") || s.includes("top 40");
-}
+function eClassifica(t){ var s=(t||"").toLowerCase(); return s.includes("classifica")||s.includes("chart")||s.includes("top 20")||s.includes("top 40"); }
 function eJingle(t){
-  var s = (t||"").toLowerCase().trim();
+  var s=(t||"").toLowerCase().trim();
   if(eClassifica(t)) return false;
   if(s.includes("radiosistema")) return true;
   if(s.includes("radio sistema")) return true;
@@ -239,26 +205,18 @@ function eJingle(t){
 }
 function prendiTitoloWidget(){
   var el = document.getElementById("widgetTitolo");
-  if(el) return (el.textContent || "").trim();
+  if(el) return (el.textContent||"").trim();
   return "";
 }
 function estraiTitoloDaJson(j){
   if(!j) return "";
   try{
-    if(typeof j === "string") return j.trim();
-    if(j.now_playing){
-      if(typeof j.now_playing === "string") return j.now_playing.trim();
-      if(j.now_playing.song) return String(j.now_playing.song).trim();
-      if(j.now_playing.title) return String(j.now_playing.title).trim();
-    }
+    if(typeof j==="string") return j.trim();
+    if(j.now_playing){ if(typeof j.now_playing==="string") return j.now_playing.trim(); if(j.now_playing.song) return String(j.now_playing.song).trim(); if(j.now_playing.title) return String(j.now_playing.title).trim(); }
     if(j.nowplaying) return String(j.nowplaying).trim();
     if(j.title) return String(j.title).trim();
     if(j.song) return String(j.song).trim();
-    if(j.icestats && j.icestats.source){
-      var s = j.icestats.source;
-      var arr = Array.isArray(s) ? s : [s];
-      for(var i=0;i<arr.length;i++){ if(arr[i] && arr[i].title) return String(arr[i].title).trim(); }
-    }
+    if(j.icestats && j.icestats.source){ var s=j.icestats.source; var arr=Array.isArray(s)?s:[s]; for(var i=0;i<arr.length;i++){ if(arr[i] && arr[i].title) return String(arr[i].title).trim(); } }
     if(j.data && j.data.now_playing) return String(j.data.now_playing).trim();
   }catch(e){}
   return "";
@@ -270,107 +228,36 @@ function rs3Jsonp(url){
     var nome = "rs3cb" + rs3JsonpN + "_" + Date.now();
     var fatto = false;
     var script = document.createElement("script");
-    var to = setTimeout(function(){ if(fatto) return; fatto = true; try{ delete window[nome]; }catch(e){} try{ script.remove(); }catch(e){} resolve(null); }, 8000);
-    window[nome] = function(data){
-      if(fatto) return;
-      fatto = true;
-      clearTimeout(to);
-      try{ delete window[nome]; }catch(e){}
-      try{ script.remove(); }catch(e){}
-      resolve(data);
-    };
-    script.onerror = function(){ if(fatto) return; fatto = true; clearTimeout(to); try{ delete window[nome]; }catch(e){} try{ script.remove(); }catch(e){} resolve(null); };
-    script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + nome;
+    var to = setTimeout(function(){ if(fatto) return; fatto=true; try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(null); }, 2500);
+    window[nome] = function(data){ if(fatto) return; fatto=true; clearTimeout(to); try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(data); };
+    script.onerror = function(){ if(fatto) return; fatto=true; clearTimeout(to); try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(null); };
+    script.src = url + (url.indexOf("?")>=0 ? "&" : "?") + "callback=" + nome;
     document.head.appendChild(script);
   });
 }
-async function cercaBranoCompleto(autore, brano){
-  var query = (autore + " " + brano).trim();
-  if(!query) return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
+// COPERTINA IN SFONDO, NON BLOCCA MAI IL TITOLO
+async function caricaCopertinaSfondo(autore, brano, titoloOriginale){
   try{
-    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3");
-    if(j && j.results && j.results.length > 0){
+    var query = (autore + " " + brano).trim();
+    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=1");
+    if(titoloOriginale !== ultimoTitolo) return;
+    if(j && j.results && j.results.length>0){
       var r0 = j.results[0];
       var cover = r0.artworkUrl100 ? r0.artworkUrl100.replace("100x100bb","600x600bb") : null;
-      var anno = r0.releaseDate ? r0.releaseDate.substring(0,4) : null;
-      var durata = r0.trackTimeMillis ? Math.floor(r0.trackTimeMillis/1000) : null;
-      return {cover: cover, preview: r0.previewUrl || null, album: r0.collectionName || null, anno: anno, genere: r0.primaryGenreName || null, durata: durata};
+      if(cover){
+        document.getElementById("copertinaGrande").src = cover;
+        document.getElementById("imgSfondo").src = cover;
+        ultimaCopertina = cover;
+        var ora = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+        if(storico.length && storico[0].brano===brano){ storico[0].cover = cover; storico[0].preview = r0.previewUrl||null; }
+        renderStorico();
+      }
+      try{
+        document.getElementById("infoAlbumRiga").textContent = r0.collectionName ? "💿 " + r0.collectionName + (r0.releaseDate ? " (" + r0.releaseDate.substring(0,4) + ")" : "") : "";
+        document.getElementById("infoTesto").textContent = r0.primaryGenreName ? "Genere: " + r0.primaryGenreName + "." : "In onda su Radio Sistema 3.";
+      }catch(e){}
     }
   }catch(e){}
-  try{
-    var j2 = await rs3Jsonp("https://api.deezer.com/search?q=" + encodeURIComponent(query) + "&limit=3&output=jsonp");
-    if(j2 && j2.data && j2.data.length > 0){
-      var d = j2.data[0];
-      var c = d.cover_xl || d.cover_big || (d.album && d.album.cover_xl);
-      return {cover: c || null, preview: d.preview || null, album: (d.album && d.album.title) || null, anno: null, genere: null, durata: d.duration || null};
-    }
-  }catch(e){}
-  return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
-}
-async function cercaWikipedia(autore, brano){
-  try{
-    var q = (autore + " " + brano + " canzone singolo").trim();
-    var r = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=5");
-    var j = await r.json();
-    if(!j.query || !j.query.search || !j.query.search.length) return null;
-    for(var i=0;i<j.query.search.length;i++){
-      var titoloWiki = j.query.search[i].title;
-      var titoloLow = titoloWiki.toLowerCase();
-      if(titoloLow.includes("film")) continue;
-      var r2 = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki));
-      var j2 = await r2.json();
-      var pages = j2.query.pages;
-      for(var k in pages){
-        var ex = pages[k].extract;
-        if(!ex) continue;
-        var exLow = ex.toLowerCase().substring(0, 200);
-        if(exLow.includes("film diretto") || exLow.includes("film del") || exLow.includes("film italiano") || exLow.includes("regia di")) continue;
-        return ex;
-      }
-    }
-  }catch(e){}
-  return null;
-}
-async function caricaCopertinaEInfo(autore, brano, titoloOriginale){
-  if(staCaricandoCopertina) return;
-  staCaricandoCopertina = true;
-  try{
-    var res = await cercaBranoCompleto(autore, brano);
-    if(titoloOriginale !== ultimoTitolo) return;
-    try{
-      document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
-      var albumTxt = "";
-      if(res.album) albumTxt = "💿 " + res.album + (res.anno ? " (" + res.anno + ")" : "");
-      document.getElementById("infoAlbumRiga").textContent = albumTxt;
-      document.getElementById("infoTesto").textContent = "Caricamento info...";
-      var wiki = await cercaWikipedia(autore, brano);
-      if(titoloOriginale !== ultimoTitolo) return;
-      if(wiki){ document.getElementById("infoTesto").textContent = wiki; }
-      else{
-        var fallback = "";
-        if(res.genere) fallback += "Genere: " + res.genere + ". ";
-        if(res.durata) fallback += "Durata: " + Math.floor(res.durata/60) + ":" + String(res.durata%60).padStart(2,"0") + ". ";
-        if(!fallback) fallback = "Nessuna informazione trovata per questo brano.";
-        document.getElementById("infoTesto").textContent = fallback;
-      }
-    }catch(e){}
-    var ora = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-    var cover = res.cover || DEFAULT_COVER;
-    storico.unshift({autore: autore, brano: brano, cover: cover, preview: res.preview, ora: ora});
-    if(storico.length > 5) storico = storico.slice(0, 5);
-    renderStorico();
-    if(res.cover){
-      if(res.cover !== ultimaCopertina){
-        ultimaCopertina = res.cover;
-        document.getElementById("copertinaGrande").src = res.cover;
-        document.getElementById("imgSfondo").src = res.cover;
-      }
-    } else {
-      document.getElementById("copertinaGrande").src = DEFAULT_COVER;
-      document.getElementById("imgSfondo").src = DEFAULT_COVER;
-      ultimaCopertina = DEFAULT_COVER;
-    }
-  }finally{ staCaricandoCopertina = false; }
 }
 function applicaTitolo(titolo){
   if(!titolo) return;
@@ -382,40 +269,41 @@ function applicaTitolo(titolo){
     document.getElementById("autoreBrano").textContent = "Radio Sistema 3";
     document.getElementById("copertinaGrande").src = DEFAULT_COVER;
     document.getElementById("imgSfondo").src = DEFAULT_COVER;
-    ultimaCopertina = DEFAULT_COVER;
-    try{
-      document.getElementById("infoBranoRiga").textContent = "🎵 Classifica Radio Sistema 3";
-      document.getElementById("infoAlbumRiga").textContent = "";
-      document.getElementById("infoTesto").textContent = "La classifica di Radio Sistema 3, i brani più votati e più ascoltati.";
-    }catch(e){}
-    aggiornaWhatsapp("Radio Sistema 3", "Classifica Radio Sistema 3");
+    document.getElementById("infoBranoRiga").textContent = "🎵 Classifica Radio Sistema 3";
+    document.getElementById("infoAlbumRiga").textContent = "";
+    document.getElementById("infoTesto").textContent = "La classifica di Radio Sistema 3.";
+    aggiornaWhatsapp("Radio Sistema 3","Classifica Radio Sistema 3");
     return;
   }
   var parti = titolo.split(" - ");
-  var autore = parti.length > 1 ? parti[0] : "Radio Sistema 3";
-  var brano = parti.length > 1 ? parti.slice(1).join(" - ") : titolo;
+  var autore = parti.length>1 ? parti[0] : "Radio Sistema 3";
+  var brano = parti.length>1 ? parti.slice(1).join(" - ") : titolo;
+  // TITOLO SUBITO, NON ASPETTA NIENTE
   document.getElementById("titoloBrano").textContent = brano;
   document.getElementById("autoreBrano").textContent = autore;
-  aggiornaWhatsapp(autore, brano);
   document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
   document.getElementById("infoAlbumRiga").textContent = "";
-  document.getElementById("infoTesto").textContent = "Caricamento info...";
-  caricaCopertinaEInfo(autore, brano, titolo);
+  document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3.";
+  aggiornaWhatsapp(autore, brano);
+  // Storico subito con copertina di default, poi si aggiorna da sola
+  var ora = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+  storico.unshift({autore:autore, brano:brano, cover:DEFAULT_COVER, preview:null, ora:ora});
+  if(storico.length>5) storico = storico.slice(0,5);
+  renderStorico();
+  // Copertina in sfondo, se è lenta non blocca
+  caricaCopertinaSfondo(autore, brano, titolo);
 }
 async function fetchDiretto(){
-  if(inFetchDiretto) return;
-  inFetchDiretto = true;
   var urls = [
     "https://mcp1.myshoutca.st/api/nowplaying/radiosistema3",
-    "https://mcp1.myshoutca.st/api/nowplaying?station=radiosistema3",
-    "https://mcp1.myshoutca.st:6828/status-json.xsl"
+    "https://mcp1.myshoutca.st/api/nowplaying?station=radiosistema3"
   ];
   try{
     var promesse = urls.map(function(u){
       return (async function(){
         try{
           var c = new AbortController();
-          var to = setTimeout(function(){ c.abort(); }, 1500);
+          var to = setTimeout(function(){ c.abort(); }, 1200);
           var r = await fetch(u + (u.indexOf("?")>=0?"&":"?") + "_t=" + Date.now(), {signal:c.signal, cache:"no-store"});
           clearTimeout(to);
           var txt = await r.text();
@@ -426,19 +314,15 @@ async function fetchDiretto(){
     var risultati = await Promise.all(promesse);
     for(var i=0;i<risultati.length;i++){ if(risultati[i]){ applicaTitolo(risultati[i]); break; } }
   }catch(e){}
-  inFetchDiretto = false;
 }
 function aggiorna(){
-  // 1 - API DIRETTA, quella veloce come MediaCP, ogni 400ms
   fetchDiretto();
-  // 2 - Solo come ultima riserva, il widget lento, se l'API non ha risposto
-  setTimeout(function(){
-    var w = prendiTitoloWidget();
-    if(w && w !== ultimoTitolo && !inFetchDiretto){ applicaTitolo(w); }
-  }, 300);
+  // Widget solo come riserva, non aspetta
+  var w = prendiTitoloWidget();
+  if(w) applicaTitolo(w);
 }
 aggiorna();
-setInterval(aggiorna, 400);
+setInterval(aggiorna, 300);
 </script>
 </body>
 </html>
