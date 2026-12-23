@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADIO SISTEMA 3 - NUOVO</title>
+<style>
+body{margin:0;color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;position:relative;overflow-x:hidden;background:#0b1020;padding-bottom:56px;box-sizing:border-box}
+#sfondo-sfuocato{position:fixed;inset:0;z-index:0;overflow:hidden}
+#sfondo-sfuocato img{width:100%;height:100%;object-fit:cover;filter:blur(38px) brightness(1.15) saturate(1.35);transform:scale(1.3)}
+#velo{position:fixed;inset:0;z-index:1;background:rgba(5,5,20,.30)}
+.contenuto{position:relative;z-index:2}
+.top{padding:22px 10px 6px}
+h1{margin:10px 0 2px;font-size:28px;letter-spacing:2px}
+p{margin:0;opacity:.8}
+#whatsappRow{margin:12px 0 0}
+#whatsappShare{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;font-weight:900;padding:8px 14px;border-radius:20px;text-decoration:none;font-size:14px}
+#whatsappShare img{width:22px;height:22px;display:block}
+.player-wrap{max-width:760px;margin:20px auto;padding:0 12px}
+#coverWrap{position:relative;width:100%;max-width:420px;margin:0 auto}
+#copertinaGrande{width:100%;max-width:420px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;display:block;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#titoloBrano{margin:16px 0 2px;font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9);line-height:1.15}
+#autoreBrano{margin:0 0 14px;color:#FFD34D;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9)}
+#btnPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:30px;cursor:pointer;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+#btnPlay:hover{background:rgba(0,0,0,.60)}
+#volumeRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 2px;max-width:420px}
+#volumeRow span{font-size:18px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#volumeSlider{-webkit-appearance:none;appearance:none;flex:1;max-width:260px;height:4px;background:rgba(255,255,255,.9);border-radius:2px;outline:none;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#volumeSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+#volumeSlider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+#volumeLabel{font-size:14px;font-weight:bold;min-width:42px;text-align:left;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#colSinistra{display:none}
+#colDestra{max-width:760px;margin:0 auto;padding:0 12px;box-sizing:border-box}
+#storicoWrap{display:none}
+#storicoTitolo{text-align:center;color:#FFD34D;font-size:15px;font-weight:900;letter-spacing:1px;margin:1px 0 5px}
+.storicoItem{display:flex;align-items:center;gap:7px;padding:5px 3px;border-bottom:1px solid rgba(255,255,255,.12)}
+.storicoItem:last-child{border-bottom:none}
+.storicoCover{width:32px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.storicoInfo{flex:1;min-width:0}
+.storicoBrano{color:#fff;font-weight:900;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.storicoAutore{color:#FFD34D;font-weight:700;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.storicoOra{color:#fff;font-size:11px;opacity:.85}
+.storicoBadge{background:#FFD34D;color:#0a1e35;font-size:8px;font-weight:900;padding:1px 5px;border-radius:8px;margin-left:5px;vertical-align:middle}
+.storicoPlay{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:2px solid #FFD34D;background:transparent;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.storicoVuoto{text-align:center;opacity:.7;font-size:13px;padding:8px 0}
+#qrWrap{margin:18px auto;padding:14px 12px;background:#0a1e35;border:2px solid #FFD34D;border-radius:14px;text-align:center;box-sizing:border-box}
+#qrTitolo{color:#FFD34D;font-size:17px;font-weight:900;letter-spacing:1px;margin:2px 0 8px}
+#qrTesto{color:#fff;font-size:14px;line-height:1.4;margin:0 0 12px}
+#qrBox{background:#fff;border-radius:10px;padding:10px;display:inline-block}
+#qrImg{width:170px;height:170px;display:block}
+#qrSotto{color:#fff;font-size:13px;line-height:1.4;margin:10px 0 0;opacity:.9}
+@media(min-width:1000px){
+  #colSinistra{display:flex;position:absolute;top:22px;left:12px;width:470px;margin:0;padding:0;z-index:2;text-align:left;align-items:flex-start;gap:10px}
+  #logoFuori{width:140px;height:auto;object-fit:contain;display:block;margin:0;border-radius:10px;flex-shrink:0}
+  #infoWrap{flex:1;padding:10px 10px;background:#0a1e35;border:2px solid #FFD34D;border-radius:12px;text-align:left;box-sizing:border-box}
+  #infoTitoloHead{text-align:center;color:#FFD34D;font-size:15px;font-weight:900;letter-spacing:1px;margin:1px 0 8px}
+  #infoBranoRiga{color:#fff;font-weight:900;font-size:13px;line-height:1.3;margin:0 0 6px}
+  #infoAlbumRiga{color:#FFD34D;font-weight:700;font-size:12px;line-height:1.3;margin:0 0 8px}
+  #infoTesto{color:#fff;font-size:12px;line-height:1.45;margin:0}
+  #colDestra{position:absolute;top:22px;right:12px;width:300px;margin:0;padding:0}
+  #storicoWrap{display:block;width:100%;padding:10px 10px;background:#0a1e35;border:2px solid #FFD34D;border-radius:12px;text-align:left;box-sizing:border-box}
+  #qrWrap{width:100%;margin:10px 0 0;padding:8px 8px;border-radius:12px}
+  #qrTitolo{font-size:12px;margin:1px 0 4px}
+  #qrTesto{font-size:11px;margin:0 0 6px;line-height:1.3}
+  #qrBox{padding:5px;border-radius:7px}
+  #qrImg{width:85px;height:85px}
+  #qrSotto{font-size:11px;margin:5px 0 0;line-height:1.3}
+}
+#footer{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#0a1e35;color:#fff;text-align:center;padding:12px 10px;font-size:13px}
+#nascosti{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden}
+audio{display:none}
+</style>
+</head>
+<body>
+<div id="sfondo-sfuocato"><img id="imgSfondo" src="RADIO%20SISTEMA%203.jpeg" alt=""></div>
+<div id="velo"></div>
+
+<div id="nascosti">
+<span id="widgetTitolo" data-widget="mcp-custom-text" data-name="radiosistema3" data-format="%nowplaying%"></span>
+</div>
+
+<div class="contenuto">
+<div class="top">
+<h1>RADIO SISTEMA 3</h1>
+<p>La radio che ti accompagna</p>
+<div id="whatsappRow"><a id="whatsappShare" href="https://wa.me/?text=%F0%9F%8E%B5%20Ultimo%20brano%20in%20onda%20su%20Radio%20Sistema%203%3A%20Radio%20Sistema%203%20%F0%9F%8E%B5%20Ascolta%20qui%3A%20https%3A%2F%2Fwww.rsistema3.eu%2F" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Condividi su WhatsApp</a></div>
+</div>
+
+<div class="player-wrap">
+<div id="coverWrap">
+<img id="copertinaGrande" src="RADIO%20SISTEMA%203.jpeg" alt="Radio Sistema 3">
+<button id="btnPlay">▶</button>
+</div>
+<div id="titoloBrano">Radio Sistema 3</div>
+<div id="autoreBrano">In onda</div>
+<div id="volumeRow"><span>🔊</span><input id="volumeSlider" type="range" min="0" max="100" value="100"><span id="volumeLabel">100%</span></div>
+<audio id="audio" preload="none" src="https://mcp1.myshoutca.st/stream/radiosistema3"></audio>
+</div>
+
+<div id="colSinistra">
+<div id="infoWrap">
+<div id="infoTitoloHead">🎵 INFO BRANO</div>
+<div id="infoBranoRiga">In onda</div>
+<div id="infoAlbumRiga"></div>
+<p id="infoTesto">In attesa del brano in onda...</p>
+</div>
+<img id="logoFuori" src="Radio%20Sistema%203.png" alt="Radio Sistema 3">
+</div>
+
+<div id="colDestra">
+<div id="storicoWrap">
+<div id="storicoTitolo">🎵 BRANI TRASMESSI</div>
+<div id="storicoLista"><div class="storicoVuoto">Nessun brano ancora</div></div>
+</div>
+
+<div id="qrWrap">
+<div id="qrTitolo">📱 SCANSIONA E ASCOLTA</div>
+<p id="qrTesto">Inquadra il codice con la fotocamera. Si apre Radio Sistema 3, premi PLAY.</p>
+<div id="qrBox"><img id="qrImg" src="" alt="QR Radio Sistema 3"></div>
+<p id="qrSotto">Puoi aggiungerla alla Home come un'app, senza store.</p>
+</div>
+</div>
+</div>
+
+<div id="footer">© Radio Sistema 3 - Tutti i Diritti Riservati - SIAE n°202600000389</div>
+
+<script type="text/javascript" language="javascript" src="https://mcp1.myshoutca.st/dist/widgets.js" defer></script>
+
+<script>
+var LIVE_URL = "https://mcp1.myshoutca.st/stream/radiosistema3";
+var DEFAULT_COVER = "RADIO%20SISTEMA%203.jpeg";
+var ultimoTitolo = "";
+var ultimaCopertina = "";
+var audio = document.getElementById("audio");
+var btn = document.getElementById("btnPlay");
+var inPlay = false;
+var inAnteprima = false;
+var anteprimaIdx = -1;
+var anteprimaTimer = null;
+var storico = [];
+
+function aggiornaWhatsapp(autore, brano){
+  try{
+    var a = autore || "Radio Sistema 3";
+    var b = brano || "Radio Sistema 3";
+    var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + b + " - " + a + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
+    document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
+  }catch(e){}
+}
+
+// QR - si genera dalla pagina stessa, chi lo inquadra apre questa pagina
+try{
+  var qrImg = document.getElementById("qrImg");
+  qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href);
+}catch(e){}
+
+function fermaAnteprimaERiprendiOnda(){
+  if(anteprimaTimer) clearTimeout(anteprimaTimer);
+  anteprimaTimer = null;
+  inAnteprima = false;
+  anteprimaIdx = -1;
+  audio.src = LIVE_URL;
+  if(inPlay){ audio.play(); btn.textContent = "⏸"; }
+  else{ btn.textContent = "▶"; }
+  renderStorico();
+}
+function avviaAnteprima(idx){
+  var s = storico[idx];
+  if(!s || !s.preview) return;
+  if(anteprimaTimer) clearTimeout(anteprimaTimer);
+  inAnteprima = true;
+  anteprimaIdx = idx;
+  audio.src = s.preview;
+  audio.play();
+  inPlay = true;
+  btn.textContent = "⏸";
+  renderStorico();
+  anteprimaTimer = setTimeout(function(){ fermaAnteprimaERiprendiOnda(); }, 30000);
+}
+audio.onended = function(){ if(inAnteprima) fermaAnteprimaERiprendiOnda(); };
+
+btn.onclick = function(){
+  if(inAnteprima){ fermaAnteprimaERiprendiOnda(); return; }
+  if(!inPlay){ audio.src = LIVE_URL; audio.play(); btn.textContent = "⏸"; inPlay = true; }
+  else{ audio.pause(); btn.textContent = "▶"; inPlay = false; }
+};
+
+var volSlider = document.getElementById("volumeSlider");
+var volLabel = document.getElementById("volumeLabel");
+volSlider.oninput = function(){
+  var v = parseInt(volSlider.value, 10);
+  audio.volume = v / 100;
+  volLabel.textContent = v + "%";
+};
+
+function renderStorico(){
+  var lista = document.getElementById("storicoLista");
+  if(!storico.length){ lista.innerHTML = '<div class="storicoVuoto">Nessun brano ancora</div>'; return; }
+  var html = "";
+  for(var i=0;i<storico.length;i++){
+    var s = storico[i];
+    var isCurr = (i===0);
+    var isPrev = (inAnteprima && anteprimaIdx===i);
+    var playIcon = isPrev ? "⏸" : "▶";
+    html += '<div class="storicoItem">'
+      + '<img class="storicoCover" src="' + s.cover + '" alt="">'
+      + '<div class="storicoInfo"><div class="storicoBrano">' + s.brano + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div>'
+      + '<div class="storicoAutore">' + s.autore + '</div>'
+      + '<div class="storicoOra">' + s.ora + '</div></div>'
+      + '<button class="storicoPlay" data-idx="' + i + '">' + playIcon + '</button>'
+      + '</div>';
+  }
+  lista.innerHTML = html;
+  var btns = lista.querySelectorAll(".storicoPlay");
+  for(var k=0;k<btns.length;k++){
+    (function(b){
+      b.onclick = function(){
+        var idx = parseInt(b.getAttribute("data-idx"), 10);
+        if(inAnteprima && anteprimaIdx===idx){ fermaAnteprimaERiprendiOnda(); }
+        else{ avviaAnteprima(idx); }
+      };
+    })(btns[k]);
+  }
+}
+
+function eJingle(t){
+  var s = (t||"").toLowerCase().trim();
+  if(s.includes("radiosistema")) return true;
+  if(s.includes("radio sistema")) return true;
+  if(s.includes("jingle")) return true;
+  if(s.includes("sigla")) return true;
+  if(s.includes("spot")) return true;
+  if(s.includes("rs3")) return true;
+  if(s.trim()==="") return true;
+  return false;
+}
+
+function prendiTitolo(){
+  var el = document.getElementById("widgetTitolo");
+  if(el) return (el.textContent || "").trim();
+  return "";
+}
+
+// JSONP - bypassa il blocco del fetch
+var rs3JsonpN = 0;
+function rs3Jsonp(url){
+  return new Promise(function(resolve){
+    rs3JsonpN++;
+    var nome = "rs3cb" + rs3JsonpN + "_" + Date.now();
+    var fatto = false;
+    var script = document.createElement("script");
+    var to = setTimeout(function(){ if(fatto) return; fatto = true; try{ delete window[nome]; }catch(e){} try{ script.remove(); }catch(e){} resolve(null); }, 8000);
+    window[nome] = function(data){
+      if(fatto) return;
+      fatto = true;
+      clearTimeout(to);
+      try{ delete window[nome]; }catch(e){}
+      try{ script.remove(); }catch(e){}
+      resolve(data);
+    };
+    script.onerror = function(){ if(fatto) return; fatto = true; clearTimeout(to); try{ delete window[nome]; }catch(e){} try{ script.remove(); }catch(e){} resolve(null); };
+    script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + nome;
+    document.head.appendChild(script);
+  });
+}
+
+// COPERTINA + ALBUM + ANTEPRIMA VIA JSONP - PRIMA AUTORE E POI TITOLO, PRIMO RISULTATO, 600
+async function cercaBranoCompleto(autore, brano){
+  var query = (autore + " " + brano).trim();
+  if(!query) return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
+
+  // 1. iTunes via JSONP - copertina 600 + anteprima 30s + album + anno
+  try{
+    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3");
+    if(j && j.results && j.results.length > 0){
+      var r0 = j.results[0];
+      var cover = r0.artworkUrl100 ? r0.artworkUrl100.replace("100x100bb","600x600bb") : null;
+      var anno = r0.releaseDate ? r0.releaseDate.substring(0,4) : null;
+      var durata = r0.trackTimeMillis ? Math.floor(r0.trackTimeMillis/1000) : null;
+      return {cover: cover, preview: r0.previewUrl || null, album: r0.collectionName || null, anno: anno, genere: r0.primaryGenreName || null, durata: durata};
+    }
+  }catch(e){}
+
+  // 2. Deezer via JSONP - copertina + anteprima 30s + album
+  try{
+    var j2 = await rs3Jsonp("https://api.deezer.com/search?q=" + encodeURIComponent(query) + "&limit=3&output=jsonp");
+    if(j2 && j2.data && j2.data.length > 0){
+      var d = j2.data[0];
+      var c = d.cover_xl || d.cover_big || (d.album && d.album.cover_xl);
+      return {cover: c || null, preview: d.preview || null, album: (d.album && d.album.title) || null, anno: null, genere: null, durata: d.duration || null};
+    }
+  }catch(e){}
+
+  // 3. iTunes via ponte fetch, se JSONP non va
+  try{
+    var r1b = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3"));
+    var j1b = JSON.parse(await r1b.text());
+    if(j1b.results && j1b.results.length > 0){
+      var r1 = j1b.results[0];
+      var cover1 = r1.artworkUrl100 ? r1.artworkUrl100.replace("100x100bb","600x600bb") : null;
+      var anno1 = r1.releaseDate ? r1.releaseDate.substring(0,4) : null;
+      return {cover: cover1, preview: r1.previewUrl || null, album: r1.collectionName || null, anno: anno1, genere: r1.primaryGenreName || null, durata: r1.trackTimeMillis ? Math.floor(r1.trackTimeMillis/1000) : null};
+    }
+  }catch(e){}
+
+  return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
+}
+
+// WIKIPEDIA IT - PRIMA AUTORE E POI TITOLO
+async function cercaWikipedia(autore, brano){
+  try{
+    var q = (autore + " " + brano).trim();
+    var r = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=1");
+    var j = await r.json();
+    if(!j.query || !j.query.search || !j.query.search.length) return null;
+    var titoloWiki = j.query.search[0].title;
+    var r2 = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki));
+    var j2 = await r2.json();
+    var pages = j2.query.pages;
+    for(var k in pages){
+      var ex = pages[k].extract;
+      if(ex) return ex;
+    }
+  }catch(e){}
+  return null;
+}
+
+async function aggiorna(){
+  var titolo = prendiTitolo();
+  if(!titolo) return;
+  if(eJingle(titolo)) return;
+  if(titolo === ultimoTitolo) return;
+  ultimoTitolo = titolo;
+  var parti = titolo.split(" - ");
+  var autore = parti.length > 1 ? parti[0] : "Radio Sistema 3";
+  var brano = parti.length > 1 ? parti.slice(1).join(" - ") : titolo;
+  document.getElementById("titoloBrano").textContent = brano;
+  document.getElementById("autoreBrano").textContent = autore;
+  aggiornaWhatsapp(autore, brano);
+  var res = await cercaBranoCompleto(autore, brano);
+  // INFO BRANO a sinistra
+  try{
+    document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
+    var albumTxt = "";
+    if(res.album) albumTxt = "💿 " + res.album + (res.anno ? " (" + res.anno + ")" : "");
+    document.getElementById("infoAlbumRiga").textContent = albumTxt;
+    document.getElementById("infoTesto").textContent = "Caricamento info...";
+    var wiki = await cercaWikipedia(autore, brano);
+    if(wiki){
+      document.getElementById("infoTesto").textContent = wiki;
+    }else{
+      var fallback = "";
+      if(res.genere) fallback += "Genere: " + res.genere + ". ";
+      if(res.durata) fallback += "Durata: " + Math.floor(res.durata/60) + ":" + String(res.durata%60).padStart(2,"0") + ". ";
+      if(!fallback) fallback = "Nessuna informazione trovata per questo brano.";
+      document.getElementById("infoTesto").textContent = fallback;
+    }
+  }catch(e){}
+  var ora = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+  var cover = res.cover || DEFAULT_COVER;
+  // Metto il brano nuovo in cima, con ORA - tengo 5
+  storico.unshift({autore: autore, brano: brano, cover: cover, preview: res.preview, ora: ora});
+  if(storico.length > 5) storico = storico.slice(0, 5);
+  renderStorico();
+  if(res.cover){
+    if(res.cover !== ultimaCopertina){
+      ultimaCopertina = res.cover;
+      document.getElementById("copertinaGrande").src = res.cover;
+      document.getElementById("imgSfondo").src = res.cover;
+    }
+  } else {
+    // Se non trova copertina, torno al logo
+    document.getElementById("copertinaGrande").src = DEFAULT_COVER;
+    document.getElementById("imgSfondo").src = DEFAULT_COVER;
+    ultimaCopertina = DEFAULT_COVER;
+  }
+}
+aggiorna();
+setInterval(aggiorna, 2000);
+</script>
+</body>
+</html>
