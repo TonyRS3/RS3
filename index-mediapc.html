@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v2.9.1 - index-mediapc.html - FIX SIAE SCORRE VIA -->
+<!-- RADIO SISTEMA 3 - v3.0 VELOCE - TITOLO SUBITO, COPERTINA DOPO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -142,6 +142,7 @@ var inAnteprima = false;
 var anteprimaIdx = -1;
 var anteprimaTimer = null;
 var storico = [];
+var staCaricandoCopertina = false;
 function aggiornaWhatsapp(autore, brano){
   try{
     var a = autore || "Radio Sistema 3";
@@ -235,10 +236,34 @@ function eJingle(t){
   if(s.trim()==="") return true;
   return false;
 }
-function prendiTitolo(){
+function prendiTitoloWidget(){
   var el = document.getElementById("widgetTitolo");
   if(el) return (el.textContent || "").trim();
   return "";
+}
+async function prendiTitoloVeloce(){
+  try{
+    var controller = new AbortController();
+    var to = setTimeout(function(){ controller.abort(); }, 2500);
+    var r = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent("https://mcp1.myshoutca.st:6828/status-json.xsl"), {signal: controller.signal, cache:"no-store"});
+    clearTimeout(to);
+    var j = JSON.parse(await r.text());
+    var sources = j && j.icestats && j.icestats.source;
+    if(sources){
+      var arr = Array.isArray(sources) ? sources : [sources];
+      for(var i=0;i<arr.length;i++){
+        if(arr[i] && arr[i].title) return (arr[i].title || "").trim();
+      }
+    }
+  }catch(e){}
+  try{
+    var r2 = await fetch("https://mcp1.myshoutca.st/api/nowplaying/radiosistema3", {cache:"no-store"});
+    var j2 = await r2.json();
+    var t = (j2 && (j2.now_playing || j2.nowplaying || j2.title)) || "";
+    if(typeof t === "object" && t.song) t = t.song;
+    if(t) return String(t).trim();
+  }catch(e){}
+  return prendiTitoloWidget();
 }
 var rs3JsonpN = 0;
 function rs3Jsonp(url){
@@ -319,8 +344,53 @@ async function cercaWikipedia(autore, brano){
   }catch(e){}
   return null;
 }
+async function caricaCopertinaEInfo(autore, brano, titoloOriginale){
+  if(staCaricandoCopertina) return;
+  staCaricandoCopertina = true;
+  try{
+    var res = await cercaBranoCompleto(autore, brano);
+    if(titoloOriginale !== ultimoTitolo) return;
+    try{
+      document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
+      var albumTxt = "";
+      if(res.album) albumTxt = "💿 " + res.album + (res.anno ? " (" + res.anno + ")" : "");
+      document.getElementById("infoAlbumRiga").textContent = albumTxt;
+      document.getElementById("infoTesto").textContent = "Caricamento info...";
+      var wiki = await cercaWikipedia(autore, brano);
+      if(titoloOriginale !== ultimoTitolo) return;
+      if(wiki){
+        document.getElementById("infoTesto").textContent = wiki;
+      }else{
+        var fallback = "";
+        if(res.genere) fallback += "Genere: " + res.genere + ". ";
+        if(res.durata) fallback += "Durata: " + Math.floor(res.durata/60) + ":" + String(res.durata%60).padStart(2,"0") + ". ";
+        if(!fallback) fallback = "Nessuna informazione trovata per questo brano.";
+        document.getElementById("infoTesto").textContent = fallback;
+      }
+    }catch(e){}
+    var ora = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+    var cover = res.cover || DEFAULT_COVER;
+    storico.unshift({autore: autore, brano: brano, cover: cover, preview: res.preview, ora: ora});
+    if(storico.length > 5) storico = storico.slice(0, 5);
+    renderStorico();
+    if(res.cover){
+      if(res.cover !== ultimaCopertina){
+        ultimaCopertina = res.cover;
+        document.getElementById("copertinaGrande").src = res.cover;
+        document.getElementById("imgSfondo").src = res.cover;
+      }
+    } else {
+      document.getElementById("copertinaGrande").src = DEFAULT_COVER;
+      document.getElementById("imgSfondo").src = DEFAULT_COVER;
+      ultimaCopertina = DEFAULT_COVER;
+    }
+  }finally{
+    staCaricandoCopertina = false;
+  }
+}
 async function aggiorna(){
-  var titolo = prendiTitolo();
+  var titolo = await prendiTitoloVeloce();
+  if(!titolo) titolo = prendiTitoloWidget();
   if(!titolo) return;
   if(eJingle(titolo)) return;
   if(titolo === ultimoTitolo) return;
@@ -345,43 +415,13 @@ async function aggiorna(){
   document.getElementById("titoloBrano").textContent = brano;
   document.getElementById("autoreBrano").textContent = autore;
   aggiornaWhatsapp(autore, brano);
-  var res = await cercaBranoCompleto(autore, brano);
-  try{
-    document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
-    var albumTxt = "";
-    if(res.album) albumTxt = "💿 " + res.album + (res.anno ? " (" + res.anno + ")" : "");
-    document.getElementById("infoAlbumRiga").textContent = albumTxt;
-    document.getElementById("infoTesto").textContent = "Caricamento info...";
-    var wiki = await cercaWikipedia(autore, brano);
-    if(wiki){
-      document.getElementById("infoTesto").textContent = wiki;
-    }else{
-      var fallback = "";
-      if(res.genere) fallback += "Genere: " + res.genere + ". ";
-      if(res.durata) fallback += "Durata: " + Math.floor(res.durata/60) + ":" + String(res.durata%60).padStart(2,"0") + ". ";
-      if(!fallback) fallback = "Nessuna informazione trovata per questo brano.";
-      document.getElementById("infoTesto").textContent = fallback;
-    }
-  }catch(e){}
-  var ora = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-  var cover = res.cover || DEFAULT_COVER;
-  storico.unshift({autore: autore, brano: brano, cover: cover, preview: res.preview, ora: ora});
-  if(storico.length > 5) storico = storico.slice(0, 5);
-  renderStorico();
-  if(res.cover){
-    if(res.cover !== ultimaCopertina){
-      ultimaCopertina = res.cover;
-      document.getElementById("copertinaGrande").src = res.cover;
-      document.getElementById("imgSfondo").src = res.cover;
-    }
-  } else {
-    document.getElementById("copertinaGrande").src = DEFAULT_COVER;
-    document.getElementById("imgSfondo").src = DEFAULT_COVER;
-    ultimaCopertina = DEFAULT_COVER;
-  }
+  document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
+  document.getElementById("infoAlbumRiga").textContent = "";
+  document.getElementById("infoTesto").textContent = "Caricamento info...";
+  caricaCopertinaEInfo(autore, brano, titolo);
 }
 aggiorna();
-setInterval(aggiorna, 2000);
+setInterval(aggiorna, 1000);
 </script>
 </body>
 </html>
