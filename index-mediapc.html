@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v2.8 - index-mediapc.html -->
+<!-- RADIO SISTEMA 3 - v2.9 - index-mediapc.html -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -315,19 +315,32 @@ async function cercaBranoCompleto(autore, brano){
   return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
 }
 
+// WIKIPEDIA v2.9 - PRIMA AUTORE POI BRANO + canzone singolo, salta i film
 async function cercaWikipedia(autore, brano){
   try{
-    var q = (autore + " " + brano).trim();
-    var r = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=1");
+    var q = (autore + " " + brano + " canzone singolo").trim();
+    var r = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=5");
     var j = await r.json();
     if(!j.query || !j.query.search || !j.query.search.length) return null;
-    var titoloWiki = j.query.search[0].title;
-    var r2 = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki));
-    var j2 = await r2.json();
-    var pages = j2.query.pages;
-    for(var k in pages){
-      var ex = pages[k].extract;
-      if(ex) return ex;
+    // Provo i primi 5 risultati, salto i film
+    for(var i=0;i<j.query.search.length;i++){
+      var titoloWiki = j.query.search[i].title;
+      var titoloLow = titoloWiki.toLowerCase();
+      // Salta subito se è un film
+      if(titoloLow.includes("film")) continue;
+      if(titoloLow.includes("(film)")) continue;
+      var r2 = await fetch("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki));
+      var j2 = await r2.json();
+      var pages = j2.query.pages;
+      for(var k in pages){
+        var ex = pages[k].extract;
+        if(!ex) continue;
+        var exLow = ex.toLowerCase().substring(0, 200);
+        // Se il testo parla di film / regia, è il film, lo salto
+        if(exLow.includes("film diretto") || exLow.includes("film del") || exLow.includes("film italiano") || exLow.includes("regia di") || exLow.includes("diretto da carlo verdone")) continue;
+        // Se parla di brano / singolo / album / canzone, è buono
+        return ex;
+      }
     }
   }catch(e){}
   return null;
