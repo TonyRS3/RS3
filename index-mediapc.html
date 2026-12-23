@@ -11,8 +11,10 @@ body{margin:0;color:#fff;font-family:Arial,sans-serif;text-align:center;min-heig
 #velo{position:fixed;inset:0;z-index:1;background:rgba(5,5,20,.30)}
 .contenuto{position:relative;z-index:2}
 .top{padding:22px 10px 6px}
-h1{margin:10px 0 2px;font-size:28px;letter-spacing:2px}
-p{margin:0;opacity:.8}
+h1{margin:10px 0 8px;font-size:28px;letter-spacing:2px}
+#inOndaBadge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);color:#FFD34D;font-weight:900;font-size:14px;letter-spacing:1px;padding:6px 14px;border-radius:20px}
+#inOndaDot{width:12px;height:12px;border-radius:50%;background:#FFD34D;flex-shrink:0;position:relative;animation:onda 1.6s infinite}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(255,211,77,.7)}70%{box-shadow:0 0 0 10px rgba(255,211,77,0)}100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}}
 #whatsappRow{margin:12px 0 0}
 #whatsappShare{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;font-weight:900;padding:8px 14px;border-radius:20px;text-decoration:none;font-size:14px}
 #whatsappShare img{width:22px;height:22px;display:block}
@@ -82,7 +84,7 @@ audio{display:none}
 <div class="contenuto">
 <div class="top">
 <h1>RADIO SISTEMA 3</h1>
-<p>La radio che ti accompagna</p>
+<div id="inOndaBadge"><span id="inOndaDot"></span> IN ONDA</div>
 <div id="whatsappRow"><a id="whatsappShare" href="https://wa.me/?text=%F0%9F%8E%B5%20Ultimo%20brano%20in%20onda%20su%20Radio%20Sistema%203%3A%20Radio%20Sistema%203%20%F0%9F%8E%B5%20Ascolta%20qui%3A%20https%3A%2F%2Fwww.rsistema3.eu%2F" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Condividi su WhatsApp</a></div>
 </div>
 
