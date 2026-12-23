@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v2.5 - index-mediapc.html -->
+<!-- RADIO SISTEMA 3 - v2.6 - index-mediapc.html -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -151,7 +151,6 @@ function aggiornaWhatsapp(autore, brano){
   }catch(e){}
 }
 
-// QR - si genera dalla pagina stessa, chi lo inquadra apre questa pagina
 try{
   var qrImg = document.getElementById("qrImg");
   qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href);
@@ -226,8 +225,14 @@ function renderStorico(){
   }
 }
 
+function eClassifica(t){
+  var s = (t||"").toLowerCase();
+  return s.includes("classifica") || s.includes("chart") || s.includes("top 20") || s.includes("top 40");
+}
+
 function eJingle(t){
   var s = (t||"").toLowerCase().trim();
+  if(eClassifica(t)) return false;
   if(s.includes("radiosistema")) return true;
   if(s.includes("radio sistema")) return true;
   if(s.includes("jingle")) return true;
@@ -244,7 +249,6 @@ function prendiTitolo(){
   return "";
 }
 
-// JSONP - bypassa il blocco del fetch
 var rs3JsonpN = 0;
 function rs3Jsonp(url){
   return new Promise(function(resolve){
@@ -267,12 +271,9 @@ function rs3Jsonp(url){
   });
 }
 
-// COPERTINA + ALBUM + ANTEPRIMA VIA JSONP - PRIMA AUTORE E POI TITOLO, PRIMO RISULTATO, 600
 async function cercaBranoCompleto(autore, brano){
   var query = (autore + " " + brano).trim();
   if(!query) return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
-
-  // 1. iTunes via JSONP - copertina 600 + anteprima 30s + album + anno
   try{
     var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3");
     if(j && j.results && j.results.length > 0){
@@ -283,8 +284,6 @@ async function cercaBranoCompleto(autore, brano){
       return {cover: cover, preview: r0.previewUrl || null, album: r0.collectionName || null, anno: anno, genere: r0.primaryGenreName || null, durata: durata};
     }
   }catch(e){}
-
-  // 2. Deezer via JSONP - copertina + anteprima 30s + album
   try{
     var j2 = await rs3Jsonp("https://api.deezer.com/search?q=" + encodeURIComponent(query) + "&limit=3&output=jsonp");
     if(j2 && j2.data && j2.data.length > 0){
@@ -293,8 +292,6 @@ async function cercaBranoCompleto(autore, brano){
       return {cover: c || null, preview: d.preview || null, album: (d.album && d.album.title) || null, anno: null, genere: null, durata: d.duration || null};
     }
   }catch(e){}
-
-  // 3. iTunes via ponte fetch, se JSONP non va
   try{
     var r1b = await fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=3"));
     var j1b = JSON.parse(await r1b.text());
@@ -305,11 +302,9 @@ async function cercaBranoCompleto(autore, brano){
       return {cover: cover1, preview: r1.previewUrl || null, album: r1.collectionName || null, anno: anno1, genere: r1.primaryGenreName || null, durata: r1.trackTimeMillis ? Math.floor(r1.trackTimeMillis/1000) : null};
     }
   }catch(e){}
-
   return {cover:null, preview:null, album:null, anno:null, genere:null, durata:null};
 }
 
-// WIKIPEDIA IT - PRIMA AUTORE E POI TITOLO
 async function cercaWikipedia(autore, brano){
   try{
     var q = (autore + " " + brano).trim();
@@ -334,6 +329,23 @@ async function aggiorna(){
   if(eJingle(titolo)) return;
   if(titolo === ultimoTitolo) return;
   ultimoTitolo = titolo;
+
+  // CLASSIFICA - mostra logo, non cerca copertina, non va nello storico
+  if(eClassifica(titolo)){
+    document.getElementById("titoloBrano").textContent = "Classifica Radio Sistema 3";
+    document.getElementById("autoreBrano").textContent = "Radio Sistema 3";
+    document.getElementById("copertinaGrande").src = DEFAULT_COVER;
+    document.getElementById("imgSfondo").src = DEFAULT_COVER;
+    ultimaCopertina = DEFAULT_COVER;
+    try{
+      document.getElementById("infoBranoRiga").textContent = "🎵 Classifica Radio Sistema 3";
+      document.getElementById("infoAlbumRiga").textContent = "";
+      document.getElementById("infoTesto").textContent = "La classifica di Radio Sistema 3, i brani più votati e più ascoltati.";
+    }catch(e){}
+    aggiornaWhatsapp("Radio Sistema 3", "Classifica Radio Sistema 3");
+    return;
+  }
+
   var parti = titolo.split(" - ");
   var autore = parti.length > 1 ? parti[0] : "Radio Sistema 3";
   var brano = parti.length > 1 ? parti.slice(1).join(" - ") : titolo;
@@ -341,7 +353,6 @@ async function aggiorna(){
   document.getElementById("autoreBrano").textContent = autore;
   aggiornaWhatsapp(autore, brano);
   var res = await cercaBranoCompleto(autore, brano);
-  // INFO BRANO a sinistra
   try{
     document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
     var albumTxt = "";
@@ -361,7 +372,6 @@ async function aggiorna(){
   }catch(e){}
   var ora = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
   var cover = res.cover || DEFAULT_COVER;
-  // Metto il brano nuovo in cima, con ORA - tengo 5
   storico.unshift({autore: autore, brano: brano, cover: cover, preview: res.preview, ora: ora});
   if(storico.length > 5) storico = storico.slice(0, 5);
   renderStorico();
@@ -372,7 +382,6 @@ async function aggiorna(){
       document.getElementById("imgSfondo").src = res.cover;
     }
   } else {
-    // Se non trova copertina, torno al logo
     document.getElementById("copertinaGrande").src = DEFAULT_COVER;
     document.getElementById("imgSfondo").src = DEFAULT_COVER;
     ultimaCopertina = DEFAULT_COVER;
