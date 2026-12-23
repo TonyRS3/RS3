@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v3.3 - ULTRA VELOCE - TITOLO SUBITO -->
+<!-- RADIO SISTEMA 3 - v3.4 - TITOLO SUBITO + INFO DOPO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -235,7 +235,16 @@ function rs3Jsonp(url){
     document.head.appendChild(script);
   });
 }
-// COPERTINA IN SFONDO, NON BLOCCA MAI IL TITOLO
+async function fetchConTimeout(url, ms){
+  var c = new AbortController();
+  var to = setTimeout(function(){ c.abort(); }, ms);
+  try{
+    var r = await fetch(url, {signal:c.signal, cache:"no-store"});
+    clearTimeout(to);
+    return r;
+  }catch(e){ clearTimeout(to); throw e; }
+}
+// 2 - COPERTINA, DOPO IL TITOLO, IN SFONDO
 async function caricaCopertinaSfondo(autore, brano, titoloOriginale){
   try{
     var query = (autore + " " + brano).trim();
@@ -248,16 +257,48 @@ async function caricaCopertinaSfondo(autore, brano, titoloOriginale){
         document.getElementById("copertinaGrande").src = cover;
         document.getElementById("imgSfondo").src = cover;
         ultimaCopertina = cover;
-        var ora = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
         if(storico.length && storico[0].brano===brano){ storico[0].cover = cover; storico[0].preview = r0.previewUrl||null; }
         renderStorico();
       }
       try{
         document.getElementById("infoAlbumRiga").textContent = r0.collectionName ? "💿 " + r0.collectionName + (r0.releaseDate ? " (" + r0.releaseDate.substring(0,4) + ")" : "") : "";
-        document.getElementById("infoTesto").textContent = r0.primaryGenreName ? "Genere: " + r0.primaryGenreName + "." : "In onda su Radio Sistema 3.";
       }catch(e){}
     }
   }catch(e){}
+  // 3 - INFO BRANO DOPO LA COPERTINA, ANCHE SE ARRIVA DOPO NON È UN PROBLEMA
+  caricaInfoSfondo(autore, brano, titoloOriginale);
+}
+// 3 - INFO BRANO (WIKIPEDIA) DOPO TUTTO, NON BLOCCA NIENTE
+async function caricaInfoSfondo(autore, brano, titoloOriginale){
+  try{
+    if(titoloOriginale !== ultimoTitolo) return;
+    document.getElementById("infoTesto").textContent = "Caricamento info...";
+    var q = (autore + " " + brano + " canzone singolo").trim();
+    var r = await fetchConTimeout("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=5", 3000);
+    var j = await r.json();
+    if(titoloOriginale !== ultimoTitolo) return;
+    if(!j.query || !j.query.search || !j.query.search.length){ document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3."; return; }
+    for(var i=0;i<j.query.search.length;i++){
+      if(titoloOriginale !== ultimoTitolo) return;
+      var titoloWiki = j.query.search[i].title;
+      if(titoloWiki.toLowerCase().includes("film")) continue;
+      var r2 = await fetchConTimeout("https://it.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro&explaintext&titles=" + encodeURIComponent(titoloWiki), 3000);
+      var j2 = await r2.json();
+      var pages = j2.query.pages;
+      for(var k in pages){
+        var ex = pages[k].extract;
+        if(!ex) continue;
+        var exLow = ex.toLowerCase().substring(0,200);
+        if(exLow.includes("film diretto") || exLow.includes("film del") || exLow.includes("film italiano") || exLow.includes("regia di")) continue;
+        if(titoloOriginale !== ultimoTitolo) return;
+        document.getElementById("infoTesto").textContent = ex;
+        return;
+      }
+    }
+    if(titoloOriginale === ultimoTitolo) document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3.";
+  }catch(e){
+    if(titoloOriginale === ultimoTitolo) document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3.";
+  }
 }
 function applicaTitolo(titolo){
   if(!titolo) return;
@@ -278,19 +319,18 @@ function applicaTitolo(titolo){
   var parti = titolo.split(" - ");
   var autore = parti.length>1 ? parti[0] : "Radio Sistema 3";
   var brano = parti.length>1 ? parti.slice(1).join(" - ") : titolo;
-  // TITOLO SUBITO, NON ASPETTA NIENTE
+  // 1 - TITOLO SUBITO, 3 SECONDI, NON ASPETTA NIENTE
   document.getElementById("titoloBrano").textContent = brano;
   document.getElementById("autoreBrano").textContent = autore;
   document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
   document.getElementById("infoAlbumRiga").textContent = "";
-  document.getElementById("infoTesto").textContent = "In onda su Radio Sistema 3.";
+  document.getElementById("infoTesto").textContent = "Caricamento info...";
   aggiornaWhatsapp(autore, brano);
-  // Storico subito con copertina di default, poi si aggiorna da sola
   var ora = new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
   storico.unshift({autore:autore, brano:brano, cover:DEFAULT_COVER, preview:null, ora:ora});
   if(storico.length>5) storico = storico.slice(0,5);
   renderStorico();
-  // Copertina in sfondo, se è lenta non blocca
+  // 2 - POI COPERTINA, 3 - POI INFO, IN SFONDO
   caricaCopertinaSfondo(autore, brano, titolo);
 }
 async function fetchDiretto(){
@@ -317,7 +357,6 @@ async function fetchDiretto(){
 }
 function aggiorna(){
   fetchDiretto();
-  // Widget solo come riserva, non aspetta
   var w = prendiTitoloWidget();
   if(w) applicaTitolo(w);
 }
