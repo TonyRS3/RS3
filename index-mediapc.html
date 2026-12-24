@@ -177,6 +177,7 @@ function escHtml(t){
   return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 function aggiornaWhatsapp(autore, brano){
+  document.title = brano + " - RS3"; 
   try{
     var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
     document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
