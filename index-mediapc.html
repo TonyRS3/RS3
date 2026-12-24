@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v4.6 - NIENTE VOLUME SU TELEFONO, QR PICCOLO, COPERTINE MIGLIORATE -->
+<!-- RADIO SISTEMA 3 - v4.7 - SIMBOLO PLAY SEMPRE VISIBILE -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -95,8 +95,8 @@ h1{margin:6px 0 2px;font-size:26px;letter-spacing:2px}
 audio{display:none}
 @media(max-width:999px){
 #btnPlay{color:transparent}
-.rs3-play{width:0;height:0;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:6px}
-.rs3-pausa{display:flex;gap:8px}
+.rs3-play{display:block;width:0;height:0;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:6px;flex-shrink:0}
+.rs3-pausa{display:flex;gap:8px;flex-shrink:0}
 .rs3-pausa i{display:block;width:9px;height:32px;background:#fff;border-radius:2px}
 }
 </style>
@@ -544,14 +544,20 @@ window.addEventListener("pageshow", aggiorna);
 </script>
 <script>
 (function(){
+function disegnaSimbolo(){
+  btn.innerHTML = inPlay ? '<span class="rs3-pausa"><i></i><i></i></span>' : '<span class="rs3-play"></span>';
+}
 function sistemaTasto(){
   if(window.innerWidth>=1000) return;
   var t=btn.textContent.trim();
-  if(t==="▶"){ btn.innerHTML='<span class="rs3-play"></span>'; }
-  else if(t.indexOf("⏸")===0){ btn.innerHTML='<span class="rs3-pausa"><i></i><i></i></span>'; }
+  if(t==="▶" || t.indexOf("⏸")===0){ disegnaSimbolo(); }
 }
 new MutationObserver(sistemaTasto).observe(btn,{childList:true,characterData:true,subtree:true});
 sistemaTasto();
+setInterval(function(){
+  if(window.innerWidth>=1000) return;
+  if(!btn.querySelector('.rs3-play,.rs3-pausa')) disegnaSimbolo();
+},500);
 })();
 </script>
 </body>
