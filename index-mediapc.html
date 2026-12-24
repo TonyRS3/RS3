@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v5.0 - INDIRIZZO VERO INDEX-MEDIAPC -->
+<!-- RADIO SISTEMA 3 - v5.1 - SBLOCCO CARICAMENTO TELEFONINO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -582,6 +582,7 @@ function disegnaSimbolo(){
 }
 function sistemaTasto(){
   if(window.innerWidth>=1000) return;
+  if(btn.querySelector('.rs3-simbolo,.rs3-simbolo-pausa')) return;
   var t=btn.textContent.trim();
   if(t==="▶" || t.indexOf("⏸")===0){ disegnaSimbolo(); }
 }
