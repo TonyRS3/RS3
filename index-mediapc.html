@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v4.9 - QR FISSO SU RSISTEMA3.EU -->
+<!-- RADIO SISTEMA 3 - v5.0 - INDIRIZZO VERO INDEX-MEDIAPC -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -109,7 +109,7 @@ audio{display:none}
 <div class="contenuto">
 <div class="top">
 <h1>RADIO SISTEMA 3</h1>
-<div id="whatsappRow"><a id="whatsappShare" href="https://wa.me/?text=%F0%9F%8E%B5%20Ultimo%20brano%20in%20onda%20su%20Radio%20Sistema%203%3A%20Radio%20Sistema%203%20%F0%9F%8E%B5%20Ascolta%20qui%3A%20https%3A%2F%2Fwww.rsistema3.eu%2F" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Condividi su WhatsApp</a></div>
+<div id="whatsappRow"><a id="whatsappShare" href="https://wa.me/?text=%F0%9F%8E%B5%20Ultimo%20brano%20in%20onda%20su%20Radio%20Sistema%203%3A%20Radio%20Sistema%203%20%F0%9F%8E%B5%20Ascolta%20qui%3A%20https%3A%2F%2Fwww.rsistema3.eu%2Findex-mediapc.html" target="_blank" rel="noopener"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Condividi su WhatsApp</a></div>
 </div>
 <div class="player-wrap">
 <div id="inOndaBadge"><span id="inOndaDot"></span> IN ONDA</div>
@@ -213,12 +213,12 @@ try{
 function aggiornaWhatsapp(autore, brano){
   try{
     document.title = brano + " - RS3";
-    var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
+    var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/index-mediapc.html";
     document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
   }catch(e){}
   aggiornaMediaSession(autore, brano, document.getElementById("copertinaGrande").src);
 }
-try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent("https://www.rsistema3.eu/"); }catch(e){}
+try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent("https://www.rsistema3.eu/index-mediapc.html"); }catch(e){}
 function fermaAnteprimaERiprendiOnda(){
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
   anteprimaTimer = null; inAnteprima = false; anteprimaIdx = -1;
