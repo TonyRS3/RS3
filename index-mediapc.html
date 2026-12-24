@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v4.0 - LOGO SUBITO AL CAMBIO BRANO, ITUNES ITALIA -->
+<!-- RADIO SISTEMA 3 - v4.1 - CONTROLLO ARTISTA COPERTINA, ITUNES ITALIA -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -237,6 +237,37 @@ function mostraCopertina(cover, preview, albumTesto, brano){
   renderStorico();
   try{ document.getElementById("infoAlbumRiga").textContent = albumTesto || ""; }catch(e){}
 }
+function normMatch(s){
+  return String(s||"").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/&/g," and ")
+    .replace(/\b(feat|ft|featuring)\b.*$/,"")
+    .replace(/\(.*?\)|\[.*?\]/g," ")
+    .replace(/[^a-z0-9 ]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function punteggioParole(cercato, trovato){
+  var a = normMatch(cercato).split(" ").filter(function(w){ return w.length>1 && w!=="the" && w!=="and"; });
+  var b = " " + normMatch(trovato) + " ";
+  if(!a.length) return 0;
+  var ok = 0;
+  for(var i=0;i<a.length;i++){ if(b.indexOf(" "+a[i]+" ")>=0) ok++; }
+  return ok / a.length;
+}
+function scegliRisultato(results, autore, brano){
+  var migliore = null, migliorPunteggio = -1;
+  for(var i=0;i<results.length;i++){
+    var r = results[i];
+    if(!r.artworkUrl100) continue;
+    var pAutore = punteggioParole(autore, r.artistName||"");
+    var pBrano = punteggioParole(brano, r.trackName||"");
+    if(pAutore < 0.5) continue;
+    if(pBrano < 0.5) continue;
+    var totale = pAutore*2 + pBrano*2 - i*0.01;
+    if(totale > migliorPunteggio){ migliorPunteggio = totale; migliore = r; }
+  }
+  return migliore;
+}
 async function caricaCopertinaSubito(autore, brano, titoloOriginale, tentativo){
   tentativo = tentativo || 0;
   var chiave = normalizzaTitolo(autore + " - " + brano);
@@ -246,13 +277,14 @@ async function caricaCopertinaSubito(autore, brano, titoloOriginale, tentativo){
     return;
   }
   try{
-    var query = (autore + " " + brano).trim();
-    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=1&country=IT");
+    var query = tentativo===1 ? (brano + " " + autore).trim() : (autore + " " + brano).trim();
+    var paese = tentativo===2 ? "US" : "IT";
+    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=10&country=" + paese);
     if(normalizzaTitolo(titoloOriginale) !== ultimoTitoloNorm) return;
     if(j && j.results && j.results.length>0){
-      var r0 = j.results[0];
-      var cover = r0.artworkUrl100 ? r0.artworkUrl100.replace("100x100bb","600x600bb") : null;
-      if(cover){
+      var r0 = scegliRisultato(j.results, autore, brano);
+      if(r0){
+        var cover = r0.artworkUrl100.replace("100x100bb","600x600bb");
         var albumTesto = r0.collectionName ? "💿 " + r0.collectionName + (r0.releaseDate ? " (" + r0.releaseDate.substring(0,4) + ")" : "") : "";
         cacheCopertine[chiave] = {cover:cover, preview:r0.previewUrl||null, albumTesto:albumTesto};
         mostraCopertina(cover, r0.previewUrl||null, albumTesto, brano);
@@ -262,8 +294,8 @@ async function caricaCopertinaSubito(autore, brano, titoloOriginale, tentativo){
     throw new Error("copertina non trovata");
   }catch(e){
     if(normalizzaTitolo(titoloOriginale) !== ultimoTitoloNorm) return;
-    if(tentativo===0){ setTimeout(function(){ caricaCopertinaSubito(autore, brano, titoloOriginale, 1); }, 2000); }
-    else if(tentativo===1){ setTimeout(function(){ caricaCopertinaSubito(autore, brano, titoloOriginale, 2); }, 5000); }
+    if(tentativo===0){ setTimeout(function(){ caricaCopertinaSubito(autore, brano, titoloOriginale, 1); }, 1500); }
+    else if(tentativo===1){ setTimeout(function(){ caricaCopertinaSubito(autore, brano, titoloOriginale, 2); }, 2500); }
   }
 }
 async function caricaInfoDopo(autore, brano, titoloOriginale){
@@ -334,7 +366,6 @@ function applicaTitolo(titolo){
   caricaCopertinaSubito(autore, brano, titolo, 0);
   timerInfo = setTimeout(function(){ caricaInfoDopo(autore, brano, titolo); }, 4000);
 }
-// PORTA 3 VELOCE: ARTISTA E TITOLO SEPARATI, LI UNISCO IO
 async function fetchPorta3(){
   try{
     var c = new AbortController();
