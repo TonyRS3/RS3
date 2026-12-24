@@ -1,10 +1,12 @@
-<!-- RADIO SISTEMA 3 - v4.3 - SCHEDA SOLO COL PLAY, CHIUSURA AUTOMATICA, ITUNES ITALIA PLAY/PAUSA SU TELEF.-->
+<!-- RADIO SISTEMA 3 - v4.4 - LOGO E TITOLO SCHEDA BROWSER -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RADIO SISTEMA 3 - NUOVO</title>
+<link rel="icon" href="RADIO%20SISTEMA%203.jpeg">
+<link rel="apple-touch-icon" href="RADIO%20SISTEMA%203.jpeg">
 <style>
 body{margin:0;color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;position:relative;overflow-x:hidden;background:#0b1020;padding-bottom:0;box-sizing:border-box}
 #sfondo-sfuocato{position:fixed;inset:0;z-index:0;overflow:hidden}
@@ -177,8 +179,8 @@ function escHtml(t){
   return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 function aggiornaWhatsapp(autore, brano){
-  document.title = brano + " - RS3"; 
   try{
+    document.title = brano + " - RS3";
     var testo = "🎵 Ultimo brano in onda su Radio Sistema 3: " + brano + " - " + autore + " 🎵 Ascolta qui: https://www.rsistema3.eu/";
     document.getElementById("whatsappShare").href = "https://wa.me/?text=" + encodeURIComponent(testo);
   }catch(e){}
