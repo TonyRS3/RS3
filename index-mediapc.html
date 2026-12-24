@@ -82,6 +82,12 @@ h1{margin:6px 0 2px;font-size:26px;letter-spacing:2px}
 #footer{position:relative;left:0;right:0;bottom:0;z-index:3;background:#0a1e35;color:#fff;text-align:center;padding:12px 10px;font-size:13px}
 #nascosti{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden}
 audio{display:none}
+@media(max-width:999px){
+#btnPlay{color:transparent}
+.rs3-play{width:0;height:0;border-left:26px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent;margin-left:6px}
+.rs3-pausa{display:flex;gap:8px}
+.rs3-pausa i{display:block;width:9px;height:32px;background:#fff;border-radius:2px}
+}
 </style>
 </head>
 <body>
@@ -408,6 +414,18 @@ setInterval(aggiorna, 3000);
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) aggiorna(); });
 window.addEventListener("focus", aggiorna);
 window.addEventListener("pageshow", aggiorna);
+</script>
+<script>
+(function(){
+function sistemaTasto(){
+  if(window.innerWidth>=1000) return;
+  var t=btn.textContent.trim();
+  if(t==="▶"){ btn.innerHTML='<span class="rs3-play"></span>'; }
+  else if(t.indexOf("⏸")===0){ btn.innerHTML='<span class="rs3-pausa"><i></i><i></i></span>'; }
+}
+new MutationObserver(sistemaTasto).observe(btn,{childList:true,characterData:true,subtree:true});
+sistemaTasto();
+})();
 </script>
 </body>
 </html>
