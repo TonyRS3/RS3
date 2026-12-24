@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v4.8 - PLAY VISIBILE E RIQUADRINO IPHONE -->
+<!-- RADIO SISTEMA 3 - v4.9 - QR FISSO SU RSISTEMA3.EU -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -218,7 +218,7 @@ function aggiornaWhatsapp(autore, brano){
   }catch(e){}
   aggiornaMediaSession(autore, brano, document.getElementById("copertinaGrande").src);
 }
-try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent(window.location.href); }catch(e){}
+try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=10&data=" + encodeURIComponent("https://www.rsistema3.eu/"); }catch(e){}
 function fermaAnteprimaERiprendiOnda(){
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
   anteprimaTimer = null; inAnteprima = false; anteprimaIdx = -1;
