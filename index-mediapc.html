@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v3.9 - TITOLO DA PORTA 3 ICECAST VELOCE, WIDGET SOLO RISERVA -->
+<!-- RADIO SISTEMA 3 - v4.0 - LOGO SUBITO AL CAMBIO BRANO, ITUNES ITALIA -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -247,7 +247,7 @@ async function caricaCopertinaSubito(autore, brano, titoloOriginale, tentativo){
   }
   try{
     var query = (autore + " " + brano).trim();
-    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=1");
+    var j = await rs3Jsonp("https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=1&country=IT");
     if(normalizzaTitolo(titoloOriginale) !== ultimoTitoloNorm) return;
     if(j && j.results && j.results.length>0){
       var r0 = j.results[0];
@@ -321,6 +321,8 @@ function applicaTitolo(titolo){
   var brano = parti.length>1 ? parti.slice(1).join(" - ").trim() : titolo;
   document.getElementById("titoloBrano").textContent = brano;
   document.getElementById("autoreBrano").textContent = autore;
+  document.getElementById("copertinaGrande").src = DEFAULT_COVER;
+  document.getElementById("imgSfondo").src = DEFAULT_COVER;
   document.getElementById("infoBranoRiga").textContent = "🎵 " + brano + " - " + autore;
   document.getElementById("infoAlbumRiga").textContent = "";
   document.getElementById("infoTesto").textContent = "Caricamento info...";
