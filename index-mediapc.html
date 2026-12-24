@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v4.2 - SCHEDA BRANO TUTTO SCHERMO, CONTROLLO ARTISTA COPERTINA, ITUNES ITALIA PLAY/PAUSA SU TELEF.-->
+<!-- RADIO SISTEMA 3 - v4.3 - SCHEDA SOLO COL PLAY, CHIUSURA AUTOMATICA, ITUNES ITALIA PLAY/PAUSA SU TELEF.-->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -22,8 +22,8 @@ h1{margin:6px 0 2px;font-size:26px;letter-spacing:2px}
 .player-wrap{max-width:760px;margin:12px auto;padding:0 12px}
 #coverWrap{position:relative;width:100%;max-width:420px;margin:0 auto}
 #copertinaGrande{width:100%;max-width:420px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;display:block;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#titoloBrano{margin:10px 0 2px;font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9);line-height:1.15;cursor:pointer}
-#autoreBrano{margin:0 0 10px;color:#FFD34D;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9);cursor:pointer}
+#titoloBrano{margin:10px 0 2px;font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9);line-height:1.15}
+#autoreBrano{margin:0 0 10px;color:#FFD34D;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.9)}
 #btnPlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:30px;cursor:pointer;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
 #btnPlay:hover{background:rgba(0,0,0,.60)}
 #volumeRow{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px auto 2px;max-width:420px}
@@ -36,7 +36,7 @@ h1{margin:6px 0 2px;font-size:26px;letter-spacing:2px}
 #colDestra{max-width:760px;margin:0 auto;padding:0 12px;box-sizing:border-box}
 #storicoWrap{display:block;margin:14px auto 0;padding:10px;background:rgba(10,30,53,.92);border:2px solid #FFD34D;border-radius:12px;text-align:left;box-sizing:border-box}
 #storicoTitolo{text-align:center;color:#FFD34D;font-size:15px;font-weight:900;letter-spacing:1px;margin:1px 0 5px}
-.storicoItem{display:flex;align-items:center;gap:7px;padding:5px 3px;border-bottom:1px solid rgba(255,255,255,.12);cursor:pointer}
+.storicoItem{display:flex;align-items:center;gap:7px;padding:5px 3px;border-bottom:1px solid rgba(255,255,255,.12);cursor:default}
 .storicoItem:last-child{border-bottom:none}
 .storicoCover{width:32px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0}
 .storicoInfo{flex:1;min-width:0}
@@ -186,6 +186,7 @@ try{ document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-
 function fermaAnteprimaERiprendiOnda(){
   if(anteprimaTimer) clearTimeout(anteprimaTimer);
   anteprimaTimer = null; inAnteprima = false; anteprimaIdx = -1;
+  chiudiScheda();
   audio.src = LIVE_URL;
   if(inPlay){ audio.play(); btn.textContent = "⏸"; } else { btn.textContent = "▶"; }
   renderStorico();
@@ -215,13 +216,11 @@ function renderStorico(){
     var s = storico[i];
     var isCurr = (i===0);
     var isPrev = (inAnteprima && anteprimaIdx===i);
-    html += '<div class="storicoItem" data-scheda="' + i + '"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoAutore">' + escHtml(s.autore) + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
+    html += '<div class="storicoItem"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoAutore">' + escHtml(s.autore) + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
   }
   lista.innerHTML = html;
-  var items = lista.querySelectorAll(".storicoItem");
-  for(var j=0;j<items.length;j++){ (function(item){ item.onclick = function(){ apriScheda(parseInt(item.getAttribute("data-scheda"),10)); }; })(items[j]); }
   var btns = lista.querySelectorAll(".storicoPlay");
-  for(var k=0;k<btns.length;k++){ (function(b){ b.onclick = function(ev){ ev.stopPropagation(); var idx = parseInt(b.getAttribute("data-idx"),10); if(inAnteprima && anteprimaIdx===idx){ fermaAnteprimaERiprendiOnda(); } else { avviaAnteprima(idx); } }; })(btns[k]); }
+  for(var k=0;k<btns.length;k++){ (function(b){ b.onclick = function(ev){ ev.stopPropagation(); var idx = parseInt(b.getAttribute("data-idx"),10); if(inAnteprima && anteprimaIdx===idx){ fermaAnteprimaERiprendiOnda(); } else { avviaAnteprima(idx); apriScheda(idx); } }; })(btns[k]); }
 }
 function aggiornaScheda(){
   var s = storico[schedaIdx]; if(!s) return;
@@ -248,11 +247,22 @@ function chiudiScheda(){
   document.body.style.overflow = "";
   schedaIdx = -1;
 }
-document.getElementById("schedaChiudi").onclick = chiudiScheda;
-document.getElementById("schedaBrano").onclick = function(ev){ if(ev.target===this || ev.target.id==="schedaVelo") chiudiScheda(); };
-document.addEventListener("keydown", function(ev){ if(ev.key==="Escape") chiudiScheda(); });
-document.getElementById("titoloBrano").onclick = function(){ if(storico.length) apriScheda(0); };
-document.getElementById("autoreBrano").onclick = function(){ if(storico.length) apriScheda(0); };
+document.getElementById("schedaChiudi").onclick = function(){
+  if(inAnteprima){ fermaAnteprimaERiprendiOnda(); }
+  else { chiudiScheda(); }
+};
+document.getElementById("schedaBrano").onclick = function(ev){
+  if(ev.target===this || ev.target.id==="schedaVelo"){
+    if(inAnteprima){ fermaAnteprimaERiprendiOnda(); }
+    else { chiudiScheda(); }
+  }
+};
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape"){
+    if(inAnteprima){ fermaAnteprimaERiprendiOnda(); }
+    else { chiudiScheda(); }
+  }
+});
 async function cercaDatiScheda(idx){
   var s = storico[idx]; if(!s) return;
   var chiave = normalizzaTitolo(s.autore + " - " + s.brano);
