@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v5.1 - SBLOCCO CARICAMENTO TELEFONINO -->
+<!-- RADIO SISTEMA 3 - v5.2 - COPERTINA SCHERMATA BLOCCO -->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -187,17 +187,32 @@ function aggiornaMediaSession(autore, brano, cover){
       artist: autore || "Radio Sistema 3",
       album: "Radio Sistema 3",
       artwork: [
-        {src: src, sizes: "96x96", type: "image/jpeg"},
-        {src: src, sizes: "192x192", type: "image/jpeg"},
-        {src: src, sizes: "512x512", type: "image/jpeg"}
+        {src: src, sizes: "96x96"},
+        {src: src, sizes: "192x192"},
+        {src: src, sizes: "512x512"},
+        {src: src, sizes: "600x600"}
       ]
     });
+    try{ navigator.mediaSession.playbackState = inPlay ? "playing" : "paused"; }catch(e){}
   }catch(e){}
 }
+function riapplicaMediaSession(){
+  var autore = document.getElementById("autoreBrano").textContent;
+  var brano = document.getElementById("titoloBrano").textContent;
+  var cover = document.getElementById("copertinaGrande").src;
+  if(storico.length){ autore = storico[0].autore; brano = storico[0].brano; cover = storico[0].cover; }
+  aggiornaMediaSession(autore, brano, cover);
+}
+audio.onplay = function(){
+  riapplicaMediaSession();
+  setTimeout(riapplicaMediaSession, 600);
+  setTimeout(riapplicaMediaSession, 2000);
+};
 try{
   if("mediaSession" in navigator){
     navigator.mediaSession.setActionHandler("play", function(){
       if(!inPlay){ audio.src = LIVE_URL; audio.play(); btn.textContent = "⏸"; inPlay = true; }
+      riapplicaMediaSession();
       try{ navigator.mediaSession.playbackState = "playing"; }catch(e){}
     });
     navigator.mediaSession.setActionHandler("pause", function(){
@@ -238,7 +253,7 @@ function avviaAnteprima(idx){
 audio.onended = function(){ if(inAnteprima) fermaAnteprimaERiprendiOnda(); };
 btn.onclick = function(){
   if(inAnteprima){ fermaAnteprimaERiprendiOnda(); return; }
-  if(!inPlay){ audio.src = LIVE_URL; audio.play(); btn.textContent = "⏸"; inPlay = true; try{ navigator.mediaSession.playbackState = "playing"; }catch(e){} }
+  if(!inPlay){ audio.src = LIVE_URL; audio.play(); btn.textContent = "⏸"; inPlay = true; riapplicaMediaSession(); try{ navigator.mediaSession.playbackState = "playing"; }catch(e){} }
   else{ audio.pause(); btn.textContent = "▶"; inPlay = false; try{ navigator.mediaSession.playbackState = "paused"; }catch(e){} }
 };
 var volSlider = document.getElementById("volumeSlider");
