@@ -261,7 +261,7 @@ var volLabel = document.getElementById("volumeLabel");
 volSlider.oninput = function(){ var v = parseInt(volSlider.value,10); audio.volume = v/100; volLabel.textContent = v + "%"; };
 function renderStorico(){
   var lista = document.getElementById("storicoLista");
-  if(!storico.length){ lista.innerHTML = '<div class="storicoVuoto">Nessun brano ancora</div>'; return; }
+  if(!storico.length){ lista.innerHTML = '<div class="storicoVuoto">Ancora nessun brano</div>'; return; }
   var html = "";
   for(var i=0;i<storico.length;i++){
     var s = storico[i];
