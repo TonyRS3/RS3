@@ -267,7 +267,7 @@ function renderStorico(){
     var s = storico[i];
     var isCurr = (i===0);
     var isPrev = (inAnteprima && anteprimaIdx===i);
-    html += '<div class="storicoItem"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoAutore">' + escHtml(s.autore) + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
+    html += '<div class="storicoItem"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + '</div><div class="storicoAutore">' + escHtml(s.autore) + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
   }
   lista.innerHTML = html;
   var btns = lista.querySelectorAll(".storicoPlay");
