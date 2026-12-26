@@ -45,7 +45,7 @@ h1{margin:6px 0 2px;font-size:26px;letter-spacing:2px}
 .storicoBrano{color:#fff;font-weight:900;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .storicoAutore{color:#FFD34D;font-weight:700;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .storicoOra{color:#fff;font-size:11px;opacity:.85}
-.storicoBadge{background:#FFD34D;color:#0a1e35;font-size:8px;font-weight:900;padding:1px 5px;border-radius:8px;margin-left:5px;vertical-align:middle}
+.storicoBadge{background:#FFD34D;color:#0a1e35;font-size:8px;font-weight:900;padding:1px 5px;border-radius:8px;margin-left:5px;vertical-align:middle;flex-shrink:0;align-self:center}
 .storicoPlay{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:2px solid #FFD34D;background:transparent;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .storicoVuoto{text-align:center;opacity:.7;font-size:13px;padding:8px 0}
 #qrWrap{margin:10px auto;padding:8px;background:#0a1e35;border:2px solid #FFD34D;border-radius:12px;text-align:center;box-sizing:border-box;max-width:420px}
@@ -267,7 +267,7 @@ function renderStorico(){
     var s = storico[i];
     var isCurr = (i===0);
     var isPrev = (inAnteprima && anteprimaIdx===i);
-    html += '<div class="storicoItem"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + '</div><div class="storicoAutore">' + escHtml(s.autore) + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div><button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
+    html += '<div class="storicoItem"><img class="storicoCover" src="' + escHtml(s.cover) + '" alt=""><div class="storicoInfo"><div class="storicoBrano">' + escHtml(s.brano) + '</div><div class="storicoAutore">' + escHtml(s.autore) + '</div><div class="storicoOra">' + escHtml(s.ora) + '</div></div>' + (isCurr ? '<span class="storicoBadge">ORA</span>' : '') + '<button class="storicoPlay" data-idx="' + i + '">' + (isPrev ? "⏸" : "▶") + '</button></div>';
   }
   lista.innerHTML = html;
   var btns = lista.querySelectorAll(".storicoPlay");
