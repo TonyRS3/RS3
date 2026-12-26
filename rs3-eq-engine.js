@@ -1,14 +1,14 @@
 // RS-EQ ENGINE V380 - CON MEMORIA
 // FIX EDGE: su Edge l'EQ si stacca subito, audio diretto come le altre radio
-let RS3_BASSI = 12;
-let RS3_MEDI_BASSI = 10;
+let RS3_BASSI = 10;
+let RS3_MEDI_BASSI = 11;
 let RS3_MEDI = 7;
-let RS3_MEDI_ALTI = 10;
+let RS3_MEDI_ALTI = 11;
 let RS3_ALTI = 11;
-let RS3_VOLUME_EXTRA = 20;
+let RS3_VOLUME_EXTRA = 10;
 let RS3_COMP_THRESHOLD = -16;
 let RS3_COMP_RATIO = 6;
-let RS3_COMP_KNEE = 20;
+let RS3_COMP_KNEE = 10;
 let RS3_COMP_ATTACK = 0.003;
 let RS3_COMP_RELEASE = 0.25;
 let RS3_PASSWORD = "mli691h";
