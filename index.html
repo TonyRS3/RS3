@@ -51,7 +51,7 @@ function mostraPlay(){
   inPlay=false; btn.textContent="▶"; stato.textContent="Premi play per ascoltare";
 }
 function parti(){
-  inPlay=true; btn.textContent="⏸"; stato.textContent="Caricamento in 45 secondi attendere...";
+  inPlay=true; btn.textContent="⏸"; stato.textContent="Connessione allo streaming attendere...";
   audio.src=STREAM+"?_t="+Date.now();
   audio.load();
   var p=audio.play();
