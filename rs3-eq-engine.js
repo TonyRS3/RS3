@@ -2,7 +2,7 @@
 // FIX EDGE: su Edge l'EQ si stacca subito, audio diretto come le altre radio
 let RS3_BASSI = 10;
 let RS3_MEDI_BASSI = 11;
-let RS3_MEDI = 7;
+let RS3_MEDI = 3;
 let RS3_MEDI_ALTI = 11;
 let RS3_ALTI = 11;
 let RS3_VOLUME_EXTRA = 10;
