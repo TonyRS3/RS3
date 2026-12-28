@@ -18,7 +18,7 @@ const RS3_IS_EDGE = false;
 if (RS3_IS_EDGE) console.log("RS-EQ: Edge rilevato - audio diretto, EQ staccato");
 
 try {
-  var salvato = JSON.parse(localStorage.getItem("rs3_toni_salvataggio") || "{}");
+  var salvato = JSON.parse(localStorage.getItem("rs3_toni_v381") || "{}");
   if (salvato.bassi !== undefined) RS3_BASSI = salvato.bassi;
   if (salvato.medibassi !== undefined) RS3_MEDI_BASSI = salvato.medibassi;
   if (salvato.medi !== undefined) RS3_MEDI = salvato.medi;
