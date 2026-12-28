@@ -1,4 +1,4 @@
-<!-- RADIO SISTEMA 3 - v5.3 - COPERTINA SCHERMATA BLOCCO -->
+<!-- RADIO SISTEMA 3 - v5.4 - COPERTINA SCHERMATA BLOCCO su telefonino-->
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -362,7 +362,7 @@ function rs3Jsonp(url){
     var nome = "rs3cb" + rs3JsonpN + "_" + Date.now();
     var fatto = false;
     var script = document.createElement("script");
-    var to = setTimeout(function(){ if(fatto) return; fatto=true; try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(null); }, 3500);
+    var to = setTimeout(function(){ if(fatto) return; fatto=true; try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(null); }, 6000);
     window[nome] = function(data){ if(fatto) return; fatto=true; clearTimeout(to); try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(data); };
     script.onerror = function(){ if(fatto) return; fatto=true; clearTimeout(to); try{delete window[nome];}catch(e){} try{script.remove();}catch(e){} resolve(null); };
     script.src = url + (url.indexOf("?")>=0 ? "&" : "?") + "callback=" + nome;
@@ -454,7 +454,10 @@ async function caricaCopertinaSubito(autore, brano, titoloOriginale, tentativo){
     return;
   }
   if(tentativo===4){
-    await caricaCopertinaDeezer(autore, brano, titoloOriginale);
+    var okDeezer2 = await caricaCopertinaDeezer(autore, brano, titoloOriginale);
+    if(!okDeezer2 && normalizzaTitolo(titoloOriginale) === ultimoTitoloNorm){
+      setTimeout(function(){ caricaCopertinaSubito(autore, brano, titoloOriginale, 0); }, 10000);
+    }
     return;
   }
   try{
