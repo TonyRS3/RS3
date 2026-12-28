@@ -32,7 +32,7 @@ try {
 
 function rsSalvaMemoria() {
   try {
-    localStorage.setItem("rs3_toni_salvataggio", JSON.stringify({
+    localStorage.setItem("rs3_toni_v381", JSON.stringify({
       bassi: RS3_BASSI,
       medibassi: RS3_MEDI_BASSI,
       medi: RS3_MEDI,
