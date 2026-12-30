@@ -704,25 +704,28 @@ setInterval(function(){
 
 <!-- ANELLI COPERTINA -->
 <style>
+#coverWrap{z-index:0;}
 #coverWrap::before,
 #coverWrap::after{
   content:"";
   position:absolute;
   inset:0;
-  border:2px solid rgba(255,211,77,.70);
-  border-radius:16px;
+  border:2px solid rgba(255,211,77,.55);
+  border-radius:50%;
   pointer-events:none;
-  animation:anelloCopertina 2.4s ease-out infinite;
+  z-index:-1;
+  animation:anelloCopertina 3s ease-out infinite;
 }
 #coverWrap::after{
-  animation-delay:1.2s;
+  animation-delay:1.5s;
 }
 @keyframes anelloCopertina{
-  0%{transform:scale(1);opacity:.70;}
+  0%{transform:scale(1);opacity:.55;}
   70%{opacity:0;}
-  100%{transform:scale(1.07);opacity:0;}
+  100%{transform:scale(1.45);opacity:0;}
 }
 </style>
 
+  
 </body>
 </html>
