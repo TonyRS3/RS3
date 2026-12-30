@@ -701,6 +701,28 @@ setInterval(function(){
   setInterval(tick,1000);
 })();
 </script>
-  
+
+<!-- ANELLI COPERTINA -->
+<style>
+#coverWrap::before,
+#coverWrap::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:2px solid rgba(255,211,77,.70);
+  border-radius:16px;
+  pointer-events:none;
+  animation:anelloCopertina 2.4s ease-out infinite;
+}
+#coverWrap::after{
+  animation-delay:1.2s;
+}
+@keyframes anelloCopertina{
+  0%{transform:scale(1);opacity:.70;}
+  70%{opacity:0;}
+  100%{transform:scale(1.07);opacity:0;}
+}
+</style>
+
 </body>
 </html>
