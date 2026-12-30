@@ -661,5 +661,43 @@ setInterval(function(){
 })();
 </script>
 <script src="rs3-eq-engine.js?v=365"></script>
+
+<!-- OROLOGIO -->
+<div id="orologioRS3">--:--:--</div>
+<style>
+#orologioRS3{
+  position:fixed;
+  top:22px;
+  right:22%;
+  z-index:9999;
+  background:linear-gradient(180deg,#7b2ff7,#5a189a);
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:30px;
+  font-weight:800;
+  letter-spacing:1px;
+  padding:8px 18px;
+  border-radius:14px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+@media (max-width:1200px){
+  #orologioRS3{display:none;}
+}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('orologioRS3');
+  function tick(){
+    var d=new Date();
+    function p(n){return (n<10?'0':'')+n;}
+    el.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  tick();
+  setInterval(tick,1000);
+})();
+</script>
+
+  
 </body>
 </html>
